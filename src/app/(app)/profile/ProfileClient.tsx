@@ -8,7 +8,7 @@ import { extractUpiIdFromText } from "@/components/auth/UpiSetupModal";
 import { Avatar, Badge, Button, Card, FieldError, Input, Label, Progress, Select, Skeleton, Textarea, Toggle } from "@/components/ui/primitives";
 import { EnableNotificationsCard } from "@/components/notifications/EnableNotificationsCard";
 import { useToast, useTheme } from "@/components/providers";
-import { useFetch } from "@/hooks/useApi";
+import { clearFetchCache, useFetch } from "@/hooks/useApi";
 import { apiPatch, apiPost, errorMessage } from "@/lib/client/api";
 import { CURRENCIES, formatMoney } from "@/lib/calculations/money";
 import { AVATAR_EMOJIS, MEMBER_COLORS, levelForXp } from "@/lib/constants/categories";
@@ -137,6 +137,7 @@ export function ProfileClient() {
   async function logout() {
     try {
       await apiPost("/api/auth/logout");
+      clearFetchCache();
       router.push("/");
       router.refresh();
     } catch (err) {

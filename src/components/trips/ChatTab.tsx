@@ -137,9 +137,10 @@ export function ChatTab({
   useEffect(() => {
     loadMessages(false);
     apiPost(`/api/trips/${detail.trip.id}/chat`, { action: "seen" }).catch(() => {});
+    const pollMs = process.env.NEXT_PUBLIC_SUPABASE_URL ? 15000 : 5000;
     const id = setInterval(() => {
       if (document.visibilityState === "visible") loadMessages(true);
-    }, 5000);
+    }, pollMs);
     return () => clearInterval(id);
   }, [detail.trip.id, loadMessages]);
 

@@ -10,6 +10,7 @@ import {
 import { Avatar, Button, Modal } from "@/components/ui/primitives";
 import { useToast, useTheme } from "@/components/providers";
 import { apiPost, errorMessage } from "@/lib/client/api";
+import { clearFetchCache } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 
 interface ShellUser {
@@ -79,6 +80,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   async function logout() {
     try {
       await apiPost("/api/auth/logout");
+      clearFetchCache();
       router.push("/");
       router.refresh();
     } catch (err) {

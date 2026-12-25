@@ -55,11 +55,10 @@ export async function ensureSupabaseProfile(
   overrides?: { fullName?: string; username?: string; favoriteEmoji?: string; isDemo?: boolean },
 ): Promise<UserRecord> {
   const admin = createSupabaseAdminClient();
-  const { data: existing, error: fetchErr } = await admin
-    .from("profiles")
-    .select("*")
-    .eq("id", authUser.id)
-    .maybeSingle();
+  const [{ data: existing, error: fetchErr }, { data: payPref }] = await Promise.all([
+    admin.from("profiles").select("*").eq("id", authUser.id).maybeSingle(),
+    admin.from("payment_preferences").select("upi_id").eq("user_id", authUser.id).maybeSingle(),
+  ]);
 
   if (fetchErr) {
     throw new Error(`Failed to fetch profile: ${fetchErr.message}`);
@@ -69,11 +68,6 @@ export async function ensureSupabaseProfile(
   const email = (authUser.email ?? `${authUser.id}@contri.local`).toLowerCase();
 
   if (existing) {
-    const { data: payPref } = await admin
-      .from("payment_preferences")
-      .select("upi_id")
-      .eq("user_id", authUser.id)
-      .maybeSingle();
     return profileRowToUserRecord(
       existing as Record<string, unknown>,
       email,
