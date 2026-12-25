@@ -33,6 +33,8 @@ export default function TripWizardPage() {
   const [saving, setSaving] = useState(false);
 
   // Step 1
+  const [durationMode, setDurationMode] = useState<"single" | "overnight">("overnight");
+  const [meetupTime, setMeetupTime] = useState("");
   const [name, setName] = useState("");
   const [destination, setDestination] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -100,10 +102,12 @@ export default function TripWizardPage() {
         cover,
         baseCurrency,
         startDate: startDate || null,
-        endDate: endDate || null,
+        endDate: durationMode === "single" ? (startDate || null) : (endDate || null),
         budgetMinor,
         plannedBudgetMinor: budgetMinor,
-        settings,
+        settings: meetupTime.trim()
+          ? { ...settings, pinnedPlan: meetupTime.trim() }
+          : settings,
         members: members.map((m) => ({ displayName: m.displayName, emoji: m.emoji, nickname: m.nickname })),
       });
       setCreated(res.data);
@@ -162,6 +166,38 @@ export default function TripWizardPage() {
             {step === 0 && (
               <div className="space-y-4">
                 <div>
+                  <Label>Trip duration</Label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDurationMode("single");
+                        if (startDate) setEndDate(startDate);
+                      }}
+                      className={`rounded-2xl border p-3.5 text-left transition ${
+                        durationMode === "single"
+                          ? "border-brand-lime bg-brand-lime/10"
+                          : "border-line bg-surface-3/50 hover:bg-surface-3"
+                      }`}
+                    >
+                      <p className="font-display text-sm font-bold">☀️ Single Day Trip</p>
+                      <p className="mt-0.5 text-[11px] text-muted">Same-day hangout, event, dinner or drive</p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDurationMode("overnight")}
+                      className={`rounded-2xl border p-3.5 text-left transition ${
+                        durationMode === "overnight"
+                          ? "border-brand-lime bg-brand-lime/10"
+                          : "border-line bg-surface-3/50 hover:bg-surface-3"
+                      }`}
+                    >
+                      <p className="font-display text-sm font-bold">🌙 Overnight Trip</p>
+                      <p className="mt-0.5 text-[11px] text-muted">Multi-day getaway, road trip or vacation</p>
+                    </button>
+                  </div>
+                </div>
+                <div>
                   <Label htmlFor="trip-name">Trip name *</Label>
                   <Input id="trip-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Goa Gone Wild 🌴" maxLength={80} />
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -182,13 +218,34 @@ export default function TripWizardPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="trip-start">Start date</Label>
-                    <Input id="trip-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                    <Label htmlFor="trip-start">{durationMode === "single" ? "Trip date" : "Start date"}</Label>
+                    <Input
+                      id="trip-start"
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => {
+                        setStartDate(e.target.value);
+                        if (durationMode === "single") setEndDate(e.target.value);
+                      }}
+                    />
                   </div>
-                  <div>
-                    <Label htmlFor="trip-end">End date</Label>
-                    <Input id="trip-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-                  </div>
+                  {durationMode === "overnight" ? (
+                    <div>
+                      <Label htmlFor="trip-end">End date</Label>
+                      <Input id="trip-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                    </div>
+                  ) : (
+                    <div>
+                      <Label htmlFor="trip-meetup">Meetup time / spot (optional)</Label>
+                      <Input
+                        id="trip-meetup"
+                        value={meetupTime}
+                        onChange={(e) => setMeetupTime(e.target.value)}
+                        placeholder="5:30 PM at Girgaon"
+                        maxLength={120}
+                      />
+                    </div>
+                  )}
                   <div>
                     <Label htmlFor="trip-currency">Trip currency</Label>
                     <Select id="trip-currency" value={baseCurrency} onChange={(e) => setBaseCurrency(e.target.value)}>

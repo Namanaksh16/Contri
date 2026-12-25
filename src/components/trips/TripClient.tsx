@@ -217,7 +217,7 @@ export function TripClient() {
       {tab === "balances" && <BalancesTab detail={detail} />}
       {tab === "settle" && <SettleTab detail={detail} onChanged={reload} />}
       {tab === "members" && <MembersTab detail={detail} onChanged={reload} addOpen={memberOpen} onAddOpenChange={setMemberOpen} />}
-      {tab === "chat" && <ChatTab detail={detail} />}
+      {tab === "chat" && <ChatTab detail={detail} onGoTab={goTab} onAddExpense={() => openAdd(false)} />}
       {tab === "analytics" && <AnalyticsTab detail={detail} onGoTab={goTab} onAdd={() => openAdd(false)} />}
       {tab === "games" && <GamesTab detail={detail} onChanged={reload} />}
       {tab === "achievements" && <AchievementsTab detail={detail} />}

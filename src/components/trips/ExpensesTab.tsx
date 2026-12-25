@@ -502,7 +502,7 @@ function ExpenseCalculator({ onClose }: { onClose: () => void }) {
   ];
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex h-[440px] w-[320px] flex-col rounded-[24px] border border-line bg-surface-2 p-4 shadow-2xl">
+    <div className="fixed bottom-24 right-4 z-50 flex h-[440px] w-[320px] max-w-[calc(100vw-2rem)] flex-col rounded-[24px] border border-line bg-surface-2 p-4 shadow-2xl lg:bottom-5 lg:right-5">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase tracking-wider text-muted">Calculator</span>
         <div className="flex items-center gap-1.5">

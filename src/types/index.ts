@@ -192,11 +192,31 @@ export interface XpEventRecord {
   createdAt: string;
 }
 
+export interface ChatReactionSummary {
+  emoji: string;
+  count: number;
+  reactedByMe: boolean;
+}
+
+export interface ChatPollOption {
+  id: string;
+  label: string;
+  votes: number;
+  votedByMe: boolean;
+}
+
 export interface ChatMessageRecord {
   id: string;
   tripId: string;
   authorMemberId: string;
   content: string;
+  kind?: "text" | "poll" | "location" | "expense";
+  replyToId?: string | null;
+  replyPreview?: { authorName: string; content: string } | null;
+  reactions?: ChatReactionSummary[];
+  poll?: { question: string; options: ChatPollOption[] } | null;
+  location?: { lat: number; lng: number; label?: string } | null;
+  expense?: { expenseId: string; title: string; totalMinor: number; perPersonMinor: number; currency: string } | null;
   createdAt: string;
 }
 

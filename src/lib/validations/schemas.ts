@@ -34,6 +34,7 @@ export const tripSettingsSchema = z.object({
   simplifiedSettlements: z.boolean().optional(),
   visibility: z.enum(["private", "invite"]).optional(),
   reminderFrequency: z.enum(["off", "daily", "weekly"]).optional(),
+  pinnedPlan: z.string().max(160).optional(),
 });
 
 export const tripCreateSchema = z.object({

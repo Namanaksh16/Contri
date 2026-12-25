@@ -181,7 +181,7 @@ export function DashboardClient() {
             <Button variant="soft" size="sm" onClick={() => setScanOpen(true)} aria-label="Scan invite QR">
               <QrCode className="h-4 w-4" /> Scan Invite
             </Button>
-            <Link href="/trips/new" className="hidden sm:block">
+            <Link href="/trips/new">
               <Button size="sm"><Plus className="h-4 w-4" /> New Trip</Button>
             </Link>
           </div>
@@ -311,15 +311,6 @@ export function DashboardClient() {
           )}
         </Card>
       </section>
-
-      {/* Mobile FAB */}
-      <Link
-        href="/trips/new"
-        aria-label="Create a new trip"
-        className="fixed bottom-28 right-5 z-30 flex h-14 items-center gap-2 rounded-full bg-brand-lime px-5 font-display text-sm font-bold text-ink shadow-[0_16px_36px_-12px_rgba(198,255,61,0.9)] transition active:scale-95 sm:hidden"
-      >
-        <Plus className="h-5 w-5" /> New Trip
-      </Link>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
