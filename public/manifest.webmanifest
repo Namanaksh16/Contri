@@ -1,0 +1,15 @@
+{
+  "name": "Contri — Good trips. Bad decisions. Clear accounts.",
+  "short_name": "Contri",
+  "description": "Split bills, track expenses and settle up with your squad.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

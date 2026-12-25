@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #101014;
+  --color-paper: #F8F8FA;
+  --color-brand-purple: #8B5CF6;
+  --color-brand-lime: #C6FF3D;
+  --color-brand-pink: #FF8FD8;
+  --color-brand-blue: #4B8BFF;
+  --color-brand-coral: #FF647C;
+  --color-brand-amber: #FFB020;
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+}
+
+:root {
+  color-scheme: dark;
+  --surface: #101014;
+  --surface-2: #18181f;
+  --surface-3: #22222c;
+  --line: rgba(248, 248, 250, 0.09);
+  --fg: #f8f8fa;
+  --muted: #a3a3b2;
+}
+
+:root.light {
+  color-scheme: light;
+  --surface: #f8f8fa;
+  --surface-2: #ffffff;
+  --surface-3: #eef0f5;
+  --line: rgba(16, 16, 20, 0.1);
+  --fg: #101014;
+  --muted: #5c5c6b;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: #c6ff3d;
+  color: #101014;
+}
+
+:focus-visible {
+  outline: 2px solid #c6ff3d;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.glass {
+  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #c6ff3d 0%, #4b8bff 50%, #ff8fd8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gradient-brand {
+  background: linear-gradient(135deg, #8b5cf6 0%, #4b8bff 50%, #ff8fd8 100%);
+}
+
+.bg-gradient-lime {
+  background: linear-gradient(135deg, #c6ff3d 0%, #4b8bff 100%);
+}
+
+.shadow-soft {
+  box-shadow: 0 18px 50px -24px rgba(16, 16, 20, 0.55);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+.grid-bento {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+/* Secret achievement holographic shimmer */
+@keyframes holo {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.holo {
+  background: linear-gradient(120deg, #ff8fd8, #4b8bff, #c6ff3d, #8b5cf6, #ff8fd8);
+  background-size: 300% 300%;
+  animation: holo 5s ease infinite;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
+}
+.floaty {
+  animation: floaty 5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 22s linear infinite;
+}
+
+.input-base {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface-3);
+  padding: 0.75rem 1rem;
+  color: var(--fg);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input-base::placeholder {
+  color: var(--muted);
+}
+.input-base:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
+}
+.input-base:disabled {
+  opacity: 0.6;
+}
+select.input-base option {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .floaty, .marquee, .holo {
+    animation: none !important;
+  }
+}

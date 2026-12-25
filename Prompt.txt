@@ -1,0 +1,4676 @@
+Act as a senior full-stack developer, UI/UX designer,
+product designer and database architect.
+
+Build a complete, production-ready, fully functional full-stack
+web application called "Contri".
+
+Tagline: "Good trips. Bad decisions. Clear accounts."
+
+APPLICATION CONCEPT
+--------------------------------------------------
+
+Contri is a modern, fun, Gen Z-inspired group expense
+management and bill-splitting application designed for
+friends who travel together, go out for food, attend
+parties, live together or share expenses.
+
+The main problem it solves is that during a trip,
+different people pay for different expenses, and at
+the end nobody knows who owes whom and how much.
+
+The application should automatically track expenses,
+calculate individual contributions, simplify debts,
+and generate the fewest practical payment transactions
+needed to settle everyone's balances.
+
+The application should feel like a social experience
+rather than a traditional financial application.
+
+Take design inspiration from:
+- Spotify Wrapped
+- Duolingo
+- Airbnb
+- CRED
+- Notion
+- Modern Gen Z mobile applications
+
+Create an original visual identity rather than copying
+any existing application's interface.
+
+Build both frontend and backend with fully working
+functionality. Do not create just a static UI or prototype.
+
+
+==================================================
+1. TECHNOLOGY STACK
+==================================================
+
+Frontend:
+- Next.js with App Router
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Motion / Framer Motion for animations
+- Lucide React for icons
+- Recharts for analytics and charts
+- React Hook Form
+- Zod for validation
+
+Backend:
+- Next.js server-side API routes and server actions
+- Supabase
+- PostgreSQL database
+- Supabase Authentication
+- Supabase Realtime
+- Supabase Storage for profile pictures,
+  trip covers and receipt uploads
+
+Additional:
+- PWA support
+- Mobile-first responsive design
+- Dark and light mode
+- Vercel-ready deployment
+- Environment variables for all secret credentials
+
+Use the latest stable compatible versions of all
+libraries and follow industry-standard coding practices.
+
+
+==================================================
+2. DESIGN SYSTEM AND VISUAL IDENTITY
+==================================================
+
+Create a premium, playful, modern, highly interactive
+and visually attractive Gen Z interface.
+
+The design should NOT look like a generic banking
+dashboard or an AI-generated SaaS template.
+
+Primary color palette:
+
+- Midnight Black: #101014
+- Electric Purple: #8B5CF6
+- Neon Lime: #C6FF3D
+- Pastel Pink: #FF8FD8
+- Electric Blue: #4B8BFF
+- Soft White: #F8F8FA
+- Coral Red: #FF647C
+
+Typography:
+- Use "Space Grotesk" for bold headings
+- Use "Plus Jakarta Sans" or "Inter" for body text
+
+Design elements:
+- Large bold typography
+- Rounded cards with 20-28px border radius
+- Bento grid layouts
+- Playful illustrations
+- Gradient accents
+- Subtle glassmorphism
+- Sticker-style badges
+- Colorful avatars
+- Soft shadows
+- Interactive buttons
+- Animated number counters
+- Smooth page transitions
+- Swipeable cards on mobile
+- Floating action buttons
+- Skeleton loading animations
+- Confetti for successful settlements
+- Satisfying micro-interactions
+- Original travel-themed illustrations
+- Emoji-based expense categories
+
+Default theme should be dark mode with a light
+mode option.
+
+Ensure readable contrast, keyboard accessibility,
+visible focus states, screen reader labels and
+reduced-motion support.
+
+Avoid excessive gradients, unnecessary animations,
+cluttered interfaces and tiny text.
+
+
+==================================================
+3. LANDING PAGE
+==================================================
+
+Create a visually impressive landing page.
+
+Navigation:
+- Contri logo
+- Features
+- How it works
+- Sign In
+- Get Started
+
+Hero section:
+
+Headline:
+"Trips end.
+Friendships shouldn't."
+
+Subheadline:
+"Split bills, track expenses and settle up without
+the awkward WhatsApp conversations."
+
+Primary CTA:
+"Start a Trip"
+
+Secondary CTA:
+"Try a Demo"
+
+Include an interactive animated expense-splitting
+preview showing friends, expenses and settlements.
+
+Include floating travel stickers such as:
+- Airplane
+- Backpack
+- Pizza
+- Camera
+- Money
+- Coffee
+- Tickets
+- Suitcase
+
+Add a humorous section:
+
+"Still calculating expenses in your WhatsApp group?"
+
+Show fictional example messages:
+- "Bro how much do I owe you?"
+- "Wait who paid for petrol?"
+- "Didn't I already pay?"
+- "Someone make an Excel sheet."
+
+Then introduce Contri as the solution.
+
+Include a three-step explanation:
+
+1. Create a trip.
+2. Add your squad and expenses.
+3. Settle up without drama.
+
+Include feature highlights, a product demo,
+FAQ and footer.
+
+Do not display fake user counts, reviews or testimonials.
+
+
+==================================================
+4. AUTHENTICATION AND USER PROFILES
+==================================================
+
+Implement:
+
+- Email and password signup
+- Login
+- Google OAuth
+- Forgot password
+- Password reset
+- Email verification
+- Logout
+- Persistent login sessions
+- Guest/demo mode
+
+User profile fields:
+
+- Full name
+- Username
+- Email
+- Profile picture
+- Custom avatar
+- Favorite emoji
+- Default currency
+- Personal theme
+- Achievement collection
+- Total trips
+- Total expenses recorded
+- Total amount paid
+- Total amount settled
+
+Allow users to explore the app using a sample trip
+without creating an account.
+
+Require authentication to save or share permanent
+trips.
+
+Allow users to add friends to a trip without requiring
+every friend to create an account.
+
+
+==================================================
+5. MAIN DASHBOARD
+==================================================
+
+After login, show a personalized dashboard.
+
+Example greeting:
+
+"Yo Aryan 👋"
+"Ready for another financially questionable trip?"
+
+Show summary cards:
+
+- Total Trips
+- Active Trips
+- Total Pending Amount
+- Money You Owe
+- Money You Will Receive
+- Total Personal Spending
+
+Use green for money to receive.
+Use coral red for money owed.
+Use clear text labels as well as colors.
+
+Do not combine financial totals across different
+currencies without explicit conversion.
+
+Display trip cards containing:
+
+- Trip cover image
+- Trip name
+- Destination
+- Trip dates
+- Member avatar stack
+- Total expenses
+- Your
+
+  individual spending
+- Your outstanding balance
+- Settlement progress bar
+- Trip status (Upcoming, Active, Completed, Settled)
+- Quick action menu
+
+Allow users to:
+- Create a new trip
+- Search trips
+- Filter trips
+- Sort trips
+- Pin favorite trips
+- Archive trips
+- Duplicate trips
+- Delete trips with confirmation
+
+Include a floating "+ New Trip" button.
+
+Include a recent activity feed showing events such as:
+
+- "Rahul added ₹2,500 for Hotel."
+- "Ananya paid ₹800 to Aryan."
+- "Rohan joined the Goa Trip."
+- "Everyone is settled up! 🎉"
+
+
+==================================================
+6. CREATE TRIP FEATURE
+==================================================
+
+Create an interactive multi-step trip creation wizard
+with smooth transitions and a progress indicator.
+
+STEP 1: TRIP DETAILS
+
+Input fields:
+- Trip Name (Required)
+- Destination
+- Start Date
+- End Date
+- Trip Description
+- Trip Cover Image
+- Trip Currency (Default INR)
+- Estimated Budget
+- Trip Emoji
+
+Allow selecting from beautiful predefined cover images
+or uploading a custom image.
+
+Example trip names:
+- Goa Gone Wild 🌴
+- Manali Madness 🏔️
+- College Farewell 🎓
+- Mumbai Diaries 🌃
+- The Broke Backpackers 🎒
+
+Include trip types:
+- Vacation
+- Road Trip
+- College Trip
+- Party
+- Dinner
+- Flatmates
+- Event
+- Other
+
+STEP 2: ADD MEMBERS
+
+Allow users to add members using:
+
+- Name only
+- Registered username
+- Email address
+- Shareable invitation link
+- QR code
+
+Each member should have:
+
+- Unique member ID
+- Name
+- Avatar
+- Assigned color
+- Optional emoji
+- Registered user reference, if applicable
+- Trip role
+
+Automatically generate colorful avatars for members
+who do not upload a profile picture.
+
+Allow the trip creator to add unlimited members
+subject to reasonable application limits.
+
+Users should be able to add members without requiring
+them to register.
+
+Example:
+
+Trip Name: Goa Gone Wild 🌴
+
+Members:
+1. Aryan
+2. Rahul
+3. Ananya
+4. Rohan
+5. Priya
+
+Include fun random nickname suggestions as an
+optional feature.
+
+STEP 3: TRIP SETTINGS
+
+Options:
+
+- Default equal splitting
+- Allow unequal splitting
+- Allow members to add expenses
+- Allow members to edit their own expenses
+- Enable games
+- Enable achievements
+- Enable spending notifications
+- Enable budget alerts
+- Enable simplified settlements
+- Trip visibility settings
+- Reminder frequency
+
+STEP 4: REVIEW AND CREATE
+
+Display a beautiful summary of the trip before
+creation.
+
+On successful creation, display a confetti animation
+and the message:
+
+"Your financially irresponsible adventure begins! 🚀"
+
+
+==================================================
+7. INDIVIDUAL TRIP DASHBOARD
+==================================================
+
+Each trip should have its own dedicated dashboard.
+
+At the top display:
+
+- Trip cover image
+- Trip name
+- Destination
+- Dates
+- Member avatars
+- Invite button
+- Share button
+- Trip settings
+- Edit trip button
+
+Create the following navigation tabs:
+
+1. Overview
+2. Expenses
+3. Balances
+4. Settle Up
+5. Members
+6. Analytics
+7. Games
+8. Achievements
+
+OVERVIEW TAB
+
+Display:
+
+- Total Trip Expenses
+- Average Expense Per Person
+- Your Total Paid
+- Your Actual Share
+- Your Net Balance
+- Remaining Trip Budget
+- Number of Expenses
+- Settlement Progress
+- Recent Activity
+
+Include a circular budget progress indicator.
+
+Example:
+
+Total Trip Expense: ₹25,000
+Members: 5
+Average Expense: ₹5,000
+Your Paid Amount: ₹8,000
+Your Actual Share: ₹5,000
+You Will Receive: ₹3,000
+
+The average expense must be clearly distinguished
+from an individual's actual share when expenses
+have different participants or unequal splits.
+
+Show a prominent floating button:
+
+"+ Add Expense"
+
+Include quick actions:
+
+- Add Expense
+- Add Member
+- Settle Up
+- View Report
+- Play a Game
+- Share Trip
+
+
+==================================================
+8. ADD EXPENSE FUNCTIONALITY
+==================================================
+
+Create a beautiful bottom sheet on mobile and
+a centered modal on desktop for adding expenses.
+
+The amount input should be large, prominent and
+optimized for mobile numeric keyboards.
+
+Expense fields:
+
+- Expense Title
+- Amount
+- Currency
+- Expense Category
+- Paid By
+- Split Between
+- Split Method
+- Date and Time
+- Notes
+- Receipt Upload
+- Recurring Expense (Optional)
+
+EXPENSE CATEGORIES
+
+🍕 Food & Drinks
+🏨 Accommodation
+🚕 Transportation
+⛽ Fuel
+✈️ Flights
+🚆 Train
+🛍️ Shopping
+🎟️ Tickets
+🎮 Entertainment
+☕ Cafe
+🏥 Medical
+🛒 Groceries
+🅿️ Parking
+🛣️ Toll
+📦 Miscellaneous
+
+Allow custom categories with emojis and colors.
+
+PAID BY OPTIONS
+
+Support:
+
+- One member paying the entire amount
+- Multiple members paying different amounts
+- Current user paying
+- Custom payment contributions
+
+Example:
+
+Total Bill: ₹5,000
+
+Aryan paid: ₹3,000
+Rahul paid: ₹2,000
+
+The system must verify that the sum of all payer
+contributions equals the total expense amount.
+
+SPLIT METHODS
+
+1. Split Equally
+
+Automatically divide the expense among all selected
+members.
+
+2. Split by Exact Amount
+
+Allow entering the exact amount owed by every
+member.
+
+3. Split by Percentage
+
+Example:
+
+Aryan: 40%
+Rahul: 30%
+Priya: 30%
+
+Ensure percentages total exactly 100%.
+
+4. Split by Shares
+
+Example:
+
+Aryan: 2 shares
+Rahul: 1 share
+Priya: 1 share
+
+For an expense of ₹4,000:
+
+Aryan: ₹2,000
+Rahul: ₹1,000
+Priya: ₹1,000
+
+5. Selected Members Only
+
+Allow excluding members who did not participate
+in an expense.
+
+Example:
+
+Only three out of five friends went for dinner.
+
+Split the dinner bill only between those three
+friends.
+
+6. Item-Wise Splitting
+
+Allow users to enter individual bill items and
+assign them to specific members.
+
+Example:
+
+Pizza ₹600 — Aryan and Rahul
+Burger ₹200 — Priya
+Coffee ₹150 — Rahul
+
+Allow shared taxes, discounts, tips and service
+charges to be distributed proportionally or equally.
+
+7. Personal Expense
+
+Allow recording a private personal expense that
+does not affect other members' balances or appear
+in the shared expense feed.
+
+Before saving, display a live calculation preview:
+
+"Rahul will owe ₹500."
+"Priya will owe ₹500."
+"You will receive ₹1,000."
+
+Include form validation, loading states, success
+animations and duplicate submission prevention.
+
+
+==================================================
+9. CORE FINANCIAL CALCULATION ENGINE
+==================================================
+
+This is the most important functionality of the app.
+
+Implement all authoritative financial calculations
+on the backend.
+
+Do not rely exclusively on frontend calculations.
+
+For every member calculate:
+
+1. Total Amount Paid
+2. Total Actual Expense Share
+3. Total Settlement Payments Sent
+4. Total Settlement Payments Received
+5. Remaining Net Balance
+
+Use the following formula:
+
+Net Balance =
+Total Expenses Paid
+- Total Actual Expense Share
++ Confirmed Settlement Payments Sent
+- Confirmed Settlement Payments Received
+
+If net balance is positive:
+The member should receive money.
+
+If net balance is negative:
+The member owes money.
+
+If net balance is zero:
+The member is fully settled.
+
+EXAMPLE SCENARIO
+
+Trip Name: Goa Trip
+
+Members:
+- Aryan
+- Rahul
+- Priya
+- Rohan
+
+Expenses:
+
+Hotel: ₹8,000 paid by Aryan
+Food: ₹4,000 paid by Rahul
+Petrol: ₹2,000 paid by Priya
+Tickets: ₹2,000 paid by Aryan
+
+Total Expense: ₹16,000
+
+Assume all expenses are shared equally.
+
+Each member's actual share = ₹4,000
+
+Total paid:
+
+Aryan: ₹10,000
+Rahul: ₹4,000
+Priya: ₹2,000
+Rohan: ₹0
+
+Net balances:
+
+Aryan: +₹6,000
+Rahul: ₹0
+Priya: -₹2,000
+Rohan: -₹4,000
+
+Final suggested settlements:
+
+Rohan pays Aryan ₹4,000
+Priya pays Aryan ₹2,000
+
+DEBT SIMPLIFICATION ALGORITHM
+
+Implement an efficient debt simplification algorithm
+that reduces unnecessary transactions between members.
+
+The algorithm should:
+
+1. Calculate the outstanding net balance of every
+   member.
+2. Separate members into creditors and debtors.
+3. Sort creditors by the largest amount receivable.
+4. Sort debtors by the largest outstanding debt.
+5. Match the largest debtor with the largest creditor.
+6. Transfer the minimum of their outstanding amounts.
+7. Update both remaining balances.
+8. Repeat until all balances are zero.
+
+Use a greedy algorithm for efficient settlement
+suggestions.
+
+For small groups, optionally implement an exact
+minimum-transaction algorithm to find the optimal
+number of transfers.
+
+Do not claim that the greedy algorithm always
+produces the mathematical minimum number of
+transactions.
+
+Example:
+
+Before simplification:
+
+Aryan owes Rahul ₹500
+Rahul owes Priya ₹500
+Priya owes Rohan ₹500
+
+After simplification:
+
+Aryan pays Rohan ₹500
+
+Show a comparison:
+
+"3 payments reduced to 1."
+"We just saved you 2 awkward conversations."
+
+FINANCIAL ACCURACY REQUIREMENTS
+
+- Store monetary amounts as integer minor units.
+- For INR, store values in paise.
+- Never use floating-point arithmetic for money.
+- Handle rounding discrepancies automatically.
+- Use deterministic remainder allocation when
+  dividing amounts that cannot be split exactly.
+- Ensure total expense shares equal the expense
+  amount.
+- Ensure total payer contributions equal the
+  expense amount.
+- Ensure the sum of all group net balances is zero.
+- Recalculate balances after expense creation,
+  editing, deletion or settlement confirmation.
+- Prevent duplicate financial transactions.
+- Maintain a transaction history.
+- Use database transactions for financial updates.
+- Maintain an audit trail for financial changes.
+- Never count settlements as new expenses.
+
+ROUNDING EXAMPLE
+
+₹100 split between 3 members:
+
+Member A: ₹33.34
+Member B: ₹33.33
+Member C: ₹33.33
+
+Total: ₹100.00
+
+The system should never lose money due to rounding.
+
+MULTIPLE CURRENCY SUPPORT
+
+Allow trips to have a base currency.
+
+For expenses in another currency:
+
+- Store original amount.
+- Store original currency.
+- Store exchange rate.
+- Store converted base currency amount.
+- Store exchange rate timestamp.
+- Allow manual rate entry.
+- Optionally integrate an established exchange
+  rate API.
+
+All group settlement calculations must use the
+trip's base currency.
+
+Historical expense values should not change when
+live exchange rates change.
+
+
+==================================================
+10. EXPENSE HISTORY PAGE
+==================================================
+
+Create an attractive transaction history page.
+
+Display expenses in chronological order grouped
+by date.
+
+Each expense card should display:
+
+- Category emoji
+- Expense title
+- Amount
+- Paid by
+- Date and time
+- Member avatars
+- Your share
+- Your balance impact
+- Receipt indicator
+
+Example:
+
+🍕 Dinner at Domino's              ₹2,400
+Paid by Rahul
+Split between 4 friends
+Your share: ₹600
+
+Allow users to:
+
+- Search expenses
+- Filter by category
+- Filter by member
+- Filter by date range
+- Filter by amount
+- Filter expenses involving them
+- Sort highest to lowest
+- Sort newest to oldest
+- Edit expenses
+- Delete expenses
+- Duplicate expenses
+- View receipt images
+- Add comments
+- React with emojis
+
+Include swipe actions on mobile.
+
+Show a detailed expense breakdown when an expense
+is selected.
+
+When editing or deleting financial records,
+show a confirmation dialog explaining how the
+change affects balances.
+
+Maintain a visible edit history for authorized
+trip members.
+
+
+==================================================
+11. MEMBER BALANCES PAGE
+==================================================
+
+Create visually attractive individual member cards.
+
+Each card should include:
+
+- Profile picture
+- Member name
+- Total amount paid
+- Actual expense share
+- Amount settled
+- Outstanding balance
+- Contribution percentage
+- Payment status
+- Earned achievement badges
+
+Use distinct visual states:
+
+GREEN:
+Will receive money.
+
+CORAL RED:
+Needs to pay money.
+
+NEUTRAL:
+Fully settled.
+
+Example:
+
+Aryan
+Paid: ₹10,000
+Share: ₹4,000
+To Receive: ₹6,000
+
+Rahul
+Paid: ₹4,000
+Share: ₹4,000
+Status: All Settled ✅
+
+Priya
+Paid: ₹2,000
+Share: ₹4,000
+To Pay: ₹2,000
+
+Include an interactive visual representation of
+money flow between members.
+
+Use avatar nodes connected by directional arrows
+with payment amounts.
+
+Example:
+
+Rohan ─── ₹4,000 ──→ Aryan
+
+Priya ─── ₹2,000 ──→ Aryan
+
+Allow switching between:
+
+- Simple List View
+- Visual Money Flow View
+- Detailed Table View
+
+Include a personal filter:
+
+"Only show payments involving me."
+
+Add a friendly explanation for each balance:
+
+"You paid ₹2,000 but your share was ₹4,000.
+You still need to contribute ₹2,000."
+
+
+==================================================
+12. SETTLE UP PAGE
+==================================================
+
+Create a dedicated settlement screen that clearly
+answers:
+
+WHO PAYS WHOM AND HOW MUCH?
+
+Display individual payment cards.
+
+Example:
+
+┌─────────────────────────────────────┐
+│                                     │
+│     Rohan       →       Aryan       │
+│                                     │
+│              ₹4,000                 │
+│                                     │
+│         [ Pay via UPI ]             │
+│         [ Record Payment ]          │
+│         [ Remind Later ]            │
+│                                     │
+└─────────────────────────────────────┘
+
+Support settlement methods:
+
+- Cash
+- UPI
+- Bank Transfer
+- Google Pay
+- PhonePe
+- Paytm
+- Other
+
+UPI INTEGRATION
+
+Allow registered users to optionally save their
+UPI ID in their payment preferences.
+
+Generate valid UPI deep links and QR codes using:
+
+- Recipient UPI ID
+- Recipient name
+- Amount
+- Trip reference
+- Payment note
+
+Allow opening installed compatible UPI apps.
+
+Always display the recipient and amount for
+verification before opening the payment application.
+
+Do not automatically mark payments as successful
+just because a UPI application was opened.
+
+Use either verified payment-provider confirmation
+or explicit recipient confirmation.
+
+Never collect UPI PINs, banking passwords,
+card credentials or OTPs.
+
+SETTLEMENT WORKFLOW
+
+1. Debtor selects a payment.
+2. Debtor chooses a payment method.
+3. Debtor completes payment externally.
+4. Debtor records the payment.
+5. Creditor receives a confirmation request.
+6. Creditor confirms or rejects the payment.
+7. Confirmed payments update outstanding balances.
+8. Settlement suggestions are recalculated.
+
+Support partial payments.
+
+Example:
+
+Rohan owes Aryan ₹4,000.
+
+Rohan pays ₹1,500.
+
+Remaining balance: ₹2,500.
+
+Allow authorized trip organizers to record cash
+payments involving unregistered members with
+clear audit history.
+
+PAYMENT STATUS
+
+- Pending
+- Awaiting Confirmation
+- Confirmed
+- Rejected
+- Cancelled
+
+Provide a payment history section containing:
+
+- Sender
+- Receiver
+- Amount
+- Payment method
+- Timestamp
+- Confirmation status
+- Optional payment reference
+
+Once everyone is settled, trigger a celebration
+animation.
+
+Display:
+
+"NO MORE DEBTS! 🎉"
+
+"Friendship restored successfully."
+
+"Everyone is officially financially free."
+
+Include buttons:
+
+- Download Final Report
+- Share Settlement Summary
+- View Trip Wrapped
+- Start Another Trip
+
+
+==================================================
+13. GAMIFICATION AND ACHIEVEMENTS
+==================================================
+
+Make the
+
+experience of managing shared expenses fun without
+encouraging unnecessary spending.
+
+Create a gamification system with:
+
+- XP points
+- Achievement badges
+- Collectible stickers
+- Fun titles
+- Trip-specific awards
+- Personal milestones
+- Optional leaderboards
+- Unlockable avatar frames
+- Celebration animations
+- Secret achievements
+
+ACHIEVEMENT BADGES
+
+🎒 First Adventure
+Create or join your first trip.
+
+🧾 The Accountant
+Add 10 valid expenses.
+
+⚡ Speed Runner
+Complete a confirmed settlement within 10 minutes
+of receiving a settlement request.
+
+🤝 Good Samaritan
+Pay for a shared group expense.
+
+🧠 The Mastermind
+Successfully organize 5 trips.
+
+📸 Receipt Collector
+Upload receipts for 10 expenses.
+
+💸 Debt Destroyer
+Complete 10 confirmed settlements.
+
+🏆 Zero Balance Hero
+Finish a trip with no outstanding balance.
+
+🌍 Globetrotter
+Participate in 10 trips.
+
+👑 The Organizer
+Create a trip with 10 or more members.
+
+🛡️ Budget Guardian
+Complete a trip within the planned budget.
+
+🎯 Precision Master
+Successfully complete an item-wise split.
+
+🔥 Consistency King
+Record expenses on 5 consecutive days of
+an active trip.
+
+🎮 Game Night Champion
+Win 5 mini-games.
+
+🕊️ Peacekeeper
+Participate in a trip where every member
+successfully settles their balance.
+
+📊 Data Nerd
+Generate and download your first trip report.
+
+🏅 Friendship Goals
+Complete 5 fully settled trips with the same
+group of friends.
+
+ACHIEVEMENT RARITY
+
+- Common: Silver
+- Rare: Blue
+- Epic: Purple
+- Legendary: Gold
+- Secret: Animated holographic effect
+
+XP SYSTEM
+
+Create a trip: +20 XP
+Join a trip: +10 XP
+Add a valid expense: +5 XP
+Upload a receipt: +5 XP
+Complete a settlement: +15 XP
+Finish a trip: +50 XP
+Stay within the trip budget: +30 XP
+Unlock an achievement: +25 XP
+Complete a mini-game: +5 XP
+
+LEVEL SYSTEM
+
+Level 1: Rookie Traveller
+Level 2: Bill Splitter
+Level 3: Expense Explorer
+Level 4: Budget Boss
+Level 5: Trip Manager
+Level 6: Financial Ninja
+Level 7: Settlement Wizard
+Level 8: Contri Champion
+Level 9: Travel Legend
+Level 10: CEO of Hisab Kitab
+
+Display an animated XP progress bar on the
+user profile.
+
+When a badge is unlocked, show a collectible
+card animation with:
+
+- Badge illustration
+- Achievement name
+- Description
+- XP earned
+- Rarity
+- Share button
+
+Prevent XP farming through duplicate actions,
+repeated expense creation and deletion, or
+artificial settlements.
+
+Achievements must be calculated using verified
+backend events.
+
+Never reward excessive spending, borrowing money
+or delaying payments.
+
+
+==================================================
+14. MINI-GAMES — THE FUN ZONE
+==================================================
+
+Create a dedicated section called:
+
+"Fun Zone 🎮"
+
+Subtitle:
+
+"Because splitting bills shouldn't be the only
+thing we do together."
+
+Create original, fully functional mini-games that
+friends can play during their trip.
+
+Games should have playful animations, optional
+sound effects, haptic feedback where supported
+and multiplayer participation.
+
+All games must be optional.
+
+Game results must never automatically create
+financial obligations, change real balances or
+force someone to pay.
+
+
+GAME 1: SPIN THE SQUAD 🎡
+
+Create a colorful animated spinning wheel containing
+the names and avatars of selected trip members.
+
+Features:
+
+- Animated wheel rotation
+- Colorful member segments
+- Random selection
+- Sound effects
+- Confetti animation
+- Spin history
+- Remove previously selected members
+- Custom activity title
+- Adjustable number of participants
+
+Example activities:
+
+- Who chooses today's restaurant?
+- Who gets the window seat?
+- Who controls the music?
+- Who takes the group photo?
+- Who plans tomorrow's itinerary?
+- Who chooses the next game?
+
+Allow users to enter custom activities.
+
+Display the selected member using a dramatic
+reveal animation.
+
+Example:
+
+"THE CHOSEN ONE IS... RAHUL! 🎉"
+
+
+GAME 2: GUESS THE BILL 💰
+
+Before revealing a selected bill amount, allow
+members to guess the total expense.
+
+Gameplay:
+
+1. Host starts a round.
+2. Members submit their guesses privately.
+3. Guesses are locked.
+4. Actual bill amount is revealed.
+5. The closest guess wins.
+6. Display rankings and award game points.
+
+Example:
+
+Actual Bill: ₹2,450
+
+Aryan guessed: ₹2,500
+Rahul guessed: ₹2,000
+Priya guessed: ₹2,800
+
+Winner: Aryan — Only ₹50 away!
+
+Include multiple rounds and a final leaderboard.
+
+Keep the correct amount hidden from participants
+until the reveal.
+
+
+GAME 3: WHO'S MOST LIKELY TO? 👀
+
+Create a multiplayer voting game.
+
+Generate fun travel-related questions such as:
+
+- Who is most likely to miss a flight?
+- Who takes 100 photos of the same sunset?
+- Who is most likely to forget their charger?
+- Who takes the longest to get ready?
+- Who is most likely to sleep through an alarm?
+- Who would survive without Google Maps?
+- Who is the unofficial group photographer?
+- Who packs their entire house for a weekend trip?
+- Who is most likely to plan the next trip?
+
+Each member votes privately.
+
+After everyone votes or the timer ends, reveal
+results with animated percentage bars.
+
+Allow custom questions.
+
+Include skip, opt-out and anonymous voting options.
+
+
+GAME 4: TRIP TRIVIA 🧠
+
+Automatically generate trivia questions using
+non-sensitive trip information.
+
+Examples:
+
+- What was our first recorded expense?
+- Which day had the most expenses?
+- How many restaurants did we visit?
+- Which category had the highest spending?
+- How many days did our trip last?
+- How many expenses did we record?
+- What was the name of our first hotel?
+
+Include:
+
+- Multiple-choice questions
+- Countdown timer
+- Correct answer reveal
+- Scoreboard
+- Winning animation
+- Play again option
+
+Do not expose private expenses or individual
+financial information through trivia.
+
+
+GAME 5: ROCK PAPER SCISSORS ✊✋✌️
+
+Create an original real-time multiplayer version
+of the classic hand game.
+
+Features:
+
+- Challenge another trip member
+- Animated countdown
+- Secret move selection
+- Simultaneous reveal
+- Best of 3
+- Best of 5
+- Rematch
+- Win history
+- Winner celebration
+
+
+GAME 6: THE DECISION MAKER 🎲
+
+Help indecisive friend groups make decisions.
+
+Allow users to enter options such as:
+
+- Beach
+- Cafe
+- Shopping
+- Movie
+- Trekking
+
+Offer different decision modes:
+
+- Random selection
+- Group voting
+- Knockout tournament
+- Random dice
+- Animated option cards
+
+Display:
+
+"The squad has spoken."
+
+
+GAME 7: TRIP BINGO 🎯
+
+Create a customizable 5x5 bingo board containing
+fun travel activities.
+
+Examples:
+
+- Take a group selfie
+- Try local food
+- Watch a sunrise
+- Visit a landmark
+- Learn a local phrase
+- Take a candid group photo
+- Find a hidden cafe
+- Watch a sunset
+- Explore somewhere new
+- Buy a souvenir
+
+Members can mark completed activities.
+
+Include:
+
+- Individual bingo
+- Team bingo
+- Progress tracking
+- Custom bingo tiles
+- Bingo completion animations
+- Optional photo attachments
+
+
+GAME 8: EMOJI DESTINATION CHALLENGE 🌍
+
+Show emoji clues representing travel destinations.
+
+Examples:
+
+🗼🥐🎨 — Paris
+🏖️🌴🌊 — Goa
+🗽🍎🏙️ — New York
+
+Players guess the destination within a time limit.
+
+Include a growing question bank and difficulty
+levels.
+
+
+GAME IMPLEMENTATION REQUIREMENTS
+
+- Use Supabase Realtime for multiplayer games.
+- Store game sessions in the database.
+- Generate unique game room codes.
+- Allow joining through a trip invitation.
+- Synchronize game state across devices.
+- Keep secret answers on the server until reveal.
+- Validate game moves on the backend.
+- Handle disconnected players gracefully.
+- Support replaying
+
+  completed games.
+- Include a game lobby with participant avatars.
+- Allow hosts to configure game settings.
+- Display previous winners and high scores.
+- Include optional sound and vibration controls.
+- Allow members to leave games at any time.
+- Include a spectator mode where appropriate.
+- Keep game points completely separate from
+  financial balances and real-world money.
+
+
+==================================================
+15. TRIP WRAPPED — THE SIGNATURE FEATURE
+==================================================
+
+Create a special feature called:
+
+"Contri Wrapped ✨"
+
+This should be one of the most visually impressive
+and memorable features of the entire application.
+
+After a trip ends, automatically generate an
+interactive, personalized trip recap based on the
+recorded trip data.
+
+Take inspiration from the storytelling experience
+of annual music recaps, but create an original
+visual design and animation style.
+
+Use full-screen interactive story cards with:
+
+- Animated typography
+- Number counting animations
+- Colorful backgrounds
+- Gradient transitions
+- Floating illustrations
+- Animated charts
+- Swipe navigation
+- Tap to continue
+- Story progress indicators
+- Optional background music
+- Downloadable story cards
+
+Generate the following story slides:
+
+SLIDE 1 — INTRODUCTION
+
+"GOA GONE WILD 🌴"
+
+"5 friends.
+4 days.
+27 expenses.
+Countless memories."
+
+"Let's see where all your money disappeared."
+
+
+SLIDE 2 — TOTAL DAMAGE
+
+"Together, you spent..."
+
+₹48,750
+
+"Well, at least you had fun."
+
+Animate the amount counting from ₹0 to ₹48,750.
+
+
+SLIDE 3 — PERSONAL SPENDING
+
+"Your share of the adventure"
+
+₹9,750
+
+"That's ₹2,437.50 per day."
+
+Generate this using the member's actual expense
+shares, not simply the group average.
+
+
+SLIDE 4 — WHERE DID THE MONEY GO?
+
+Display an animated donut chart.
+
+Accommodation: 35%
+Food: 30%
+Transport: 20%
+Entertainment: 10%
+Others: 5%
+
+"Apparently, food was a major personality trait."
+
+
+SLIDE 5 — THE BIGGEST EXPENSE
+
+"Your most expensive moment..."
+
+🏨 Beachside Resort
+
+₹12,500
+
+"Luxury was clearly a priority."
+
+
+SLIDE 6 — THE BUSIEST DAY
+
+"Day 3 was absolutely chaotic."
+
+12 Expenses
+₹18,450 Spent
+
+"Your wallets needed a vacation after that."
+
+
+SLIDE 7 — THE SQUAD AWARDS
+
+Generate fun titles based on actual trip activity.
+
+Examples:
+
+👑 The Organizer
+Most trip management activity.
+
+🧾 The Accountant
+Most expenses recorded.
+
+📸 Receipt Royalty
+Most receipts uploaded.
+
+🍕 Food Explorer
+Most food-related activities recorded.
+
+⚡ Speed Runner
+Fastest confirmed settlement.
+
+🧠 Budget Guardian
+Most consistent budget tracking.
+
+🎮 Game Master
+Most mini-game victories.
+
+📍 Adventure Architect
+Most itinerary activities organized.
+
+🤝 Group MVP
+Most helpful trip contributions.
+
+Allow members to opt out of public awards.
+
+Avoid humiliating members or publicly shaming
+anyone for their financial situation.
+
+
+SLIDE 8 — FUN FACTS
+
+Generate interesting statistics such as:
+
+- You recorded 27 expenses.
+- Your squad visited 8 restaurants.
+- Your group spent ₹12,000 on food.
+- You took 6 recorded cab rides.
+- Saturday was your most expensive day.
+- Your most frequently used category was Food.
+- Your squad played 9 mini-games.
+- You unlocked 4 new achievements.
+
+Only display facts supported by actual recorded
+data. Do not invent statistics.
+
+
+SLIDE 9 — MONEY SAVED
+
+Show a comparison between the planned budget and
+actual spending.
+
+Example:
+
+Planned Budget: ₹60,000
+Actual Spending: ₹48,750
+Under Budget By: ₹11,250
+
+"Financially responsible? Unexpected."
+
+If the trip exceeded its budget, display an
+appropriate friendly message instead.
+
+If no budget was entered, skip this slide.
+
+
+SLIDE 10 — SETTLEMENT RECAP
+
+"From complicated calculations to simple payments."
+
+Original Payment Obligations: 14
+Simplified Payments: 4
+
+"10 unnecessary transactions avoided."
+
+Display settlement completion status.
+
+If payments remain outstanding, include a private
+button to view the settlement screen.
+
+
+SLIDE 11 — FINAL MEMORY CARD
+
+Create a beautiful shareable trip summary.
+
+Include:
+
+- Trip name
+- Destination
+- Trip dates
+- Member avatars
+- Total days
+- Number of memories
+- Fun awards
+- Trip cover image
+- Contri branding
+
+Display:
+
+"The money is gone.
+The memories are priceless. ❤️"
+
+Include buttons:
+
+- Download Image
+- Download PDF
+- Share to WhatsApp
+- Share using native device sharing
+- Replay Wrapped
+- Create Another Trip
+
+Allow users to choose between:
+
+- Private Wrapped
+- Group Wrapped
+- Social Media Wrapped
+
+Social Media Wrapped must hide financial details,
+outstanding debts, payment identifiers and other
+sensitive information by default.
+
+Generate downloadable cards in:
+
+- 1080 × 1920 story format
+- 1080 × 1080 square format
+- Responsive mobile format
+
+
+==================================================
+16. ANALYTICS AND EXPENSE INSIGHTS
+==================================================
+
+Create an advanced but easy-to-understand analytics
+dashboard.
+
+The analytics page should include interactive
+charts, spending insights and personalized financial
+summaries.
+
+Use Recharts with custom styling.
+
+CHART 1: CATEGORY BREAKDOWN
+
+Interactive donut chart showing:
+
+- Food
+- Accommodation
+- Transportation
+- Shopping
+- Entertainment
+- Other categories
+
+Selecting a category should display the associated
+expense list.
+
+
+CHART 2: DAILY SPENDING
+
+Interactive area chart displaying:
+
+- Date on X-axis
+- Spending amount on Y-axis
+- Daily spending trend
+- Average daily spending
+- Highest spending day
+- Lowest spending day
+
+
+CHART 3: MEMBER CONTRIBUTIONS
+
+Grouped bar chart displaying:
+
+- Amount paid by each member
+- Actual expense share of each member
+- Remaining outstanding balance
+
+Allow switching between:
+
+- Paid Amount
+- Expense Share
+- Net Balance
+
+
+CHART 4: BUDGET VS ACTUAL
+
+Show planned spending compared with actual
+spending for the entire trip.
+
+Use progress indicators.
+
+Green: Below 70%
+Yellow: 70% to 89%
+Orange: 90% to 99%
+Red: 100% and above
+
+
+CHART 5: EXPENSE HEATMAP
+
+Create a calendar-style spending heatmap.
+
+Days with higher spending should display a
+stronger color.
+
+Allow selecting a day to view detailed expenses.
+
+
+CHART 6: SETTLEMENT PROGRESS
+
+Display:
+
+- Confirmed settlement amount
+- Remaining outstanding amount
+- Pending confirmation amount
+- Number of fully settled members
+- Percentage of members settled
+
+Avoid double-counting outstanding payments.
+
+
+SMART INSIGHTS
+
+Automatically generate useful observations.
+
+Examples:
+
+"You spent 32% of your budget on food."
+
+"Your average daily expense is ₹1,250."
+
+"Transportation was your second-largest expense."
+
+"You have ₹4,500 remaining in your trip budget."
+
+"At your current spending rate, you may exceed
+your budget in 2 days."
+
+"Splitting expenses saved your group from making
+8 additional transactions."
+
+"You recorded 40% more expenses today than
+yesterday."
+
+Use deterministic calculations for these insights.
+
+Only show predictions when enough data exists and
+label predictions as estimates.
+
+Add filters for:
+
+- Entire trip
+- Today
+- Yesterday
+- Last 7 days
+- Custom date range
+- Individual member
+- Expense category
+- Personal expenses
+- Shared expenses
+
+
+==================================================
+17. SMART BUDGET PLANNER
+==================================================
+
+Allow users to set:
+
+- Total trip budget
+- Individual personal budget
+- Daily spending limit
+- Category-specific budget
+- Emergency reserve
+
+Example:
+
+Total Trip Budget: ₹50,000
+
+Accommodation: ₹15,000
+Food: ₹10,000
+Transport: ₹12,000
+
+Entertainment: ₹5,000
+Shopping: ₹3,000
+Emergency Reserve: ₹5,000
+
+Show real-time budget utilization.
+
+Include:
+
+- Animated budget progress bars
+- Remaining budget
+- Remaining daily allowance
+- Budget utilization percentage
+- Estimated final trip cost
+- Category budget warnings
+- Individual budget tracking
+
+SMART BUDGET ALERTS
+
+At 50%:
+"Half your budget is gone. How's the trip going? 👀"
+
+At 75%:
+"Your wallet is getting a little nervous."
+
+At 90%:
+"Budget entering its final boss battle."
+
+At 100%:
+"Budget reached! Time to review your spending."
+
+Allow users to customize or disable alerts.
+
+Implement a budget calculator before starting
+the trip.
+
+Example:
+
+Destination: Manali
+Number of Members: 5
+Number of Days: 4
+Estimated Accommodation: ₹20,000
+Estimated Food: ₹12,000
+Estimated Transportation: ₹15,000
+Estimated Activities: ₹8,000
+Emergency Reserve: ₹5,000
+
+Total Estimated Budget: ₹60,000
+Estimated Per Person: ₹12,000
+Estimated Per Person Per Day: ₹3,000
+
+Include a "What If?" calculator.
+
+Example:
+
+"What happens if two more friends join?"
+
+"What happens if we extend the trip by one day?"
+
+"What if our hotel costs ₹5,000 less?"
+
+Allow users to distinguish fixed group costs,
+per-person costs and per-day costs so estimates
+adjust correctly when inputs change.
+
+
+==================================================
+18. SMART RECEIPT SCANNER
+==================================================
+
+Implement a receipt upload and scanning feature
+to reduce manual expense entry.
+
+Allow users to:
+
+- Take a photo using their camera
+- Upload a receipt image
+- Upload a PDF receipt
+- Crop and rotate the receipt
+- Manually enter receipt information
+
+Integrate an established OCR service or a suitable
+OCR library such as Tesseract.js.
+
+Extract available details:
+
+- Merchant name
+- Bill date
+- Total amount
+- Individual items
+- Item quantities
+- Item prices
+- Taxes
+- Discounts
+- Service charges
+- Currency
+
+Automatically suggest an expense category based
+on extracted information.
+
+Example:
+
+Merchant: Domino's Pizza
+Total Amount: ₹1,850
+Category: Food & Drinks
+
+Items:
+
+Farmhouse Pizza        ₹599
+Peppy Paneer Pizza     ₹649
+Garlic Bread           ₹199
+Cold Drinks            ₹250
+Taxes                  ₹153
+
+Total                  ₹1,850
+
+Allow users to assign individual items to members
+by selecting their avatars.
+
+Display an editable preview before saving.
+
+Highlight uncertain OCR results.
+
+Never automatically save financial information
+without user confirmation.
+
+Store receipt images in private storage buckets.
+
+Use authorized, time-limited URLs for accessing
+receipt images.
+
+If OCR is unavailable, provide manual expense
+entry without breaking the application.
+
+
+==================================================
+19. NATURAL LANGUAGE EXPENSE ENTRY
+==================================================
+
+Create a feature called:
+
+"Quick Contri ⚡"
+
+Allow users to enter expenses using natural
+language instead of filling out a complete form.
+
+Examples:
+
+"Rahul paid 2500 for dinner for everyone."
+
+"I paid 800 for petrol."
+
+"Priya paid 1200 for pizza split between Aryan,
+Rahul and Priya."
+
+"Hotel 8000 paid by Aryan and Rahul equally."
+
+"Rohan paid 500 for a cab for himself and Ananya."
+
+Support common English and Hinglish expressions.
+
+Examples:
+
+"Rahul ne 2000 dinner ke diye."
+
+"Maine 500 petrol ke diye sabke liye."
+
+"Aryan ne 1500 pay kiya food ka."
+
+"Cab ka 600 Rahul aur Priya mein split karo."
+
+The system should extract:
+
+- Expense title
+- Amount
+- Category
+- Payer
+- Participants
+- Split method
+- Date
+- Currency
+
+Generate an editable preview.
+
+Example:
+
+🍕 Dinner
+Amount: ₹2,000
+Paid By: Rahul
+Split Between: All 5 Members
+Each Person: ₹400
+
+[ Edit Details ]      [ Confirm Expense ]
+
+Use rule-based parsing for common commands.
+
+Optionally integrate an LLM through a secure
+server-side API for more complicated commands.
+
+Always validate structured output.
+
+If names are ambiguous, amounts are missing or
+participants are unclear, ask the user to clarify.
+
+Never allow AI-generated output to directly modify
+financial records without confirmation.
+
+Include optional voice input using supported
+browser speech recognition capabilities with
+a manual text-entry fallback.
+
+
+==================================================
+20. TRIP ACTIVITY AND SOCIAL FEATURES
+==================================================
+
+Create a dedicated activity timeline for every trip.
+
+Example:
+
+TODAY
+
+10:30 AM
+🍕 Rahul added Dinner — ₹2,500
+
+11:15 AM
+✅ Aryan confirmed a payment from Priya.
+
+12:40 PM
+🏆 Rohan unlocked "Receipt Collector".
+
+02:15 PM
+🎮 Ananya won Guess the Bill.
+
+Allow members to:
+
+- React to expenses
+- Comment on expenses
+- Mention other members
+- Reply to comments
+- Upload relevant receipt attachments
+- Pin important messages
+- Resolve expense questions
+
+QUICK REACTIONS
+
+😂   😭   💀   ❤️   👍   🤝   🔥   👀
+
+Include an expense discussion feature.
+
+Example:
+
+Rahul:
+"Was this dinner split between all five of us?"
+
+Priya:
+"I wasn't there that evening."
+
+Aryan:
+"Updated the participants."
+
+Automatically show the expense edit event in
+the activity timeline.
+
+Implement real-time updates so that all authorized
+members see changes without manually refreshing
+the page.
+
+Include unread activity indicators.
+
+Keep private expenses and personal budget details
+out of shared activities.
+
+
+==================================================
+21. NOTIFICATIONS AND PAYMENT REMINDERS
+==================================================
+
+Create a dedicated notification center.
+
+Support:
+
+- In-app notifications
+- Web push notifications
+- Optional email notifications
+- User-initiated WhatsApp sharing
+
+Notification events:
+
+- Added to a trip
+- Invitation accepted
+- New expense added
+- Expense edited
+- Expense deleted
+- Payment recorded
+- Payment received
+- Confirmation requested
+- Payment confirmed
+- Payment rejected
+- Budget warning
+- Achievement unlocked
+- Game invitation
+- Trip completed
+- All balances settled
+
+PAYMENT REMINDERS
+
+Allow users to send polite payment reminders.
+
+Include different reminder personalities.
+
+1. PROFESSIONAL
+
+"Hi Rahul, you have an outstanding balance of
+₹1,250 for our Goa trip. Please settle it when
+convenient."
+
+2. FRIENDLY
+
+"Hey Rahul! Just a reminder about the ₹1,250
+from our Goa trip 😊"
+
+3. FUNNY
+
+"Hey bro, my wallet still remembers our Goa trip.
+₹1,250 is waiting for its return journey 😂"
+
+4. GEN Z
+
+"Bestie, that ₹1,250 needs its redemption arc 💀"
+
+5. DESI
+
+"Bhai Goa se toh wapas aa gaye, ab ₹1,250 bhi
+wapas aa jaaye toh maza aa jaaye 😂"
+
+6. CUSTOM
+
+Allow writing a personalized message.
+
+Generate a WhatsApp share link containing the
+selected message and an optional authorized
+settlement link.
+
+Do not automatically send WhatsApp messages
+without user action or an authorized integration.
+
+Include reminder frequency controls.
+
+Prevent repeated spam reminders.
+
+Allow recipients to mute or manage notifications.
+
+Do not expose sensitive financial details in
+publicly accessible notification links.
+
+
+==================================================
+22. MEMBER MANAGEMENT AND PERMISSIONS
+==================================================
+
+Implement a role-based permission system.
+
+TRIP OWNER
+
+Can:
+
+- Edit trip details
+- Manage members
+- Assign roles
+- Configure permissions
+- Add expenses
+- Edit shared expenses
+- Resolve financial disputes
+- Manage trip settings
+- Archive the trip
+- Transfer ownership
+- Delete the trip
+
+TRIP ADMIN
+
+Can:
+
+- Add members
+- Add and manage shared expenses
+- Manage
+
+  trip activities
+- Manage games
+- Send reminders
+- Generate trip reports
+- Manage trip budgets
+- Moderate comments
+
+TRIP MEMBER
+
+Can:
+
+- View shared trip expenses
+- Add expenses when permitted
+- Edit their own expenses when permitted
+- View group balances
+- Record their own settlement payments
+- Confirm payments received
+- Participate in games
+- Earn achievements
+- Comment and react
+- Manage personal preferences
+- Download authorized reports
+
+VIEWER
+
+Can:
+
+- View authorized trip information
+- View shared expenses
+- View permitted reports
+- View settlement summaries
+
+Cannot modify financial records.
+
+GUEST MEMBER
+
+A member added by name without an existing
+registered account.
+
+Guest members should:
+
+- Have a unique trip member ID
+- Be included in expense calculations
+- Have independent financial balances
+- Have a generated avatar
+- Be eligible for account linking later
+
+When a guest member creates an account, allow
+them to claim their existing member profile
+through a secure invitation and approval process.
+
+Preserve their previous expenses, settlements
+and trip history.
+
+MEMBER REMOVAL
+
+Do not permanently delete a member who has
+existing financial records.
+
+Instead, mark the member as inactive.
+
+Allow members to leave a trip after reviewing
+their outstanding balances.
+
+Preserve historical records and provide a clear
+settlement workflow for outstanding obligations.
+
+Enforce all permissions on the backend and
+database level, not just through hidden buttons
+on the frontend.
+
+
+==================================================
+23. INVITATIONS AND TRIP SHARING
+==================================================
+
+Allow trip owners and authorized members to
+invite friends through:
+
+- Shareable invitation links
+- QR codes
+- Email invitations
+- WhatsApp sharing
+- Username search
+- Short invitation codes
+
+Example:
+
+"You're invited to Goa Gone Wild 🌴"
+
+Organized by Aryan
+5 Members
+12 March - 16 March
+
+[ Join the Squad ]
+
+Create a beautiful invitation preview page.
+
+Invitation settings:
+
+- Expiration date
+- Maximum number of uses
+- Assigned role
+- Owner approval requirement
+- Revoke invitation
+- Generate new invitation
+
+Invitation links should use secure, randomly
+generated tokens.
+
+Do not expose full trip financial information
+before the invitation is accepted.
+
+Prevent the same registered user from accidentally
+joining the same trip multiple times.
+
+Allow organizers to connect an invited registered
+user to an existing guest member profile with
+appropriate verification.
+
+Include a QR code download option for quick
+group onboarding.
+
+
+==================================================
+24. REPORTS AND EXPORTS
+==================================================
+
+Create a professional report generation system.
+
+Allow users to export:
+
+- PDF reports
+- Excel spreadsheets
+- CSV files
+- Shareable summary images
+- Individual expense statements
+- Settlement summaries
+
+FULL TRIP REPORT
+
+Include:
+
+1. Trip cover
+2. Trip name
+3. Destination
+4. Dates
+5. Member list
+6. Total expenditure
+7. Category breakdown
+8. Daily spending breakdown
+9. Member contributions
+10. Individual expense shares
+11. Complete expense history
+12. Settlement history
+13. Outstanding balances
+14. Simplified payment instructions
+15. Budget comparison
+16. Trip statistics
+
+Generate charts and visually attractive summaries.
+
+EXAMPLE REPORT:
+
+----------------------------------------
+            CONTRI TRIP REPORT
+----------------------------------------
+
+Trip: Goa Gone Wild
+Duration: 4 Days
+Members: 4
+
+Total Expenses: ₹16,000
+Average Expense: ₹4,000
+
+----------------------------------------
+MEMBER SUMMARY
+----------------------------------------
+
+Member    Paid       Share      Balance
+
+Aryan     ₹10,000    ₹4,000     +₹6,000
+Rahul     ₹4,000     ₹4,000      ₹0
+Priya     ₹2,000     ₹4,000     -₹2,000
+Rohan     ₹0         ₹4,000     -₹4,000
+
+----------------------------------------
+SETTLEMENT INSTRUCTIONS
+----------------------------------------
+
+Rohan → Aryan          ₹4,000
+Priya → Aryan          ₹2,000
+
+----------------------------------------
+
+Generated with Contri
+Good trips. Bad decisions. Clear accounts.
+
+----------------------------------------
+
+Include a separate personal report showing only
+the selected member's relevant expenses and
+settlements.
+
+Allow filtering reports by date range, category
+and member.
+
+Provide a report preview before downloading.
+
+Use appropriate libraries such as:
+
+- React PDF
+- jsPDF
+- ExcelJS
+
+Ensure exported reports accurately match backend
+financial calculations.
+
+Exclude private expenses from shared reports.
+
+
+==================================================
+25. OFFLINE MODE AND PWA FUNCTIONALITY
+==================================================
+
+Trips frequently take place in locations with
+poor internet connectivity.
+
+Build Contri as a Progressive Web App.
+
+Support:
+
+- Install on mobile home screen
+- Custom application icon
+- Branded splash screen
+- Offline expense entry
+- Offline access to previously loaded trip data
+- Automatic synchronization
+- Background synchronization where supported
+- Offline status indicator
+- Pending synchronization indicator
+
+Use:
+
+- Service Workers
+- IndexedDB
+- Web App Manifest
+- Appropriate caching strategies
+
+When offline, allow users to create expense drafts.
+
+Example:
+
+"You're offline.
+Don't worry, we'll save this expense locally."
+
+Display a small cloud synchronization icon beside
+unsynchronized expenses.
+
+When internet connectivity returns:
+
+1. Reconnect to the backend.
+2. Upload pending changes.
+3. Validate financial records.
+4. Prevent duplicate submissions.
+5. Recalculate balances on the server.
+6. Resolve conflicting edits.
+7. Display synchronization results.
+
+Example:
+
+"Back online! 4 expenses synced successfully ✅"
+
+If the same expense was edited by different users,
+show a conflict resolution interface.
+
+Never silently overwrite confirmed financial data.
+
+Do not allow offline records to appear as verified
+payment confirmations.
+
+Clear account-specific cached information when
+the user logs out.
+
+
+==================================================
+26. USER PROFILE AND CUSTOMIZATION
+==================================================
+
+Create an attractive social-style profile page.
+
+Display:
+
+- Profile picture
+- Display name
+- Username
+- Bio
+- Favorite travel emoji
+- Current level
+- XP progress bar
+- Achievement collection
+- Total trips
+- Total recorded expenses
+- Total personal spending
+- Total settlements
+- Favorite expense category
+- Favorite destination
+- Mini-game victories
+- Trip history
+
+Allow users to customize:
+
+- Avatar
+- Avatar frame
+- Profile theme
+- Accent color
+- Profile banner
+- Display title
+- Featured achievements
+- Favorite badges
+
+PROFILE THEMES
+
+1. Midnight Purple
+2. Neon Lime
+3. Bubblegum Pink
+4. Ocean Blue
+5. Sunset Orange
+6. Minimal White
+7. Cyber Black
+8. Pastel Lavender
+
+Unlock optional cosmetic customization through
+achievements and XP.
+
+Include a collectible achievement showcase.
+
+Display locked achievements as silhouettes with
+descriptions of how to unlock them.
+
+Allow members to choose which profile information
+is visible to others.
+
+Individual financial statistics must remain
+private by default.
+
+
+==================================================
+27. SETTINGS PAGE
+==================================================
+
+Create a comprehensive settings page.
+
+ACCOUNT SETTINGS
+
+- Edit profile
+- Change email
+- Change password
+- Manage linked accounts
+- Manage login sessions
+- Download personal data
+-
+
+  Delete account
+
+APPEARANCE
+
+- Light mode
+- Dark mode
+- System theme
+- Accent colors
+- Font size
+- Reduced motion
+- Animation preferences
+- Sound effects
+- Haptic feedback
+
+FINANCIAL PREFERENCES
+
+- Default currency
+- Default split method
+- Default payment method
+- UPI ID
+- Currency display format
+- Default budget preferences
+- Settlement preferences
+
+NOTIFICATION SETTINGS
+
+- Expense notifications
+- Settlement notifications
+- Payment reminders
+- Budget alerts
+- Game invitations
+- Achievement notifications
+- Email notifications
+- Push notifications
+- Quiet hours
+
+PRIVACY SETTINGS
+
+- Profile visibility
+- Activity visibility
+- Achievement visibility
+- Game participation
+- Financial information visibility
+- Allow username search
+- Allow trip invitations
+- Blocked users
+
+LANGUAGE AND REGION
+
+Initially support:
+
+- English
+- Hindi
+- Hinglish
+
+Build the application with internationalization
+support so additional languages can be added later.
+
+Support Indian number formatting.
+
+Example:
+
+₹1,25,000 instead of ₹125,000
+
+Allow users to switch between regional formatting
+styles.
+
+HELP AND SUPPORT
+
+- Frequently asked questions
+- How expense splitting works
+- Report a problem
+- Submit feedback
+- Contact support
+- Privacy policy
+- Terms and conditions
+- About Contri
+
+
+==================================================
+28. MOBILE NAVIGATION AND RESPONSIVE DESIGN
+==================================================
+
+The application should be designed primarily for
+mobile devices because most users will access it
+during trips.
+
+MOBILE BOTTOM NAVIGATION
+
+Create a floating rounded bottom navigation bar
+with five primary actions.
+
+┌─────────────────────────────────────────┐
+│                                         │
+│  🏠       🧳       ＋       🎮       👤  │
+│ Home     Trips    Add     Fun Zone   Me │
+│                                         │
+└─────────────────────────────────────────┘
+
+Make the center Add button larger than other
+navigation buttons.
+
+Give it a neon lime background, subtle shadow
+and satisfying press animation.
+
+When tapped, open a quick action menu:
+
+- Add Expense
+- Scan Receipt
+- Create Trip
+- Record Payment
+- Quick Contri
+- Add Member
+
+When opening Add Expense outside a specific trip,
+ask the user to select a trip or use their most
+recent active trip with a visible selector.
+
+MOBILE INTERACTIONS
+
+- Swipe between trip tabs
+- Pull to refresh
+- Swipe expense cards for actions
+- Bottom sheet modals
+- Long press for additional actions
+- Touch-friendly input controls
+- Sticky primary buttons
+- Mobile numeric keyboards
+- Safe area support
+- Thumb-friendly navigation
+
+DESKTOP NAVIGATION
+
+Create a collapsible left sidebar.
+
+Include:
+
+- Contri logo
+- Dashboard
+- My Trips
+- Expenses
+- Balances
+- Settlements
+- Analytics
+- Fun Zone
+- Achievements
+- Notifications
+- Settings
+- User profile
+
+Use the remaining screen space for a responsive
+bento grid dashboard.
+
+TABLET DESIGN
+
+Use a compact sidebar and two-column layout.
+
+Ensure seamless responsiveness between:
+
+- Small mobile devices
+- Standard smartphones
+- Large smartphones
+- Tablets
+- Laptops
+- Desktop monitors
+- Ultra-wide displays
+
+Prevent horizontal scrolling, overlapping elements,
+truncated amounts and broken layouts.
+
+
+==================================================
+29. UI/UX DETAILS AND MICRO-INTERACTIONS
+==================================================
+
+Give the application a distinct personality.
+
+Every interaction should feel smooth, rewarding
+and intentional.
+
+ANIMATIONS
+
+Include:
+
+- Animated logo introduction
+- Page transitions
+- Spring-based button interactions
+- Animated balance counters
+- Expense card entrance animations
+- Smooth chart animations
+- Floating decorative stickers
+- Achievement unlock animations
+- Settlement celebration confetti
+- Animated progress bars
+- Interactive avatar stacks
+- Swipeable story cards
+- Skeleton loading effects
+- Smooth modal transitions
+
+Keep common interaction animations between
+150ms and 350ms.
+
+Avoid animations that slow down financial tasks.
+
+Use reduced-motion preferences where appropriate.
+
+EMPTY STATES
+
+Create original illustrations and funny messages.
+
+NO TRIPS:
+
+"Your passport is waiting for some action."
+
+[ Create Your First Trip ]
+
+NO EXPENSES:
+
+"Wow. A trip without spending money?
+Teach us your ways."
+
+[ Add First Expense ]
+
+NO OUTSTANDING BALANCE:
+
+"Debt-free looks good on you 😎"
+
+NO NOTIFICATIONS:
+
+"Nothing here. Enjoy the peace."
+
+NO ACHIEVEMENTS:
+
+"Every legend starts somewhere."
+
+[ Explore Achievements ]
+
+NO INTERNET:
+
+"Lost the signal, not your expenses."
+
+NO SEARCH RESULTS:
+
+"We looked everywhere. Even under the hotel bed."
+
+ERROR PAGE:
+
+"404 — Looks like this page missed the flight."
+
+[ Take Me Home ]
+
+SUCCESS MESSAGES
+
+Expense added:
+"Damage recorded successfully 💸"
+
+Payment confirmed:
+"One less awkward conversation!"
+
+Budget updated:
+"Financial planning era activated."
+
+Trip created:
+"Adventure unlocked!"
+
+Member added:
+"The squad just got bigger!"
+
+All payments settled:
+"Zero debts. Maximum vibes."
+
+LOADING MESSAGES
+
+- "Doing the math..."
+- "Finding where your money went..."
+- "Counting every last rupee..."
+- "Making friendships financially stable..."
+- "Preparing your financial reality check..."
+
+Keep humorous messages optional.
+
+Provide a professional mode that replaces jokes
+with straightforward financial language.
+
+
+==================================================
+30. DATABASE ARCHITECTURE
+==================================================
+
+Build a complete relational PostgreSQL database
+using Supabase.
+
+Create proper SQL migrations, foreign keys,
+constraints, indexes, timestamps, database
+functions and Row Level Security policies.
+
+Use UUIDs for primary identifiers.
+
+Use integer minor units for all monetary amounts.
+
+Use timezone-aware timestamps.
+
+Implement the following database tables.
+
+
+TABLE 1: profiles
+
+- id (UUID, Primary Key, References Auth User)
+- full_name
+- username
+- avatar_url
+- bio
+- favorite_emoji
+- default_currency
+- preferred_language
+- theme
+- accent_color
+- xp
+- level
+- profile_visibility
+- created_at
+- updated_at
+
+
+TABLE 2: trips
+
+- id
+- name
+- description
+- destination
+- trip_type
+- trip_emoji
+- cover_image_url
+- owner_id
+- base_currency
+- start_date
+- end_date
+- total_budget_minor
+- status
+- settings
+- is_archived
+- created_at
+- updated_at
+
+
+TABLE 3: trip_members
+
+- id
+- trip_id
+- user_id (Nullable for guest members)
+- display_name
+- avatar_url
+- avatar_color
+- emoji
+- role
+- membership_status
+- guest_status
+- joined_at
+- left_at
+- created_at
+- updated_at
+
+
+TABLE 4: invitations
+
+- id
+- trip_id
+- created_by
+- token_hash
+- invitation_type
+- assigned_role
+- guest_member_id
+- maximum_uses
+- current_uses
+- requires_approval
+- expires_at
+- revoked_at
+- created_at
+
+
+TABLE 5: expenses
+
+- id
+- trip_id
+- created_by
+- title
+- description
+- category_id
+- amount_minor
+- currency
+- original_amount_minor
+- original_currency
+- exchange_rate
+- exchange_rate_timestamp
+- split_method
+- expense_date
+- visibility
+- status
+- version
+- idempotency_key
+- created_at
+- updated_at
+- deleted_at
+
+
+TABLE 6: expense_payers
+
+- id
+- expense_id
+- trip_member_id
+- amount_paid_minor
+- created_at
+
+Support multiple members paying for one expense.
+
+
+TABLE 7: expense_splits
+
+- id
+- expense_id
+- trip_member_id
+- amount_owed_minor
+- percentage_basis_points
+- share_units
+- created_at
+
+Store the final calculated financial allocation
+for each participant.
+
+
+TABLE 8: expense_items
+
+- id
+- expense_id
+- item_name
+- quantity
+- unit_price_minor
+- total
+
+
+  _price_minor
+- tax_amount_minor
+- discount_amount_minor
+- created_at
+
+
+TABLE 9: expense_item_assignments
+
+- id
+- expense_item_id
+- trip_member_id
+- allocated_amount_minor
+- assigned_quantity
+- created_at
+
+
+TABLE 10: expense_categories
+
+- id
+- trip_id (Nullable for default categories)
+- created_by
+- name
+- emoji
+- color
+- icon
+- is_default
+- created_at
+
+
+TABLE 11: receipts
+
+- id
+- expense_id
+- uploaded_by
+- storage_path
+- file_name
+- file_type
+- file_size
+- ocr_status
+- extracted_data
+- created_at
+
+
+TABLE 12: settlements
+
+- id
+- trip_id
+- sender_member_id
+- receiver_member_id
+- amount_minor
+- currency
+- payment_method
+- payment_reference
+- status
+- recorded_by
+- confirmed_by
+- confirmed_at
+- rejected_at
+- rejection_reason
+- notes
+- idempotency_key
+- created_at
+- updated_at
+
+Add database constraints to prevent:
+
+- Negative settlement amounts
+- Zero-value settlements
+- Payments to the same member
+- Payments between different trips
+- Duplicate settlement submissions
+- Unauthorized payment confirmations
+
+
+TABLE 13: payment_preferences
+
+- id
+- user_id
+- upi_id
+- preferred_payment_method
+- recipient_display_name
+- payment_visibility
+- created_at
+- updated_at
+
+Restrict access to sensitive payment information.
+
+Only expose the required recipient information
+during authorized settlement workflows.
+
+
+TABLE 14: budgets
+
+- id
+- trip_id
+- created_by
+- trip_member_id (Nullable for group budgets)
+- category_id
+- budget_type
+- amount_minor
+- currency
+- alert_thresholds
+- is_private
+- start_date
+- end_date
+- created_at
+- updated_at
+
+
+TABLE 15: activities
+
+- id
+- trip_id
+- actor_id
+- activity_type
+- entity_type
+- entity_id
+- metadata
+- visibility
+- created_at
+
+Use this table to generate the trip activity
+timeline.
+
+
+TABLE 16: notifications
+
+- id
+- recipient_user_id
+- trip_id
+- notification_type
+- title
+- message
+- action_url
+- metadata
+- is_read
+- read_at
+- created_at
+
+
+TABLE 17: comments
+
+- id
+- trip_id
+- expense_id
+- author_member_id
+- parent_comment_id
+- content
+- edited_at
+- created_at
+- deleted_at
+
+
+TABLE 18: reactions
+
+- id
+- trip_id
+- member_id
+- entity_type
+- entity_id
+- emoji
+- created_at
+
+
+TABLE 19: achievements
+
+- id
+- achievement_code
+- name
+- description
+- icon
+- badge_image
+- rarity
+- xp_reward
+- unlock_criteria
+- is_secret
+- is_active
+- created_at
+
+
+TABLE 20: user_achievements
+
+- id
+- user_id
+- achievement_id
+- trip_id
+- unlocked_at
+- is_featured
+
+
+TABLE 21: xp_transactions
+
+- id
+- user_id
+- trip_id
+- action_type
+- xp_amount
+- reference_type
+- reference_id
+- unique_event_key
+- created_at
+
+Use this table to maintain an accurate XP history
+and prevent duplicate XP rewards.
+
+
+TABLE 22: game_sessions
+
+- id
+- trip_id
+- host_member_id
+- game_type
+- room_code
+- game_status
+- public_game_state
+- settings
+- current_round
+- maximum_rounds
+- started_at
+- completed_at
+- created_at
+
+
+TABLE 23: game_participants
+
+- id
+- game_session_id
+- trip_member_id
+- score
+- rank
+- participant_status
+- joined_at
+- left_at
+
+
+TABLE 24: game_rounds
+
+- id
+- game_session_id
+- round_number
+- question
+- public_round_state
+- round_status
+- started_at
+- ended_at
+
+
+TABLE 25: game_responses
+
+- id
+- game_round_id
+- trip_member_id
+- response
+- score_awarded
+- submitted_at
+
+Keep unrevealed responses and correct answers
+in restricted server-accessible records.
+
+Participants must not be able to retrieve other
+players' secret answers before the reveal.
+
+
+TABLE 26: game_results
+
+- id
+- game_session_id
+- trip_member_id
+- final_score
+- final_rank
+- is_winner
+- xp_earned
+- created_at
+
+
+TABLE 27: trip_memories
+
+- id
+- trip_id
+- uploaded_by
+- storage_path
+- caption
+- memory_type
+- visibility
+- created_at
+
+
+TABLE 28: trip_wrapped
+
+- id
+- trip_id
+- user_id
+- wrapped_type
+- generated_statistics
+- story_configuration
+- visibility
+- generated_at
+- updated_at
+
+
+TABLE 29: user_preferences
+
+- id
+- user_id
+- notification_preferences
+- privacy_preferences
+- appearance_preferences
+- financial_preferences
+- accessibility_preferences
+- language
+- timezone
+- created_at
+- updated_at
+
+
+TABLE 30: reminders
+
+- id
+- trip_id
+- sender_member_id
+- receiver_member_id
+- settlement_id
+- reminder_type
+- message
+- delivery_method
+- scheduled_at
+- sent_at
+- status
+- created_at
+
+
+TABLE 31: audit_logs
+
+- id
+- trip_id
+- actor_user_id
+- action_type
+- entity_type
+- entity_id
+- previous_values
+- updated_values
+- created_at
+
+Store financial change history with appropriate
+access restrictions.
+
+Do not include passwords, authentication tokens,
+private banking credentials or unnecessary
+personal information in audit logs.
+
+
+TABLE 32: feedback
+
+- id
+- user_id
+- feedback_type
+- subject
+- message
+- status
+- created_at
+- updated_at
+
+
+TABLE 33: push_subscriptions
+
+- id
+- user_id
+- subscription_data
+- device_label
+- is_active
+- created_at
+- updated_at
+
+
+TABLE 34: sync_operations
+
+- id
+- user_id
+- trip_id
+- operation_type
+- entity_type
+- entity_id
+- idempotency_key
+- operation_status
+- processed_at
+- created_at
+
+
+DATABASE RELATIONSHIP REQUIREMENTS
+
+Establish relational integrity between:
+
+- Profiles and trip memberships
+- Trips and members
+- Trips and expenses
+- Expenses and payers
+- Expenses and splits
+- Expenses and receipt items
+- Receipt items and assigned members
+- Members and settlements
+- Trips and game sessions
+- Users and achievements
+- Users and notifications
+
+Create indexes for frequently queried fields:
+
+- trip_id
+- user_id
+- expense_id
+- trip_member_id
+- created_at
+- expense_date
+- settlement_status
+- notification recipient and read status
+
+Implement appropriate composite unique constraints.
+
+For example:
+
+- One registered user membership per trip
+- One payer allocation per member per expense
+- One split allocation per member per expense
+- One reward per eligible achievement event
+- One processed financial request per idempotency key
+
+Use composite foreign keys or equivalent database
+validation to ensure financial records cannot
+reference members from different trips.
+
+Create calculated database views for:
+
+- Member balances
+- Trip expense totals
+- Category spending
+- Daily spending
+- Outstanding payments
+- Settlement summaries
+- Budget utilization
+- Member contribution statistics
+- Achievement progress
+
+Financial balances should be derived from valid
+expense allocations and confirmed settlements.
+
+Do not maintain independent editable balance
+fields that can become inconsistent with the
+underlying financial records.
+
+
+==================================================
+31. BACKEND API ARCHITECTURE
+==================================================
+
+Build a clean, modular and fully functional
+backend.
+
+Use Next.js Route Handlers, Server Actions and
+PostgreSQL database functions where appropriate.
+
+Organize backend services by feature.
+
+Implement the following API endpoints or equivalent
+typed server actions.
+
+
+AUTHENTICATION
+
+POST   /api/auth/signup
+POST   /api/auth/login
+POST   /api/auth/logout
+POST   /api/auth/forgot-password
+POST   /api/auth/reset-password
+GET    /api/auth/session
+
+
+USER MANAGEMENT
+
+GET    /api/users/me
+PATCH  /api/users/me
+GET    /api/users/search
+POST   /api/users/avatar
+GET    /api/users/preferences
+PATCH  /api/users/preferences
+GET    /api/users/achievements
+GET    /api/users/statistics
+DELETE /api/users/me
+
+
+TRIP MANAGEMENT
+
+GET    /api/trips
+POST   /api/trips
+GET    /api/trips/:tripId
+PATCH  /api/trips/:tripId
+DELETE /api/trips/:tripId
+POST   /api/trips/:tripId/archive
+POST   /api/trips/:tripId/duplicate
+POST   /api/trips/:tripId/complete
+GET    /api/trips/:tripId/summary
+
+
+MEMBER MANAGEMENT
+
+GET    /api
+
+
+/trips/:tripId/members
+POST   /api/trips/:tripId/members
+PATCH  /api/trips/:tripId/members/:memberId
+DELETE /api/trips/:tripId/members/:memberId
+POST   /api/trips/:tripId/members/leave
+POST   /api/trips/:tripId/transfer-ownership
+POST   /api/trips/:tripId/members/:memberId/claim
+
+
+INVITATIONS
+
+POST   /api/trips/:tripId/invitations
+GET    /api/trips/:tripId/invitations
+GET    /api/invitations/:token
+POST   /api/invitations/:token/accept
+POST   /api/invitations/:token/request
+PATCH  /api/invitations/:invitationId/approve
+DELETE /api/invitations/:invitationId
+GET    /api/invitations/:invitationId/qr
+
+
+EXPENSE MANAGEMENT
+
+GET    /api/trips/:tripId/expenses
+POST   /api/trips/:tripId/expenses
+GET    /api/expenses/:expenseId
+PATCH  /api/expenses/:expenseId
+DELETE /api/expenses/:expenseId
+POST   /api/expenses/:expenseId/duplicate
+GET    /api/expenses/:expenseId/history
+POST   /api/expenses/preview
+POST   /api/expenses/parse
+GET    /api/trips/:tripId/categories
+POST   /api/trips/:tripId/categories
+
+
+FINANCIAL CALCULATIONS
+
+GET    /api/trips/:tripId/balances
+GET    /api/trips/:tripId/balances/:memberId
+GET    /api/trips/:tripId/settlement-plan
+GET    /api/trips/:tripId/money-flow
+POST   /api/calculations/split-preview
+POST   /api/calculations/budget-preview
+GET    /api/currencies
+GET    /api/currencies/exchange-rates
+
+
+SETTLEMENTS
+
+GET    /api/trips/:tripId/settlements
+POST   /api/trips/:tripId/settlements
+GET    /api/settlements/:settlementId
+POST   /api/settlements/:settlementId/confirm
+POST   /api/settlements/:settlementId/reject
+POST   /api/settlements/:settlementId/cancel
+POST   /api/settlements/:settlementId/remind
+GET    /api/settlements/:settlementId/payment-link
+GET    /api/settlements/:settlementId/qr
+
+
+RECEIPTS AND OCR
+
+POST   /api/receipts/upload
+POST   /api/receipts/scan
+GET    /api/receipts/:receiptId
+DELETE /api/receipts/:receiptId
+POST   /api/receipts/:receiptId/retry
+
+
+BUDGET MANAGEMENT
+
+GET    /api/trips/:tripId/budgets
+POST   /api/trips/:tripId/budgets
+PATCH  /api/budgets/:budgetId
+DELETE /api/budgets/:budgetId
+GET    /api/trips/:tripId/budget-progress
+GET    /api/trips/:tripId/budget-insights
+
+
+ANALYTICS
+
+GET    /api/trips/:tripId/analytics
+GET    /api/trips/:tripId/analytics/categories
+GET    /api/trips/:tripId/analytics/daily
+GET    /api/trips/:tripId/analytics/members
+GET    /api/trips/:tripId/analytics/settlements
+GET    /api/trips/:tripId/insights
+
+
+ACTIVITY AND SOCIAL FEATURES
+
+GET    /api/trips/:tripId/activity
+GET    /api/expenses/:expenseId/comments
+POST   /api/expenses/:expenseId/comments
+PATCH  /api/comments/:commentId
+DELETE /api/comments/:commentId
+POST   /api/reactions
+DELETE /api/reactions/:reactionId
+
+
+GAMES
+
+GET    /api/trips/:tripId/games
+POST   /api/trips/:tripId/games
+GET    /api/games/:gameId
+POST   /api/games/:gameId/join
+POST   /api/games/:gameId/start
+POST   /api/games/:gameId/respond
+POST   /api/games/:gameId/reveal
+POST   /api/games/:gameId/next-round
+POST   /api/games/:gameId/leave
+POST   /api/games/:gameId/finish
+GET    /api/games/:gameId/results
+GET    /api/trips/:tripId/leaderboard
+
+
+ACHIEVEMENTS
+
+GET    /api/achievements
+GET    /api/achievements/progress
+GET    /api/achievements/unlocked
+GET    /api/users/me/xp-history
+PATCH  /api/achievements/:achievementId/feature
+
+
+NOTIFICATIONS
+
+GET    /api/notifications
+PATCH  /api/notifications/:notificationId/read
+POST   /api/notifications/read-all
+DELETE /api/notifications/:notificationId
+GET    /api/notifications/preferences
+PATCH  /api/notifications/preferences
+POST   /api/notifications/push-subscription
+
+
+TRIP WRAPPED
+
+POST   /api/trips/:tripId/wrapped/generate
+GET    /api/trips/:tripId/wrapped
+GET    /api/trips/:tripId/wrapped/personal
+GET    /api/trips/:tripId/wrapped/group
+POST   /api/trips/:tripId/wrapped/export
+
+
+EXPORTS
+
+GET    /api/trips/:tripId/export/pdf
+GET    /api/trips/:tripId/export/csv
+GET    /api/trips/:tripId/export/excel
+GET    /api/trips/:tripId/export/image
+GET    /api/trips/:tripId/export/personal
+
+
+OFFLINE SYNCHRONIZATION
+
+POST   /api/sync/operations
+GET    /api/sync/status
+POST   /api/sync/resolve-conflict
+
+
+API IMPLEMENTATION REQUIREMENTS
+
+Every endpoint should include:
+
+- Request validation using Zod
+- Authentication where required
+- Authorization checks
+- Consistent error handling
+- Appropriate HTTP status codes
+- Structured JSON responses
+- Rate limiting where appropriate
+- Request identifiers
+- Database transaction support
+- Pagination for large results
+- Filtering and sorting
+- Idempotency for financial operations
+
+Use a consistent response format.
+
+SUCCESS RESPONSE:
+
+{
+  "success": true,
+  "data": {},
+  "message": "Expense added successfully",
+  "requestId": "request_identifier"
+}
+
+ERROR RESPONSE:
+
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_SPLIT",
+    "message": "The split amounts must equal the total expense.",
+    "fields": {
+      "splits": "Allocated amount does not match expense."
+    }
+  },
+  "requestId": "request_identifier"
+}
+
+PAGINATED RESPONSE:
+
+{
+  "success": true,
+  "data": [],
+  "pagination": {
+    "page": 1,
+    "limit": 20,
+    "total": 100,
+    "totalPages": 5
+  }
+}
+
+Do not expose internal database errors or sensitive
+implementation details to normal users.
+
+
+==================================================
+32. REAL-TIME FUNCTIONALITY
+==================================================
+
+Use Supabase Realtime to synchronize authorized
+trip data across connected devices.
+
+When one member adds an expense, every other
+authorized member should see the updated expense
+without refreshing the application.
+
+REAL-TIME EVENTS
+
+- Expense created
+- Expense updated
+- Expense deleted
+- Member joined
+- Member left
+- Payment recorded
+- Payment confirmed
+- Payment rejected
+- Budget updated
+- Comment added
+- Reaction added
+- Achievement unlocked
+- Game started
+- Game response submitted
+- Game result revealed
+- Trip completed
+
+Implement real-time channels scoped to individual
+trips and authorized users.
+
+Example channel structure:
+
+trip:{tripId}:expenses
+trip:{tripId}:members
+trip:{tripId}:settlements
+trip:{tripId}:activity
+game:{gameId}
+user:{userId}:notifications
+
+Ensure channel permissions match the user's
+actual access rights.
+
+Do not send private expenses, secret game responses
+or personal financial settings to shared channels.
+
+REAL-TIME USER EXPERIENCE
+
+Example:
+
+Aryan adds a ₹2,000 expense.
+
+Rahul immediately sees a small notification:
+
+"Aryan added ₹2,000 for Dinner 🍕"
+
+Rahul's outstanding balance updates automatically.
+
+Use optimistic UI updates where appropriate.
+
+For financial operations:
+
+- Mark optimistic changes as pending.
+- Wait for server confirmation.
+- Roll back unsuccessful changes.
+- Refresh authoritative balance data.
+- Prevent duplicate rendering of real-time events.
+
+Include automatic reconnection and a full data
+refresh after connection interruptions.
+
+Show a subtle connection indicator:
+
+🟢 Live
+🟡 Reconnecting
+⚪ Offline
+
+
+==================================================
+33. SECURITY, PRIVACY AND DATA PROTECTION
+==================================================
+
+Implement production-quality application security
+and privacy controls.
+
+AUTHENTICATION
+
+- Use Supabase Auth.
+- Use secure session management.
+- Require email verification where appropriate.
+- Support secure account recovery.
+- Provide session management and logout.
+- Require reauthentication for sensitive account
+  changes.
+
+DATABASE SECURITY
+
+Enable Row Level Security on every applicable
+Supabase table.
+
+Implement policies ensuring
+
+
+that:
+
+- Users can only access trips they belong to.
+- Users can only modify authorized financial records.
+- Personal expenses remain private.
+- Only authorized members can manage trip settings.
+- Only authorized recipients can confirm payments.
+- Users cannot assign themselves additional roles.
+- Users cannot directly modify their XP balances.
+- Users cannot award themselves achievements.
+- Users cannot access another user's private
+  payment preferences.
+- Unregistered guest members cannot access trip
+  information without an authorized invitation.
+- Deleted and archived records follow appropriate
+  visibility rules.
+
+STORAGE SECURITY
+
+Create separate Supabase Storage buckets for:
+
+- Profile avatars
+- Trip cover images
+- Expense receipts
+- Trip memories
+- Generated reports
+
+Apply appropriate access permissions to each
+storage bucket.
+
+Validate uploaded files using:
+
+- File type
+- Actual file content
+- File size
+- Image dimensions
+- Authorized ownership
+
+Use private storage and temporary signed URLs for
+financial documents.
+
+APPLICATION SECURITY
+
+- Validate all user input.
+- Keep server credentials on the server.
+- Never expose the Supabase service role key
+  to the frontend.
+- Use secure environment variables.
+- Use parameterized database queries.
+- Restrict financial operations to authorized users.
+- Apply appropriate rate limits.
+- Configure secure HTTP response headers.
+- Protect sensitive server actions.
+- Keep confidential data out of application logs.
+- Use HTTPS in production.
+- Maintain financial audit records.
+- Implement safe account deletion workflows.
+
+PAYMENT SECURITY
+
+Contri should act as an expense management and
+settlement tracking application.
+
+It should not directly hold or store users' money.
+
+Do not collect or store:
+
+- UPI PINs
+- Banking passwords
+- OTPs
+- Debit card PINs
+- Credit card security codes
+
+Use established payment providers if direct
+payment processing is introduced in the future.
+
+Clearly distinguish between:
+
+- Suggested payments
+- User-reported payments
+- Recipient-confirmed payments
+- Verified payment-provider transactions
+
+DATA PRIVACY
+
+Implement:
+
+- User consent for optional integrations
+- Account data export
+- Account deletion
+- Notification preferences
+- Private financial information
+- Configurable profile visibility
+- Data retention preferences
+- Privacy-friendly analytics
+
+When a user deletes their account, preserve any
+necessary shared financial history through an
+appropriate anonymization process.
+
+Do not silently remove financial contributions
+that affect other members' balances.
+
+
+==================================================
+34. PROJECT FOLDER STRUCTURE
+==================================================
+
+Organize the application using a scalable,
+maintainable and feature-based structure.
+
+Use a structure similar to:
+
+contri/
+│
+├── public/
+│   ├── images/
+│   ├── illustrations/
+│   ├── stickers/
+│   ├── avatars/
+│   ├── achievements/
+│   ├── sounds/
+│   ├── icons/
+│   └── manifest.webmanifest
+│
+├── src/
+│   │
+│   ├── app/
+│   │   ├── page.tsx
+│   │   ├── layout.tsx
+│   │   ├── globals.css
+│   │   ├── loading.tsx
+│   │   ├── error.tsx
+│   │   ├── not-found.tsx
+│   │   │
+│   │   ├── (auth)/
+│   │   │   ├── login/
+│   │   │   ├── signup/
+│   │   │   ├── forgot-password/
+│   │   │   └── reset-password/
+│   │   │
+│   │   ├── (dashboard)/
+│   │   │   ├── dashboard/
+│   │   │   ├── trips/
+│   │   │   │   ├── new/
+│   │   │   │   └── [tripId]/
+│   │   │   │       ├── expenses/
+│   │   │   │       ├── balances/
+│   │   │   │       ├── settlements/
+│   │   │   │       ├── members/
+│   │   │   │       ├── analytics/
+│   │   │   │       ├── games/
+│   │   │   │       ├── wrapped/
+│   │   │   │       └── settings/
+│   │   │   │
+│   │   │   ├── achievements/
+│   │   │   ├── notifications/
+│   │   │   ├── profile/
+│   │   │   ├── settings/
+│   │   │   └── fun-zone/
+│   │   │
+│   │   ├── invite/
+│   │   │   └── [token]/
+│   │   │
+│   │   ├── demo/
+│   │   └── api/
+│   │
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── layout/
+│   │   ├── navigation/
+│   │   ├── dashboard/
+│   │   ├── trips/
+│   │   ├── expenses/
+│   │   ├── settlements/
+│   │   ├── members/
+│   │   ├── charts/
+│   │   ├── analytics/
+│   │   ├── games/
+│   │   ├── achievements/
+│   │   ├── wrapped/
+│   │   ├── animations/
+│   │   ├── forms/
+│   │   └── shared/
+│   │
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── trips/
+│   │   ├── expenses/
+│   │   ├── settlements/
+│   │   ├── budgets/
+│   │   ├── payments/
+│   │   ├── analytics/
+│   │   ├── gamification/
+│   │   ├── notifications/
+│   │   ├── reports/
+│   │   └── offline-sync/
+│   │
+│   ├── lib/
+│   │   ├── supabase/
+│   │   │   ├── client.ts
+│   │   │   ├── server.ts
+│   │   │   └── admin.ts
+│   │   │
+│   │   ├── calculations/
+│   │   │   ├── money.ts
+│   │   │   ├── split-engine.ts
+│   │   │   ├── balance-engine.ts
+│   │   │   ├── debt-simplifier.ts
+│   │   │   ├── settlement-engine.ts
+│   │   │   ├── budget-engine.ts
+│   │   │   └── currency-engine.ts
+│   │   │
+│   │   ├── validations/
+│   │   ├── permissions/
+│   │   ├── constants/
+│   │   ├── utils/
+│   │   └── formatters/
+│   │
+│   ├── services/
+│   │   ├── trip.service.ts
+│   │   ├── expense.service.ts
+│   │   ├── settlement.service.ts
+│   │   ├── achievement.service.ts
+│   │   ├── notification.service.ts
+│   │   ├── game.service.ts
+│   │   ├── report.service.ts
+│   │   └── analytics.service.ts
+│   │
+│   ├── hooks/
+│   ├── providers/
+│   ├── stores/
+│   ├── types/
+│   ├── styles/
+│   └── i18n/
+│
+├── supabase/
+│   ├── migrations/
+│   ├── functions/
+│   ├── seed.sql
+│   └── config.toml
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── tsconfig.json
+├── next.config.ts
+└── README.md
+
+Separate financial business logic from UI
+components.
+
+Keep calculation functions reusable, deterministic
+and independently testable.
+
+Avoid unnecessarily large components and files.
+
+Use reusable components rather than duplicating
+the same UI across multiple pages.
+
+
+==================================================
+35. STATE MANAGEMENT AND DATA FETCHING
+==================================================
+
+Use appropriate state management based on the
+type of application data.
+
+Recommended tools:
+
+- TanStack Query for server state
+- Zustand for lightweight client state
+- React Hook Form for form state
+- Zod for schema validation
+- Supabase Realtime for live updates
+- IndexedDB for offline operation queues
+
+Manage the following client-side states:
+
+- Active trip
+- Selected members
+- Expense draft
+- Split configuration
+- Theme preferences
+- Navigation state
+- Modal state
+- Game interactions
+- Offline status
+- Notification count
+- Temporary filters
+
+Implement reusable hooks such as:
+
+- useCurrentUser()
+- useTrips()
+- useTrip()
+- useTripMembers()
+- useExpenses()
+- useExpensePreview()
+- useBalances()
+- useSettlements()
+- useSettlementPlan()
+- useBudget()
+- useAnalytics()
+- useAchievements()
+- useGameSession()
+- useNotifications()
+- useRealtimeTrip()
+- useOfflineSync()
+
+Implement intelligent caching and automatic
+revalidation when related financial data changes.
+
+Example:
+
+When a new expense is added, refresh or invalidate:
+
+- Trip expenses
+- Trip summary
+- Member balances
+- Settlement suggestions
+- Budget progress
+- Analytics
+- Current user's dashboard statistics
+
+Do not require users to manually refresh the
+application to see updated information.
+
+Use the backend as the authoritative source of
+
+financial information.
+
+Avoid maintaining conflicting copies of calculated
+balances in multiple client-side stores.
+
+Use optimistic updates for non-critical interactions
+such as reactions, comments and UI preferences.
+
+Use confirmed server responses for financial
+operations.
+
+
+==================================================
+36. DEMO MODE AND SAMPLE DATA
+==================================================
+
+Create a fully interactive demo mode so users can
+experience the application without creating an
+account.
+
+The demo should be accessible through the landing
+page using a "Try Demo" button.
+
+Populate the demo with realistic Indian names,
+destinations, expenses and currency values.
+
+Create the following sample trips.
+
+
+DEMO TRIP 1 — GOA GONE WILD 🌴
+
+Destination: Goa
+Duration: 5 Days
+Currency: INR
+Budget: ₹50,000
+Status: Active
+
+Members:
+
+1. Aryan
+2. Rahul
+3. Ananya
+4. Rohan
+5. Priya
+
+Expenses:
+
+1. Beachside Resort
+   Amount: ₹15,000
+   Paid By: Aryan
+   Split Between: Everyone
+
+2. Train Tickets
+   Amount: ₹5,000
+   Paid By: Rahul
+   Split Between: Everyone
+
+3. Dinner at Beach Cafe
+   Amount: ₹3,000
+   Paid By: Priya
+   Split Between: Everyone
+
+4. Scooter Rentals
+   Amount: ₹2,000
+   Paid By: Rohan
+   Split Between: Everyone
+
+5. Water Sports
+   Amount: ₹5,000
+   Paid By: Aryan
+   Split Between: Everyone
+
+6. Breakfast
+   Amount: ₹1,500
+   Paid By: Ananya
+   Split Between: Everyone
+
+7. Petrol
+   Amount: ₹1,000
+   Paid By: Rahul
+   Split Between: Everyone
+
+8. Souvenirs
+   Amount: ₹2,500
+   Paid By: Priya
+   Split Between: Everyone
+
+EXPECTED FINANCIAL RESULTS
+
+Total Expenses: ₹35,000
+Total Members: 5
+Individual Share: ₹7,000
+Remaining Budget: ₹15,000
+Budget Used: 70%
+
+Member Contributions:
+
+Aryan:
+Paid: ₹20,000
+Share: ₹7,000
+Balance: +₹13,000
+
+Rahul:
+Paid: ₹6,000
+Share: ₹7,000
+Balance: -₹1,000
+
+Ananya:
+Paid: ₹1,500
+Share: ₹7,000
+Balance: -₹5,500
+
+Rohan:
+Paid: ₹2,000
+Share: ₹7,000
+Balance: -₹5,000
+
+Priya:
+Paid: ₹5,500
+Share: ₹7,000
+Balance: -₹1,500
+
+EXPECTED SETTLEMENT PLAN
+
+Ananya → Aryan: ₹5,500
+Rohan → Aryan: ₹5,000
+Priya → Aryan: ₹1,500
+Rahul → Aryan: ₹1,000
+
+Total Settlement Amount: ₹13,000
+
+
+DEMO TRIP 2 — MANALI MADNESS 🏔️
+
+Destination: Manali
+Duration: 7 Days
+Members: 6
+Budget: ₹90,000
+Total Expenses: ₹78,000
+Status: Completed and Settled
+
+Generate realistic expense records, confirmed
+settlements, unlocked achievements, analytics
+and a complete Trip Wrapped experience.
+
+Ensure all financial records reconcile exactly.
+
+
+DEMO TRIP 3 — THE BROKE BACKPACKERS 🎒
+
+Destination: Jaipur
+Duration: 3 Days
+Members: 4
+Budget: ₹20,000
+Status: Upcoming
+
+Include:
+
+- Planned expenses
+- Estimated accommodation costs
+- Travel budget
+- Pending invitations
+- Suggested budget categories
+- Empty actual expense history
+
+
+DEMO TRIP 4 — FRIDAY NIGHT DINNER 🍕
+
+Type: Dinner
+Members: 6
+Status: Active
+
+Demonstrate:
+
+- Unequal splitting
+- Members excluded from specific items
+- Multiple payers
+- Item-wise splitting
+- Taxes and discounts
+- Partial settlements
+
+DEMO FUNCTIONALITY
+
+Users should be able to:
+
+- Add expenses
+- Delete demo expenses
+- Change split methods
+- Add members
+- Record simulated settlements
+- Play mini-games
+- Explore analytics
+- Unlock demo achievements
+- Generate demo reports
+- Experience Trip Wrapped
+
+Include a "Reset Demo Data" button.
+
+Keep demo data isolated from production data.
+
+Clearly indicate that demo payments and
+settlements are simulated.
+
+
+==================================================
+37. FINANCIAL CALCULATION TEST CASES
+==================================================
+
+Financial accuracy is the highest priority.
+
+Create automated unit tests for every expense
+splitting method and settlement calculation.
+
+Use Vitest or another suitable testing framework.
+
+Implement at least the following test cases.
+
+
+TEST CASE 1 — SINGLE PAYER
+
+Members: A, B, C, D
+
+A pays ₹4,000.
+All four members participate equally.
+
+Expected:
+
+A receives ₹3,000.
+B pays ₹1,000.
+C pays ₹1,000.
+D pays ₹1,000.
+
+
+TEST CASE 2 — MULTIPLE PAYERS
+
+Members: A, B, C, D
+
+A pays ₹6,000.
+B pays ₹2,000.
+C pays ₹0.
+D pays ₹0.
+
+Total: ₹8,000
+
+Expected:
+
+A receives ₹4,000.
+B is settled.
+C pays ₹2,000.
+D pays ₹2,000.
+
+
+TEST CASE 3 — SELECTED PARTICIPANTS
+
+Members: A, B, C, D
+
+A pays ₹3,000.
+
+Only A, B and C participated.
+
+Expected:
+
+A receives ₹2,000.
+B pays ₹1,000.
+C pays ₹1,000.
+D is unaffected.
+
+
+TEST CASE 4 — PAYER NOT PARTICIPATING
+
+Members: A, B, C
+
+A pays ₹2,000 for B and C.
+
+A does not participate in the expense.
+
+Expected:
+
+A receives ₹2,000.
+B pays ₹1,000.
+C pays ₹1,000.
+
+
+TEST CASE 5 — PERCENTAGE SPLIT
+
+A pays ₹10,000.
+
+A: 50%
+B: 30%
+C: 20%
+
+Expected:
+
+A receives ₹5,000.
+B pays ₹3,000.
+C pays ₹2,000.
+
+
+TEST CASE 6 — SHARES
+
+A pays ₹8,000.
+
+A: 2 shares
+B: 1 share
+C: 1 share
+
+Expected:
+
+A's share: ₹4,000.
+B's share: ₹2,000.
+C's share: ₹2,000.
+
+A receives ₹4,000.
+
+
+TEST CASE 7 — ROUNDING
+
+A pays ₹100.
+
+Split equally between three members.
+
+Expected allocations:
+
+₹33.34
+₹33.33
+₹33.33
+
+Total allocation must equal exactly ₹100.
+
+
+TEST CASE 8 — PARTIAL SETTLEMENT
+
+B owes A ₹5,000.
+
+B pays A ₹2,000.
+A confirms the payment.
+
+Expected:
+
+B still owes A ₹3,000.
+
+
+TEST CASE 9 — UNCONFIRMED PAYMENT
+
+B owes A ₹5,000.
+
+B records a payment of ₹2,000.
+
+A has not confirmed it.
+
+Expected:
+
+Confirmed outstanding balance remains ₹5,000.
+
+Pending confirmation is displayed as ₹2,000.
+
+Prevent accidental duplicate payment suggestions
+for the amount awaiting confirmation.
+
+
+TEST CASE 10 — EXPENSE EDIT
+
+A pays ₹6,000 for A, B and C.
+
+Original share: ₹2,000 each.
+
+A edits expense to ₹9,000.
+
+Expected:
+
+New share: ₹3,000 each.
+
+A receives ₹6,000.
+B pays ₹3,000.
+C pays ₹3,000.
+
+
+TEST CASE 11 — EXPENSE DELETION
+
+A pays ₹4,000 for A and B.
+
+B owes A ₹2,000.
+
+A deletes the expense.
+
+Expected:
+
+Both balances return to zero if no other
+financial records exist.
+
+
+TEST CASE 12 — FULLY SETTLED TRIP
+
+All confirmed payments match outstanding debts.
+
+Expected:
+
+Every member's balance is exactly zero.
+
+No additional settlement instructions should
+be generated.
+
+
+TEST CASE 13 — MULTIPLE CONTRIBUTIONS
+
+A and B pay for a ₹12,000 hotel.
+
+A pays ₹8,000.
+B pays ₹4,000.
+
+Participants: A, B, C and D.
+
+Expected:
+
+A receives ₹5,000.
+B receives ₹1,000.
+C pays ₹3,000.
+D pays ₹3,000.
+
+
+TEST CASE 14 — INVALID FINANCIAL INPUT
+
+Validate and reject:
+
+- Negative expense amounts
+- Zero-value shared expenses
+- Empty participant lists
+- Percentages exceeding 100%
+- Percentages below 100%
+- Payer contributions exceeding total expense
+- Invalid currency amounts
+- Duplicate expense submissions
+- Members from unrelated trips
+- Unauthorized settlement confirmations
+
+
+TEST CASE 15 — PREVIOUS SETTLEMENT AFTER EDIT
+
+A originally pays ₹4,000 for A and B.
+
+B pays A ₹2,000 and A confirms.
+
+The expense is later corrected to ₹3,000.
+
+Expected:
+
+A now owes B ₹500.
+
+Preserve the previously confirmed payment.
+
+Do not silently modify payment history.
+
+
+GENERAL FINANCIAL INVARIANTS
+
+Automatically verify that:
+
+- Sum of all group net balances is always zero.
+- Sum of expense allocations equals expense total.
+- Sum of payer allocations equals expense total.
+- Every settlement transfer has equal and opposite
+  effects on its sender and receiver.
+- Settlement suggestions resolve every outstanding
+  balance exactly.
+- Repeating an identical processed request does
+  not create a duplicate financial record.
+- Private expenses never influence shared balances.
+
+

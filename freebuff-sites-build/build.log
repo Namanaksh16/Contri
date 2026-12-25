@@ -1,0 +1,6 @@
+
+Preparation failed at checking the project
+Error: This OpenNext adapter supports Next.js 16.x starting at 16.4.1. Update Next.js, test the app, then prepare it again. Freebuff did not change your Next.js version.
+    at safeError (file:///C:/Users/ntela/OneDrive/Desktop/Safar%20Split/[eval1]:22:46)
+    at assertSupportedNext (file:///C:/Users/ntela/OneDrive/Desktop/Safar%20Split/[eval1]:106:13)
+    at file:///C:/Users/ntela/OneDrive/Desktop/Safar%20Split/[eval1]:110:22
