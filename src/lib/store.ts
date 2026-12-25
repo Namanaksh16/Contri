@@ -24,6 +24,8 @@ export function emptyDb(): DbShape {
     reminders: [],
     xpEvents: [],
     messages: [],
+    pushSubscriptions: [],
+    pushPreferences: {},
   };
 }
 

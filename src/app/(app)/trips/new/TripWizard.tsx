@@ -6,6 +6,7 @@ import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Dices, Plus, Trash2 } from "lucide-react";
 import { Avatar, Button, Card, Input, Label, Select, Textarea, Toggle } from "@/components/ui/primitives";
+import { EnableNotificationsCard } from "@/components/notifications/EnableNotificationsCard";
 import { useToast } from "@/components/providers";
 import { apiPost, errorMessage, ApiClientError } from "@/lib/client/api";
 import { CURRENCIES, formatMoney, parseAmountToMinor } from "@/lib/calculations/money";
@@ -134,6 +135,9 @@ export default function TripWizardPage() {
           <div className="mt-6 flex flex-col gap-2 sm:flex-row">
             <Button className="flex-1" onClick={() => router.push(`/trips/${t.id}`)}>Open trip</Button>
             <Button variant="soft" className="flex-1" onClick={() => router.push("/dashboard")}>Back to dashboard</Button>
+          </div>
+          <div className="mt-5">
+            <EnableNotificationsCard compact />
           </div>
         </Card>
       </div>

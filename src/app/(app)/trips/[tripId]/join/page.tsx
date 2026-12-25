@@ -29,7 +29,7 @@ export default function JoinTripPage() {
       .then((res) => {
         if (cancelled) return;
         toast(res.data.alreadyMember ? "You're already in this trip!" : "Joined the trip! 🎉");
-        router.replace(`/trips/${tripId}`);
+        router.replace(`/trips/${tripId}?joined=1`);
       })
       .catch((err) => {
         if (cancelled) return;

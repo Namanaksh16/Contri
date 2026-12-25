@@ -15,6 +15,7 @@ import { formatDateRange } from "@/lib/utils";
 import type { TripDetail } from "@/types/api";
 import type { ExpenseRecord, TripStatus } from "@/types";
 import { OverviewTab, type QuickAction } from "./OverviewTab";
+import { EnableNotificationsCard } from "@/components/notifications/EnableNotificationsCard";
 
 const TabSkeleton = () => <Skeleton className="h-64 w-full" />;
 const ExpensesTab = dynamic(() => import("./ExpensesTab").then((m) => m.ExpensesTab), { loading: TabSkeleton });
@@ -60,6 +61,7 @@ export function TripClient() {
   const [memberOpen, setMemberOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [showJoinPush, setShowJoinPush] = useState(() => searchParams.get("joined") === "1");
   const handledAction = useRef(false);
 
   const goTab = useCallback((next: string) => {
@@ -201,6 +203,20 @@ export function TripClient() {
       </Card>
 
       {trip.description && tab === "overview" && <p className="-mt-1 px-1 text-sm text-muted">{trip.description}</p>}
+
+      {showJoinPush && (
+        <div className="relative">
+          <EnableNotificationsCard compact />
+          <button
+            type="button"
+            onClick={() => setShowJoinPush(false)}
+            aria-label="Dismiss notification prompt"
+            className="absolute right-3 top-2 text-xs text-muted hover:text-fg"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Tab content */}
       {tab === "overview" && <OverviewTab detail={detail} onAction={onQuickAction} onGoTab={goTab} />}

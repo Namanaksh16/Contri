@@ -221,6 +221,25 @@ export interface ChatMessageRecord {
   createdAt: string;
 }
 
+export interface PushSubscriptionRecord {
+  id: string;
+  userId: string;
+  endpoint: string;
+  subscriptionData: {
+    endpoint: string;
+    keys: { p256dh: string; auth: string };
+  };
+  deviceLabel: string;
+  createdAt: string;
+}
+
+export interface PushPreferencesRecord {
+  tripUpdates: boolean;
+  funNudges: boolean;
+  lastNudgeIndex?: number;
+  nudgeTimestamps?: string[];
+}
+
 export interface DbShape {
   xpEvents: XpEventRecord[];
   users: UserRecord[];
@@ -230,6 +249,8 @@ export interface DbShape {
   expenses: ExpenseRecord[];
   settlements: SettlementRecord[];
   messages?: ChatMessageRecord[];
+  pushSubscriptions?: PushSubscriptionRecord[];
+  pushPreferences?: Record<string, PushPreferencesRecord>;
   activities: ActivityRecord[];
   games: GameResultRecord[];
   achievements: UnlockedAchievement[];

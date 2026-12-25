@@ -3,6 +3,8 @@ import { requireUser } from "@/lib/auth";
 import { getTripAccess } from "@/lib/services/trip.service";
 import { newId, nowIso, readDb, withDb } from "@/lib/store";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
+import { sendPushToUsers } from "@/lib/push";
+import { tripUserIds } from "@/lib/services/activity.service";
 import type { ChatMessageRecord, ChatPollOption, ChatReactionSummary } from "@/types";
 import { z } from "zod";
 
@@ -297,6 +299,29 @@ export async function POST(req: Request, ctx: Ctx) {
         });
         if (error) throw new Error(error.message);
         const decoded = decodeContent(storedContent, {}, myMemberId);
+        const [{ data: otherMembers }, { data: tripInfo }] = await Promise.all([
+          admin
+            .from("trip_members")
+            .select("id, user_id, display_name")
+            .eq("trip_id", tripId)
+            .eq("membership_status", "active"),
+          admin.from("trips").select("name").eq("id", tripId).maybeSingle(),
+        ]);
+        const senderName = (otherMembers ?? []).find((m) => String(m.id) === myMemberId)?.display_name ?? "Someone";
+        const recipientIds = (otherMembers ?? [])
+          .filter((m) => String(m.id) !== myMemberId && m.user_id)
+          .map((m) => String(m.user_id));
+        if (recipientIds.length > 0) {
+          await sendPushToUsers(
+            recipientIds,
+            {
+              title: `💬 ${senderName} in ${tripInfo?.name ?? "Trip Chat"}`,
+              body: decoded.content.slice(0, 110),
+              url: `/trips/${tripId}?tab=chat`,
+            },
+            "tripUpdates",
+          ).catch(() => {});
+        }
         return ok({ id, tripId, authorMemberId: myMemberId, ...decoded, replyToId: input.replyToId ?? null, reactions: [], createdAt }, undefined, undefined, 201);
       }
 
@@ -379,7 +404,15 @@ export async function POST(req: Request, ctx: Ctx) {
         };
         db.messages = db.messages ?? [];
         db.messages.push(record);
-        return { ...record, ...decodeContent(storedContent, {}, member.id), reactions: [] };
+        const decoded = decodeContent(storedContent, {}, member.id);
+        return {
+          ...record,
+          ...decoded,
+          reactions: [],
+          _pushRecipients: tripUserIds(db, tripId, member.id),
+          _tripName: trip.name,
+          _senderName: member.displayName,
+        };
       }
 
       if (input.action === "pin") {
@@ -408,6 +441,21 @@ export async function POST(req: Request, ctx: Ctx) {
 
       return { updated: true };
     });
+
+    if (input.action === "message" && result && typeof result === "object" && "_pushRecipients" in result) {
+      const r = result as { _pushRecipients: (string | null)[]; _tripName: string; _senderName: string; content: string };
+      if (r._pushRecipients.length > 0) {
+        await sendPushToUsers(
+          r._pushRecipients,
+          {
+            title: `💬 ${r._senderName} in ${r._tripName}`,
+            body: r.content.slice(0, 110),
+            url: `/trips/${tripId}?tab=chat`,
+          },
+          "tripUpdates",
+        ).catch(() => {});
+      }
+    }
 
     return ok(result, undefined, undefined, input.action === "message" ? 201 : 200);
   } catch (err) {

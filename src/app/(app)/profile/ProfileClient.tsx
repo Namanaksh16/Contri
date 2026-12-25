@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, Moon, QrCode, Sun, Trophy, Upload } from "lucide-react";
 import { extractUpiIdFromText } from "@/components/auth/UpiSetupModal";
-import { Avatar, Badge, Button, Card, FieldError, Input, Label, Progress, Select, Skeleton, Textarea } from "@/components/ui/primitives";
+import { Avatar, Badge, Button, Card, FieldError, Input, Label, Progress, Select, Skeleton, Textarea, Toggle } from "@/components/ui/primitives";
+import { EnableNotificationsCard } from "@/components/notifications/EnableNotificationsCard";
 import { useToast, useTheme } from "@/components/providers";
 import { useFetch } from "@/hooks/useApi";
 import { apiPatch, apiPost, errorMessage } from "@/lib/client/api";
@@ -43,6 +44,34 @@ export function ProfileClient() {
   const upiFileRef = useRef<HTMLInputElement | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [tripUpdates, setTripUpdates] = useState(true);
+  const [funNudges, setFunNudges] = useState(true);
+  const [prefSaving, setPrefSaving] = useState(false);
+
+  useEffect(() => {
+    apiPatch<{ tripUpdates: boolean; funNudges: boolean }>("/api/push/preferences", {})
+      .then((res) => {
+        setTripUpdates(res.data.tripUpdates);
+        setFunNudges(res.data.funNudges);
+      })
+      .catch(() => {});
+  }, []);
+
+  async function togglePref(field: "tripUpdates" | "funNudges", value: boolean) {
+    if (field === "tripUpdates") setTripUpdates(value);
+    else setFunNudges(value);
+    setPrefSaving(true);
+    try {
+      await apiPatch("/api/push/preferences", { [field]: value });
+      toast("Notification preferences saved.");
+    } catch (err) {
+      if (field === "tripUpdates") setTripUpdates(!value);
+      else setFunNudges(!value);
+      toast(errorMessage(err), "error");
+    } finally {
+      setPrefSaving(false);
+    }
+  }
 
   useEffect(() => {
     if (!data) return;
@@ -325,6 +354,28 @@ export function ProfileClient() {
         </div>
         <FieldError>{formError}</FieldError>
         <Button className="mt-4" onClick={save} loading={saving}>Save profile</Button>
+      </Card>
+
+      {/* Notification settings */}
+      <Card className="space-y-4">
+        <p className="font-display text-xl font-bold">Push notifications</p>
+        <EnableNotificationsCard compact />
+        <div className="divide-y divide-line">
+          <div className="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p className="text-sm font-semibold">Trip updates</p>
+              <p className="text-xs text-muted">New expenses, chat messages, settlement requests &amp; confirmations</p>
+            </div>
+            <Toggle checked={tripUpdates} onChange={(v) => togglePref("tripUpdates", v)} label="Trip updates" />
+          </div>
+          <div className="flex items-center justify-between gap-4 pt-3">
+            <div>
+              <p className="text-sm font-semibold">Fun nudges</p>
+              <p className="text-xs text-muted">Playful evening reminders (max 3 per week, never about amounts)</p>
+            </div>
+            <Toggle checked={funNudges} onChange={(v) => togglePref("funNudges", v)} label="Fun nudges" />
+          </div>
+        </div>
       </Card>
     </div>
   );

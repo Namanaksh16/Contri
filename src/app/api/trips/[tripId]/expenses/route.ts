@@ -4,6 +4,8 @@ import { readDbAsync, withDbAsync } from "@/lib/store";
 import { expenseInputSchema, expenseListQuerySchema } from "@/lib/validations/schemas";
 import { getTripAccess } from "@/lib/services/trip.service";
 import { createExpenseRecord, findExpenseByIdempotencyKey } from "@/lib/services/expense.service";
+import { tripUserIds } from "@/lib/services/activity.service";
+import { sendPushToUsers } from "@/lib/push";
 import { tripExpenses } from "@/lib/services/trip.service";
 
 type Ctx = { params: Promise<{ tripId: string }> };
@@ -62,8 +64,21 @@ export async function POST(req: Request, ctx: Ctx) {
       const dbUser = db.users.find((u) => u.id === user.id)!;
       const existing = findExpenseByIdempotencyKey(db, tripId, input.idempotencyKey);
       const expense = createExpenseRecord(db, dbUser, trip, member, input);
-      return { expense, duplicate: Boolean(existing) };
+      const duplicate = Boolean(existing);
+      const recipientIds = !expense.isPrivate && !duplicate ? tripUserIds(db, tripId, member.id) : [];
+      return { expense, duplicate, recipientIds, tripName: trip.name, actorName: member.displayName };
     });
+    if (result.recipientIds.length > 0) {
+      await sendPushToUsers(
+        result.recipientIds,
+        {
+          title: `${result.expense.categoryEmoji} Damage Alert on ${result.tripName}!`,
+          body: `${result.actorName} just logged "${result.expense.title}" — tap to see your share.`,
+          url: `/trips/${tripId}?tab=expenses`,
+        },
+        "tripUpdates",
+      ).catch(() => {});
+    }
     return ok(result.expense, "Damage recorded successfully 💸", undefined, result.duplicate ? 200 : 201, {
       duplicate: result.duplicate,
     });
