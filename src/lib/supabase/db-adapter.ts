@@ -119,38 +119,38 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
   const admin = createSupabaseAdminClient();
   const db = emptyDb();
 
-  // 1. Load user's profile + trip memberships
-  const [{ data: profileRow }, { data: myMemberships }] = await Promise.all([
+  // 1. Load user's profile, memberships, owned trips, and user-level data in parallel
+  const [
+    { data: profileRow },
+    { data: myMemberships },
+    { data: ownedTrips },
+    { data: notifRows },
+    { data: xpRows },
+    { data: achRows },
+  ] = await Promise.all([
     admin.from("profiles").select("*").eq("id", userId).maybeSingle(),
     admin.from("trip_members").select("trip_id").eq("user_id", userId),
+    admin.from("trips").select("id").eq("owner_id", userId),
+    admin.from("notifications").select("*").eq("recipient_user_id", userId).order("created_at", { ascending: false }),
+    admin.from("xp_transactions").select("*").eq("user_id", userId),
+    admin.from("user_achievements").select("*, achievements(achievement_code)").eq("user_id", userId),
   ]);
 
-  const authUserRes = await admin.auth.admin.getUserById(userId);
-  const authUser = authUserRes.data?.user;
   if (profileRow) {
+    const uname = String((profileRow as Record<string, unknown>).username ?? "");
     db.users.push(
       profileRowToUserRecord(
         profileRow as Record<string, unknown>,
-        authUser?.email ?? "",
-        Boolean(authUser?.user_metadata?.is_demo),
+        "",
+        uname.startsWith("aryan_"),
       ),
     );
   }
 
   const tripIds = [...new Set((myMemberships ?? []).map((m) => String(m.trip_id)))];
-
-  // Also include trips owned by user in case membership row is missing
-  const { data: ownedTrips } = await admin.from("trips").select("id").eq("owner_id", userId);
   for (const t of ownedTrips ?? []) {
     if (!tripIds.includes(String(t.id))) tripIds.push(String(t.id));
   }
-
-  // Load user-level notifications, xp, achievements
-  const [{ data: notifRows }, { data: xpRows }, { data: achRows }] = await Promise.all([
-    admin.from("notifications").select("*").eq("recipient_user_id", userId).order("created_at", { ascending: false }),
-    admin.from("xp_transactions").select("*").eq("user_id", userId),
-    admin.from("user_achievements").select("*, achievements(achievement_code)").eq("user_id", userId),
-  ]);
 
   db.notifications = (notifRows ?? []).map((n): NotificationRecord => {
     const meta = (n.metadata as Record<string, unknown> | null) ?? {};
@@ -198,7 +198,7 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
   ] = await Promise.all([
     admin.from("trips").select("*").in("id", tripIds),
     admin.from("trip_members").select("*").in("trip_id", tripIds),
-    admin.from("expenses").select("*").in("trip_id", tripIds),
+    admin.from("expenses").select("*, expense_payers(*), expense_splits(*), expense_items(*, expense_item_assignments(*))").in("trip_id", tripIds),
     admin.from("settlements").select("*").in("trip_id", tripIds),
     admin.from("activities").select("*").in("trip_id", tripIds).order("created_at", { ascending: false }).limit(200),
     admin.from("game_sessions").select("*").in("trip_id", tripIds),
@@ -259,45 +259,27 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
     joinedAt: String(m.joined_at),
   }));
 
-  const expenseIds = (expenseRows ?? []).map((e) => String(e.id));
-  let payerRows: Record<string, unknown>[] = [];
-  let splitRows: Record<string, unknown>[] = [];
-  let itemRows: Record<string, unknown>[] = [];
-  let assignmentRows: Record<string, unknown>[] = [];
-
-  if (expenseIds.length > 0) {
-    const [pRes, sRes, iRes] = await Promise.all([
-      admin.from("expense_payers").select("*").in("expense_id", expenseIds),
-      admin.from("expense_splits").select("*").in("expense_id", expenseIds),
-      admin.from("expense_items").select("*").in("expense_id", expenseIds),
-    ]);
-    payerRows = (pRes.data ?? []) as Record<string, unknown>[];
-    splitRows = (sRes.data ?? []) as Record<string, unknown>[];
-    itemRows = (iRes.data ?? []) as Record<string, unknown>[];
-
-    const itemIds = itemRows.map((i) => String(i.id));
-    if (itemIds.length > 0) {
-      const aRes = await admin.from("expense_item_assignments").select("*").in("expense_item_id", itemIds);
-      assignmentRows = (aRes.data ?? []) as Record<string, unknown>[];
+  const hiddenExpenseIds = new Set<string>();
+  for (const t of tripRows ?? []) {
+    const rawSettings = (t.settings as Record<string, unknown> | null) ?? {};
+    if (Array.isArray(rawSettings.hiddenExpenseIds)) {
+      for (const id of rawSettings.hiddenExpenseIds) hiddenExpenseIds.add(String(id));
     }
   }
 
   db.expenses = (expenseRows ?? []).map((e): ExpenseRecord => {
     const eid = String(e.id);
-    const payers = payerRows
-      .filter((p) => String(p.expense_id) === eid)
+    const payers = ((e.expense_payers as Record<string, unknown>[] | null) ?? [])
       .map((p) => ({ memberId: String(p.trip_member_id), amountMinor: Number(p.amount_paid_minor) }));
-    const splits = splitRows
-      .filter((s) => String(s.expense_id) === eid)
+    const splits = ((e.expense_splits as Record<string, unknown>[] | null) ?? [])
       .map((s) => ({ memberId: String(s.trip_member_id), amountMinor: Number(s.amount_owed_minor) }));
-    const eItems = itemRows.filter((i) => String(i.expense_id) === eid);
+    const eItems = (e.expense_items as Record<string, unknown>[] | null) ?? [];
     const items: ExpenseItemInput[] | undefined =
       eItems.length > 0
         ? eItems.map((i) => ({
             name: String(i.item_name),
             amountMinor: Number(i.total_price_minor),
-            memberIds: assignmentRows
-              .filter((a) => String(a.expense_item_id) === String(i.id))
+            memberIds: ((i.expense_item_assignments as Record<string, unknown>[] | null) ?? [])
               .map((a) => String(a.trip_member_id)),
           }))
         : undefined;
@@ -318,6 +300,7 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
       date: String(e.expense_date),
       createdByMemberId: String(e.created_by_member_id),
       isPrivate,
+      isHidden: hiddenExpenseIds.has(eid),
       personalMemberId: isPrivate ? String(e.created_by_member_id) : null,
       receiptName: e.receipt_name ? String(e.receipt_name) : null,
       version: Number(e.version ?? 1),
@@ -421,7 +404,7 @@ export async function persistSupabaseDiff(before: DbShape, after: DbShape): Prom
     if (error) throw new Error(`Failed to update profile: ${error.message}`);
   }
 
-  // 3. Upsert trips
+  // 3. Upsert trips (including hiddenExpenseIds in settings)
   const upsertedTrips = changedItems(before.trips, after.trips);
   if (upsertedTrips.length > 0) {
     const { error } = await admin.from("trips").upsert(
@@ -439,7 +422,13 @@ export async function persistSupabaseDiff(before: DbShape, after: DbShape): Prom
         end_date: t.endDate,
         total_budget_minor: t.budgetMinor,
         status: t.status,
-        settings: { ...t.settings, plannedBudgetMinor: t.plannedBudgetMinor },
+        settings: {
+          ...t.settings,
+          plannedBudgetMinor: t.plannedBudgetMinor,
+          hiddenExpenseIds: after.expenses
+            .filter((e) => e.tripId === t.id && !e.deletedAt && e.isHidden)
+            .map((e) => e.id),
+        },
         is_archived: t.isArchived,
         is_pinned: t.isPinned,
         created_at: t.createdAt,

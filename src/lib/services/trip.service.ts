@@ -163,7 +163,7 @@ export function getTripDetail(db: DbShape, tripId: string, userId: string): Trip
     .filter((e) => !e.isPrivate || e.personalMemberId === member.id)
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
   const personalSpendMinor = allExpenses
-    .filter((e) => e.isPrivate && e.personalMemberId === member.id)
+    .filter((e) => e.isPrivate && !e.isHidden && e.personalMemberId === member.id)
     .reduce((s, e) => s + e.amountMinor, 0);
 
   const mine = summary.byId[member.id];
@@ -187,7 +187,7 @@ export function getTripDetail(db: DbShape, tripId: string, userId: string): Trip
     myNetMinor: mine?.netMinor ?? 0,
     myPendingMinor: mine?.pendingSentMinor ?? 0,
     personalSpendMinor,
-    expenseCount: allExpenses.filter((e) => !e.isPrivate).length,
+    expenseCount: allExpenses.filter((e) => !e.isPrivate && !e.isHidden).length,
     games,
     pendingCount: hasPending ? settlements.filter((s) => s.status === "pending").length : 0,
   };

@@ -21,7 +21,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       [],
       ["Date", "Title", "Category", "Amount (minor)", "Paid by", "Split between", "Method", "Private"],
     ];
-    for (const e of detail.expenses) {
+    for (const e of detail.expenses.filter((x) => !x.isHidden)) {
       rows.push([
         e.date.slice(0, 16).replace("T", " "),
         e.title,

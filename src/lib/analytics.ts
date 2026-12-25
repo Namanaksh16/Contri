@@ -57,7 +57,7 @@ export interface AnalyticsData {
 }
 
 export function sharedExpenses(detail: TripDetail): ExpenseRecord[] {
-  return detail.expenses.filter((e) => !e.isPrivate && !e.deletedAt);
+  return detail.expenses.filter((e) => !e.isPrivate && !e.isHidden && !e.deletedAt);
 }
 
 export function buildAnalytics(detail: TripDetail, expensesOverride?: ExpenseRecord[]): AnalyticsData {

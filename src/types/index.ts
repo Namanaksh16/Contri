@@ -107,6 +107,7 @@ export interface ExpenseRecord {
   date: string;
   createdByMemberId: string;
   isPrivate: boolean;
+  isHidden?: boolean;
   personalMemberId?: string | null;
   receiptName?: string | null;
   version: number;

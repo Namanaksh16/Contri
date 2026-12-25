@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
 
 export async function middleware(request: NextRequest) {
-  if (!isSupabaseEnabled()) {
+  if (!isSupabaseEnabled() || request.nextUrl.pathname.startsWith("/api/")) {
     return NextResponse.next();
   }
 

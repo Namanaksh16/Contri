@@ -7,6 +7,7 @@ export interface BalanceExpense {
   payers: Allocation[];
   splits: Allocation[];
   isPrivate?: boolean;
+  isHidden?: boolean;
 }
 
 export interface BalanceSettlement {
@@ -71,7 +72,7 @@ export function computeBalances(
   let totalExpensesMinor = 0;
 
   for (const exp of expenses) {
-    if (exp.isPrivate) continue; // Private expenses never affect shared balances.
+    if (exp.isPrivate || exp.isHidden) continue; // Private and hidden expenses never affect shared balances.
     const paid = exp.payers.reduce((s, p) => s + p.amountMinor, 0);
     const owed = exp.splits.reduce((s, p) => s + p.amountMinor, 0);
     if (paid !== owed) {

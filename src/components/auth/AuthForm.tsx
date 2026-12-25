@@ -37,13 +37,19 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const login = useForm<LoginValues>({ resolver: zodResolver(loginFormSchema), defaultValues: { email: "", password: "" } });
   const signup = useForm<SignupValues>({ resolver: zodResolver(signupFormSchema), defaultValues: { fullName: "", username: "", email: "", password: "" } });
 
+  function getNextPath(): string {
+    if (typeof window === "undefined") return "/dashboard";
+    const next = new URLSearchParams(window.location.search).get("next");
+    return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  }
+
   async function onSubmitLogin(values: LoginValues) {
     setServerError(null);
     setFieldErrors({});
     try {
       await apiPost("/api/auth/login", values);
       toast("Welcome back!");
-      router.push("/dashboard");
+      router.push(getNextPath());
       router.refresh();
     } catch (err) {
       setServerError(errorMessage(err));
@@ -57,7 +63,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     try {
       await apiPost("/api/auth/signup", values);
       toast("Account created. Adventure unlocked!");
-      router.push("/dashboard");
+      router.push(getNextPath());
       router.refresh();
     } catch (err) {
       setServerError(errorMessage(err));
@@ -165,9 +171,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
                 }
                 const { createSupabaseBrowserClient } = await import("@/lib/supabase/client");
                 const supabase = createSupabaseBrowserClient();
+                const nextPath = getNextPath();
+                const callbackUrl = nextPath !== "/dashboard"
+                  ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+                  : `${window.location.origin}/auth/callback`;
                 const { error } = await supabase.auth.signInWithOAuth({
                   provider: "google",
-                  options: { redirectTo: `${window.location.origin}/auth/callback` },
+                  options: { redirectTo: callbackUrl },
                 });
                 if (error) {
                   setServerError(error.message);

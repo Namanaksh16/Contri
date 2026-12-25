@@ -1,27 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Check, Copy, MapPin, Pencil, Share2, Sparkles } from "lucide-react";
 import { AvatarStack, Badge, Button, Card, EmptyState, Input, Label, Modal, Select, Skeleton, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { useFetch } from "@/hooks/useApi";
-import { apiPatch, apiPost, errorMessage } from "@/lib/client/api";
+import { apiGet, apiPatch, apiPost, errorMessage } from "@/lib/client/api";
 import { formatMoney, parseAmountToMinor } from "@/lib/calculations/money";
 import { coverGradient, TRIP_TYPES } from "@/lib/constants/categories";
 import { formatDateRange } from "@/lib/utils";
 import type { TripDetail } from "@/types/api";
 import type { ExpenseRecord, TripStatus } from "@/types";
 import { OverviewTab, type QuickAction } from "./OverviewTab";
-import { ExpensesTab } from "./ExpensesTab";
-import { BalancesTab } from "./BalancesTab";
-import { SettleTab } from "./SettleTab";
-import { MembersTab } from "./MembersTab";
-import { AnalyticsTab } from "./AnalyticsTab";
-import { GamesTab } from "./GamesTab";
-import { AchievementsTab } from "./AchievementsTab";
-import { AddExpenseModal } from "./AddExpenseModal";
+
+const TabSkeleton = () => <Skeleton className="h-64 w-full" />;
+const ExpensesTab = dynamic(() => import("./ExpensesTab").then((m) => m.ExpensesTab), { loading: TabSkeleton });
+const BalancesTab = dynamic(() => import("./BalancesTab").then((m) => m.BalancesTab), { loading: TabSkeleton });
+const SettleTab = dynamic(() => import("./SettleTab").then((m) => m.SettleTab), { loading: TabSkeleton });
+const MembersTab = dynamic(() => import("./MembersTab").then((m) => m.MembersTab), { loading: TabSkeleton });
+const AnalyticsTab = dynamic(() => import("./AnalyticsTab").then((m) => m.AnalyticsTab), { loading: TabSkeleton });
+const GamesTab = dynamic(() => import("./GamesTab").then((m) => m.GamesTab), { loading: TabSkeleton });
+const AchievementsTab = dynamic(() => import("./AchievementsTab").then((m) => m.AchievementsTab), { loading: TabSkeleton });
+const AddExpenseModal = dynamic(() => import("./AddExpenseModal").then((m) => m.AddExpenseModal));
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -247,18 +250,30 @@ function ShareModal({ open, onClose, detail }: { open: boolean; onClose: () => v
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const [qr, setQr] = useState<string | null>(null);
-  const link = typeof window !== "undefined" ? `${window.location.origin}/trips/${detail.trip.id}` : "";
+  const [inviteLink, setInviteLink] = useState("");
+  const fallbackLink = typeof window !== "undefined" ? `${window.location.origin}/trips/${detail.trip.id}` : "";
+  const link = inviteLink || fallbackLink;
   const text = `You're invited to ${detail.trip.name} ${detail.trip.emoji}\nOrganized by ${detail.members.find((m) => m.role === "owner")?.displayName ?? "the owner"}\n${detail.members.filter((m) => m.status === "active").length} members · ${formatDateRange(detail.trip.startDate, detail.trip.endDate)}\nJoin the squad on Contri:`;
 
   useEffect(() => {
     if (!open) return;
     let active = true;
-    import("qrcode")
-      .then((mod) => mod.toDataURL(link, { width: 440, margin: 1, color: { dark: "#101014", light: "#C6FF3D" } }))
-      .then((url) => { if (active) setQr(url); })
-      .catch(() => { if (active) setQr(null); });
+    apiGet<{ url: string }>(`/api/trips/${detail.trip.id}/invite`)
+      .then((res) => {
+        if (!active) return;
+        setInviteLink(res.data.url);
+        return import("qrcode").then((mod) =>
+          mod.toDataURL(res.data.url, { width: 440, margin: 1, color: { dark: "#101014", light: "#C6FF3D" } }),
+        );
+      })
+      .then((url) => {
+        if (active && url) setQr(url);
+      })
+      .catch(() => {
+        if (active) setQr(null);
+      });
     return () => { active = false; };
-  }, [open, link]);
+  }, [open, detail.trip.id]);
 
   async function copy() {
     try {
@@ -272,7 +287,7 @@ function ShareModal({ open, onClose, detail }: { open: boolean; onClose: () => v
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Invite your squad" subtitle="Friends need a Contri account to open the shared trip link. They can also be added by name without an account." maxWidth="max-w-md">
+    <Modal open={open} onClose={onClose} title="Invite your squad" subtitle="Anyone with this link or QR code can sign in and automatically join this trip." maxWidth="max-w-md">
       <div className="space-y-4">
         <div className="rounded-2xl bg-surface-3/60 p-4">
           <p className="font-display text-lg font-bold">{detail.trip.emoji} {detail.trip.name}</p>
@@ -281,7 +296,7 @@ function ShareModal({ open, onClose, detail }: { open: boolean; onClose: () => v
           </p>
         </div>
         <div>
-          <Label htmlFor="share-link">Trip link</Label>
+          <Label htmlFor="share-link">Invite link</Label>
           <div className="flex gap-2">
             <Input id="share-link" readOnly value={link} onFocus={(e) => e.target.select()} />
             <Button variant="soft" onClick={copy} aria-label="Copy invite link">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</Button>
@@ -290,14 +305,14 @@ function ShareModal({ open, onClose, detail }: { open: boolean; onClose: () => v
         {qr && (
           <div className="flex flex-col items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={qr} alt={`QR code to open ${detail.trip.name}`} className="h-44 w-44 rounded-2xl border border-line bg-brand-lime p-2" />
-            <p className="text-xs text-muted">Scan to open the trip link on another device.</p>
+            <img src={qr} alt={`QR code to join ${detail.trip.name}`} className="h-44 w-44 rounded-2xl border border-line bg-brand-lime p-2" />
+            <p className="text-xs text-muted">Scan to join this trip on another device.</p>
           </div>
         )}
-        <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="block">
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${text}\n${link}`)}`} target="_blank" rel="noreferrer" className="block">
           <Button className="w-full">Share on WhatsApp</Button>
         </a>
-        <p className="text-[11px] text-muted">The trip link only opens for signed-in members. No financial details are included in the share text.</p>
+        <p className="text-[11px] text-muted">Friends sign in (or create an account) and are added as members automatically. No financial details are included in the share text.</p>
       </div>
     </Modal>
   );

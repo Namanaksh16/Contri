@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Copy, Download, FileText, Pencil, Plus, Search, Trash2, Zap } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Calculator, Copy, Download, Eye, EyeOff, FileText, Pencil, Plus, Search, Trash2, X, Zap } from "lucide-react";
 import { Avatar, AvatarStack, Badge, Button, Card, ConfirmDialog, EmptyState, Input, Modal, Select } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
@@ -38,6 +38,7 @@ export function ExpensesTab({
   const [onlyMine, setOnlyMine] = useState(false);
   const [selected, setSelected] = useState<ExpenseRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ExpenseRecord | null>(null);
+  const [calcOpen, setCalcOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const currency = detail.trip.baseCurrency;
   const fmt = (m: number) => formatMoney(m, currency);
@@ -126,11 +127,31 @@ export function ExpensesTab({
     }
   }
 
+  async function toggleHide(e: ExpenseRecord) {
+    setBusy(true);
+    try {
+      const res = await apiPost<ExpenseRecord>(`/api/expenses/${e.id}/hide`, { isHidden: !e.isHidden });
+      toast(res.message ?? (res.data.isHidden ? "Expense hidden from calculations." : "Expense restored to calculations."));
+      if (selected?.id === e.id) setSelected(res.data);
+      onChanged();
+    } catch (err) {
+      toast(errorMessage(err), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">{filtered.length} of {detail.expenses.length} expense{detail.expenses.length === 1 ? "" : "s"} · total {fmt(filtered.reduce((s, e) => s + e.amountMinor, 0))}</p>
+        <p className="text-sm text-muted">
+          {filtered.length} of {detail.expenses.length} expense{detail.expenses.length === 1 ? "" : "s"} · total{" "}
+          {fmt(filtered.filter((e) => !e.isHidden).reduce((s, e) => s + e.amountMinor, 0))}
+        </p>
         <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => setCalcOpen((v) => !v)}>
+            <Calculator className="h-3.5 w-3.5" /> Calculator
+          </Button>
           <a href={`/api/trips/${detail.trip.id}/export/csv`} className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-line px-3.5 text-xs font-semibold transition hover:bg-surface-3">
             <Download className="h-3.5 w-3.5" /> CSV
           </a>
@@ -142,6 +163,8 @@ export function ExpensesTab({
           )}
         </div>
       </div>
+
+      {calcOpen && <ExpenseCalculator onClose={() => setCalcOpen(false)} />}
 
       <Card className="space-y-3 p-4">
         <div className="relative">
@@ -188,22 +211,32 @@ export function ExpensesTab({
         <div className="space-y-6">
           {grouped.map(([day, list]) => (
             <section key={day}>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{formatDayLabel(day)} · {fmt(list.reduce((s, e) => s + e.amountMinor, 0))}</h3>
+              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{formatDayLabel(day)} · {fmt(list.filter((e) => !e.isHidden).reduce((s, e) => s + e.amountMinor, 0))}</h3>
               <div className="space-y-2.5">
                 {list.map((e) => {
                   const share = myShare(e);
-                  const impact = e.isPrivate ? 0 : myPaid(e) - share;
+                  const impact = e.isPrivate || e.isHidden ? 0 : myPaid(e) - share;
+                  const hidden = Boolean(e.isHidden);
                   return (
-                    <button
+                    <div
                       key={e.id}
                       onClick={() => setSelected(e)}
-                      className="flex w-full items-center gap-3 rounded-[22px] border border-line bg-surface-2 p-3.5 text-left transition hover:-translate-y-0.5 hover:bg-surface-2/70 sm:gap-4 sm:p-4"
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(ev) => {
+                        if (ev.key === "Enter" || ev.key === " ") {
+                          ev.preventDefault();
+                          setSelected(e);
+                        }
+                      }}
+                      className={`flex w-full cursor-pointer items-center gap-3 rounded-[22px] border border-line bg-surface-2 p-3.5 text-left transition hover:-translate-y-0.5 hover:bg-surface-2/70 sm:gap-4 sm:p-4 ${hidden ? "opacity-45" : ""}`}
                     >
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface-3 text-xl sm:h-12 sm:w-12 sm:text-2xl" aria-hidden>{e.categoryEmoji}</span>
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-1.5">
-                          <span className="truncate font-semibold">{e.title}</span>
+                          <span className={`truncate font-semibold ${hidden ? "line-through" : ""}`}>{e.title}</span>
                           {e.isPrivate && <Badge tone="purple">Private</Badge>}
+                          {hidden && <Badge tone="amber">Hidden</Badge>}
                           {e.receiptName && <FileText className="h-3.5 w-3.5 text-brand-lime" aria-label="Receipt attached" />}
                         </span>
                         <span className="mt-0.5 block truncate text-xs text-muted">
@@ -214,19 +247,39 @@ export function ExpensesTab({
                           <span className="text-[11px] text-muted">{e.splits.length} {e.splits.length === 1 ? "person" : "people"}</span>
                         </span>
                       </span>
-                      <span className="shrink-0 text-right">
-                        <span className="block font-display text-base font-bold tabular-nums sm:text-lg">{fmt(e.amountMinor)}</span>
-                        {!e.isPrivate && (
-                          <>
-                            <span className="mt-0.5 block text-[11px] text-muted">Your share {fmt(share)}</span>
-                            <span className={`mt-0.5 block text-[11px] font-semibold ${impact > 0 ? "text-brand-lime" : impact < 0 ? "text-brand-coral" : "text-muted"}`}>
-                              {impact > 0 ? `You get ${fmt(impact)}` : impact < 0 ? `You owe ${fmt(-impact)}` : "No balance change"}
-                            </span>
-                          </>
+                      <span className="flex shrink-0 items-center gap-2 text-right">
+                        <span>
+                          <span className={`block font-display text-base font-bold tabular-nums sm:text-lg ${hidden ? "line-through" : ""}`}>{fmt(e.amountMinor)}</span>
+                          {hidden ? (
+                            <span className="mt-0.5 block text-[11px] text-muted">Excluded from totals</span>
+                          ) : !e.isPrivate ? (
+                            <>
+                              <span className="mt-0.5 block text-[11px] text-muted">Your share {fmt(share)}</span>
+                              <span className={`mt-0.5 block text-[11px] font-semibold ${impact > 0 ? "text-brand-lime" : impact < 0 ? "text-brand-coral" : "text-muted"}`}>
+                                {impact > 0 ? `You get ${fmt(impact)}` : impact < 0 ? `You owe ${fmt(-impact)}` : "No balance change"}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="mt-0.5 block text-[11px] text-muted">Only visible to you</span>
+                          )}
+                        </span>
+                        {detail.role !== "viewer" && (
+                          <button
+                            type="button"
+                            onClick={(ev) => {
+                              ev.stopPropagation();
+                              toggleHide(e);
+                            }}
+                            disabled={busy}
+                            title={hidden ? "Unhide expense" : "Hide expense"}
+                            aria-label={hidden ? `Unhide ${e.title}` : `Hide ${e.title}`}
+                            className="grid h-8 w-8 place-items-center rounded-xl border border-line bg-surface-3/70 text-muted transition hover:text-fg"
+                          >
+                            {hidden ? <Eye className="h-3.5 w-3.5 text-brand-lime" /> : <EyeOff className="h-3.5 w-3.5" />}
+                          </button>
                         )}
-                        {e.isPrivate && <span className="mt-0.5 block text-[11px] text-muted">Only visible to you</span>}
                       </span>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
@@ -314,6 +367,11 @@ export function ExpensesTab({
             )}
 
             <div className="flex flex-wrap gap-2">
+              {detail.role !== "viewer" && (
+                <Button variant="soft" size="sm" onClick={() => toggleHide(selected)} loading={busy}>
+                  {selected.isHidden ? <><Eye className="h-3.5 w-3.5" /> Unhide</> : <><EyeOff className="h-3.5 w-3.5" /> Hide</>}
+                </Button>
+              )}
               <Button
                 variant="soft"
                 size="sm"
@@ -365,6 +423,140 @@ export function ExpensesTab({
         danger
         loading={busy}
       />
+    </div>
+  );
+}
+
+/* ------------------------------ 320x440 Calculator ------------------------------ */
+function evaluateCalc(expr: string): string {
+  const cleaned = expr.replace(/×/g, "*").replace(/÷/g, "/").trim();
+  if (!cleaned || !/^[0-9+\-*/.%()\s]+$/.test(cleaned)) return "Error";
+  try {
+    const normalized = cleaned.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
+    const result = Function(`"use strict"; return (${normalized})`)() as unknown;
+    if (typeof result !== "number" || !Number.isFinite(result)) return "Error";
+    return Number.isInteger(result) ? String(result) : String(Math.round(result * 10000) / 10000);
+  } catch {
+    return "Error";
+  }
+}
+
+function ExpenseCalculator({ onClose }: { onClose: () => void }) {
+  const { toast } = useToast();
+  const [expr, setExpr] = useState("0");
+  const [justEvaluated, setJustEvaluated] = useState(false);
+
+  const press = (key: string) => {
+    if (key === "C") {
+      setExpr("0");
+      setJustEvaluated(false);
+      return;
+    }
+    if (key === "⌫") {
+      setExpr((prev) => (prev.length <= 1 || prev === "Error" ? "0" : prev.slice(0, -1)));
+      setJustEvaluated(false);
+      return;
+    }
+    if (key === "=") {
+      const res = evaluateCalc(expr);
+      setExpr(res);
+      setJustEvaluated(true);
+      return;
+    }
+    const isOp = ["+", "-", "×", "÷", "%"].includes(key);
+    setExpr((prev) => {
+      if (prev === "Error") return isOp ? "0" : key;
+      if (justEvaluated && !isOp) {
+        setJustEvaluated(false);
+        return key === "." ? "0." : key;
+      }
+      setJustEvaluated(false);
+      if (prev === "0" && !isOp && key !== ".") return key;
+      return prev + key;
+    });
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); return; }
+      if (/^[0-9.]$/.test(e.key)) press(e.key);
+      else if (e.key === "+") press("+");
+      else if (e.key === "-") press("-");
+      else if (e.key === "*") press("×");
+      else if (e.key === "/") { e.preventDefault(); press("÷"); }
+      else if (e.key === "%") press("%");
+      else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); press("="); }
+      else if (e.key === "Backspace") press("⌫");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expr, justEvaluated, onClose]);
+
+  const buttons = [
+    ["C", "⌫", "%", "÷"],
+    ["7", "8", "9", "×"],
+    ["4", "5", "6", "-"],
+    ["1", "2", "3", "+"],
+    ["0", ".", "="],
+  ];
+
+  return (
+    <div className="fixed bottom-5 right-5 z-50 flex h-[440px] w-[320px] flex-col rounded-[24px] border border-line bg-surface-2 p-4 shadow-2xl">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold uppercase tracking-wider text-muted">Calculator</span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(expr).then(() => toast("Copied result")).catch(() => {});
+            }}
+            className="rounded-lg bg-surface-3 px-2 py-1 text-[11px] font-semibold text-muted hover:text-fg"
+          >
+            Copy
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close calculator"
+            className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface-3 hover:text-fg"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="my-3 flex h-20 items-end justify-end overflow-hidden rounded-2xl bg-surface-3/80 px-4 py-3">
+        <span className="truncate font-display text-3xl font-bold tabular-nums">{expr}</span>
+      </div>
+
+      <div className="grid flex-1 grid-cols-4 gap-2">
+        {buttons.flat().map((b) => {
+          const isOp = ["÷", "×", "-", "+"].includes(b);
+          const isEq = b === "=";
+          const isZero = b === "0";
+          return (
+            <button
+              key={b}
+              type="button"
+              onClick={() => press(b)}
+              className={`flex items-center justify-center rounded-2xl font-display text-lg font-bold transition active:scale-95 ${
+                isZero ? "col-span-2" : ""
+              } ${
+                isEq
+                  ? "bg-brand-lime text-ink hover:brightness-105"
+                  : isOp
+                    ? "bg-brand-purple/25 text-brand-purple hover:bg-brand-purple/35"
+                    : b === "C" || b === "⌫" || b === "%"
+                      ? "bg-surface-3 text-muted hover:text-fg"
+                      : "bg-surface-3/60 text-fg hover:bg-surface-3"
+              }`}
+            >
+              {b}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

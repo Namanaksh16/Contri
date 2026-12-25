@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
 import { BellRing, Check, Download, ExternalLink, PartyPopper, Share2, Smartphone, X } from "lucide-react";
@@ -52,6 +52,7 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
   const [payNotes, setPayNotes] = useState("");
   const [upiTarget, setUpiTarget] = useState<{ fromMemberId: string; toMemberId: string; amountMinor: number } | null>(null);
   const [upiId, setUpiId] = useState("");
+  const [upiQr, setUpiQr] = useState<string | null>(null);
   const [upiOpened, setUpiOpened] = useState(false);
   const [remindTarget, setRemindTarget] = useState<SettlementRecord | null>(null);
   const [personality, setPersonality] = useState<(typeof PERSONALITIES)[number]["id"]>("friendly");
@@ -85,6 +86,25 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
     setUpiId(saved);
     setUpiOpened(false);
   }
+
+  useEffect(() => {
+    if (!upiTarget) { setUpiQr(null); return; }
+    const id = upiId.trim();
+    if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(id)) {
+      setUpiQr(null);
+      return;
+    }
+    let active = true;
+    const amount = (upiTarget.amountMinor / 100).toFixed(2);
+    const note = `${trip.name} settlement via Contri`;
+    const url = `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent(nameOf(upiTarget.toMemberId))}&am=${amount}&cu=${currency}&tn=${encodeURIComponent(note)}`;
+    import("qrcode")
+      .then((mod) => mod.toDataURL(url, { width: 320, margin: 1, color: { dark: "#101014", light: "#FFFFFF" } }))
+      .then((dataUrl) => { if (active) setUpiQr(dataUrl); })
+      .catch(() => { if (active) setUpiQr(null); });
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [upiTarget, upiId]);
 
   function launchUpi() {
     if (!upiTarget) return;
@@ -429,6 +449,13 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
               <Input id="upi-id" value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="name@bank" autoComplete="off" />
               <p className="mt-1 text-xs text-muted">Ask the recipient for their UPI ID or enter the one saved on this device. It is stored only in this browser.</p>
             </div>
+            {upiQr && (
+              <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface-3/60 p-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={upiQr} alt="UPI payment QR code" className="h-36 w-36 rounded-xl bg-white p-1.5" />
+                <p className="text-[11px] text-muted">Scan with GPay, PhonePe, Paytm or any UPI app</p>
+              </div>
+            )}
             {upiOpened && (
               <p className="rounded-xl bg-brand-amber/10 px-3 py-2 text-xs text-amber-300">
                 Your UPI app was opened. Contri cannot see if the payment worked. After paying, tap &ldquo;I&apos;ve paid — record it&rdquo; so the receiver can confirm.
