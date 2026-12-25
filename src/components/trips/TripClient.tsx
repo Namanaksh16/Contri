@@ -21,6 +21,7 @@ const ExpensesTab = dynamic(() => import("./ExpensesTab").then((m) => m.Expenses
 const BalancesTab = dynamic(() => import("./BalancesTab").then((m) => m.BalancesTab), { loading: TabSkeleton });
 const SettleTab = dynamic(() => import("./SettleTab").then((m) => m.SettleTab), { loading: TabSkeleton });
 const MembersTab = dynamic(() => import("./MembersTab").then((m) => m.MembersTab), { loading: TabSkeleton });
+const ChatTab = dynamic(() => import("./ChatTab").then((m) => m.ChatTab), { loading: TabSkeleton });
 const AnalyticsTab = dynamic(() => import("./AnalyticsTab").then((m) => m.AnalyticsTab), { loading: TabSkeleton });
 const GamesTab = dynamic(() => import("./GamesTab").then((m) => m.GamesTab), { loading: TabSkeleton });
 const AchievementsTab = dynamic(() => import("./AchievementsTab").then((m) => m.AchievementsTab), { loading: TabSkeleton });
@@ -32,6 +33,7 @@ const TABS = [
   { id: "balances", label: "Balances" },
   { id: "settle", label: "Settle Up" },
   { id: "members", label: "Members" },
+  { id: "chat", label: "Chat" },
   { id: "analytics", label: "Analytics" },
   { id: "games", label: "Games" },
   { id: "achievements", label: "Achievements" },
@@ -215,12 +217,13 @@ export function TripClient() {
       {tab === "balances" && <BalancesTab detail={detail} />}
       {tab === "settle" && <SettleTab detail={detail} onChanged={reload} />}
       {tab === "members" && <MembersTab detail={detail} onChanged={reload} addOpen={memberOpen} onAddOpenChange={setMemberOpen} />}
+      {tab === "chat" && <ChatTab detail={detail} />}
       {tab === "analytics" && <AnalyticsTab detail={detail} onGoTab={goTab} onAdd={() => openAdd(false)} />}
       {tab === "games" && <GamesTab detail={detail} onChanged={reload} />}
       {tab === "achievements" && <AchievementsTab detail={detail} />}
 
       {/* Floating add expense button */}
-      {canAdd && tab !== "settle" && (
+      {canAdd && tab !== "settle" && tab !== "chat" && (
         <button
           onClick={() => openAdd(false)}
           className="fixed bottom-28 right-5 z-30 flex h-14 items-center gap-2 rounded-full bg-brand-lime px-5 font-display text-sm font-bold text-ink shadow-[0_16px_36px_-12px_rgba(198,255,61,0.9)] transition active:scale-95 lg:bottom-8"

@@ -23,6 +23,7 @@ export function emptyDb(): DbShape {
     notifications: [],
     reminders: [],
     xpEvents: [],
+    messages: [],
   };
 }
 

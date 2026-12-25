@@ -149,6 +149,10 @@ export const reminderSchema = z.object({
   customMessage: z.string().max(300).optional(),
 });
 
+export const chatMessageSchema = z.object({
+  content: z.string().trim().min(1, "Type a message.").max(2000),
+});
+
 export type ExpenseInput = z.infer<typeof expenseInputSchema>;
 export type TripCreateInput = z.infer<typeof tripCreateSchema>;
 export type MemberInput = z.infer<typeof memberInputSchema>;

@@ -398,9 +398,9 @@ function TripCard({
   const bal = summary.myBalanceMinor;
   const currency = trip.baseCurrency;
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-      <Card className="relative overflow-hidden p-0">
-        <Link href={`/trips/${trip.id}`} className="block">
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className={menuOpen ? "relative z-30" : ""}>
+      <Card className="relative p-0">
+        <Link href={`/trips/${trip.id}`} className="block overflow-hidden rounded-t-[24px]">
           <div className="relative h-28 p-4 sm:h-32" style={{ background: coverGradient(trip.cover) }}>
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
             <div className="relative flex h-full flex-col justify-between text-paper">
@@ -462,7 +462,7 @@ function TripCard({
                 <MoreHorizontal className="h-4 w-4" />
               </button>
               {menuOpen && (
-                <div className="absolute right-0 top-10 z-20 w-48 overflow-hidden rounded-2xl border border-line bg-surface-2 p-1.5 shadow-soft">
+                <div className="absolute bottom-10 right-0 z-30 w-48 overflow-hidden rounded-2xl border border-line bg-surface-2 p-1.5 shadow-2xl">
                   <MenuBtn icon={<Pin className="h-4 w-4" />} label={trip.isPinned ? "Unpin trip" : "Pin favourite"} onClick={() => onAction("pin")} />
                   <MenuBtn icon={trip.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />} label={trip.isArchived ? "Restore trip" : "Archive trip"} onClick={() => onAction("archive")} />
                   <MenuBtn icon={<Copy className="h-4 w-4" />} label="Duplicate trip" onClick={() => onAction("duplicate")} />

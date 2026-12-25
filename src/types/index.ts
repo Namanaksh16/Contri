@@ -192,6 +192,14 @@ export interface XpEventRecord {
   createdAt: string;
 }
 
+export interface ChatMessageRecord {
+  id: string;
+  tripId: string;
+  authorMemberId: string;
+  content: string;
+  createdAt: string;
+}
+
 export interface DbShape {
   xpEvents: XpEventRecord[];
   users: UserRecord[];
@@ -200,6 +208,7 @@ export interface DbShape {
   members: TripMemberRecord[];
   expenses: ExpenseRecord[];
   settlements: SettlementRecord[];
+  messages?: ChatMessageRecord[];
   activities: ActivityRecord[];
   games: GameResultRecord[];
   achievements: UnlockedAchievement[];
