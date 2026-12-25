@@ -8,6 +8,7 @@ import {
   Archive, ArchiveRestore, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Search, Trash2, TrendingDown, TrendingUp, Wallet,
 } from "lucide-react";
 import { InviteScannerModal } from "@/components/trips/InviteScannerModal";
+import { UpiSetupModal } from "@/components/auth/UpiSetupModal";
 import { AvatarStack, Badge, Button, Card, ConfirmDialog, Counter, EmptyState, Input, Progress, Select, Skeleton } from "@/components/ui/primitives";
 import { useFetch } from "@/hooks/useApi";
 import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
@@ -41,6 +42,7 @@ export function DashboardClient() {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TripSummary | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
+  const [upiOpen, setUpiOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const list = trips.data ?? [];
@@ -48,7 +50,13 @@ export function DashboardClient() {
   const activityDetail = useFetch<TripDetail>(latestTrip ? `/api/trips/${latestTrip.trip.id}` : null);
 
   const action = params.get("action");
+  const welcome = params.get("welcome");
   useEffect(() => {
+    if (welcome === "upi") {
+      setUpiOpen(true);
+      router.replace("/dashboard", { scroll: false });
+      return;
+    }
     if (!action) return;
     if (action === "add-expense" && latestTrip) {
       router.replace(`/trips/${latestTrip.trip.id}?tab=expenses&add=1`);
@@ -337,6 +345,13 @@ export function DashboardClient() {
         open={scanOpen}
         onClose={() => setScanOpen(false)}
         onJoined={() => trips.reload()}
+      />
+
+      <UpiSetupModal
+        open={upiOpen}
+        onClose={() => setUpiOpen(false)}
+        displayName={me.data?.user.fullName ?? "Contri User"}
+        onSaved={() => me.reload()}
       />
     </div>
   );

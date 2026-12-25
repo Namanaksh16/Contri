@@ -82,6 +82,7 @@ export async function PATCH(req: Request) {
       if (input.defaultCurrency !== undefined) u.defaultCurrency = input.defaultCurrency;
       if (input.theme !== undefined) u.theme = input.theme;
       if (input.avatarColor !== undefined) u.avatarColor = input.avatarColor;
+      if (input.upiId !== undefined) u.upiId = input.upiId ? input.upiId.trim() : null;
       // Keep linked member names in sync.
       for (const m of db.members.filter((x) => x.userId === u.id)) {
         if (input.fullName !== undefined) m.displayName = input.fullName;

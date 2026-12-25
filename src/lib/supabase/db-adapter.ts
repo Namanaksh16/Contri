@@ -26,7 +26,12 @@ function sanitizeUsername(raw: string): string {
   return base;
 }
 
-export function profileRowToUserRecord(row: Record<string, unknown>, email: string, isDemo = false): UserRecord {
+export function profileRowToUserRecord(
+  row: Record<string, unknown>,
+  email: string,
+  isDemo = false,
+  upiId: string | null = null,
+): UserRecord {
   return {
     id: String(row.id),
     email: email.toLowerCase(),
@@ -38,6 +43,7 @@ export function profileRowToUserRecord(row: Record<string, unknown>, email: stri
     defaultCurrency: String(row.default_currency || "INR"),
     bio: String(row.bio || ""),
     theme: row.theme === "light" ? "light" : "dark",
+    upiId,
     xp: Number(row.xp ?? 0),
     isDemo,
     createdAt: String(row.created_at || new Date().toISOString()),
@@ -63,7 +69,17 @@ export async function ensureSupabaseProfile(
   const email = (authUser.email ?? `${authUser.id}@contri.local`).toLowerCase();
 
   if (existing) {
-    return profileRowToUserRecord(existing as Record<string, unknown>, email, isDemo);
+    const { data: payPref } = await admin
+      .from("payment_preferences")
+      .select("upi_id")
+      .eq("user_id", authUser.id)
+      .maybeSingle();
+    return profileRowToUserRecord(
+      existing as Record<string, unknown>,
+      email,
+      isDemo,
+      payPref?.upi_id ? String(payPref.upi_id) : null,
+    );
   }
 
   const metaName =
@@ -119,9 +135,10 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
   const admin = createSupabaseAdminClient();
   const db = emptyDb();
 
-  // 1. Load user's profile, memberships, owned trips, and user-level data in parallel
+  // 1. Load user's profile, payment prefs, memberships, owned trips, and user-level data in parallel
   const [
     { data: profileRow },
+    { data: payPrefRow },
     { data: myMemberships },
     { data: ownedTrips },
     { data: notifRows },
@@ -129,6 +146,7 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
     { data: achRows },
   ] = await Promise.all([
     admin.from("profiles").select("*").eq("id", userId).maybeSingle(),
+    admin.from("payment_preferences").select("upi_id").eq("user_id", userId).maybeSingle(),
     admin.from("trip_members").select("trip_id").eq("user_id", userId),
     admin.from("trips").select("id").eq("owner_id", userId),
     admin.from("notifications").select("*").eq("recipient_user_id", userId).order("created_at", { ascending: false }),
@@ -143,6 +161,7 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
         profileRow as Record<string, unknown>,
         "",
         uname.startsWith("aryan_"),
+        payPrefRow?.upi_id ? String(payPrefRow.upi_id) : null,
       ),
     );
   }
@@ -384,7 +403,7 @@ export async function persistSupabaseDiff(before: DbShape, after: DbShape): Prom
     if (error) throw new Error(`Failed to delete trips: ${error.message}`);
   }
 
-  // 2. Updated profiles
+  // 2. Updated profiles & payment preferences
   for (const u of changedItems(before.users, after.users)) {
     const { error } = await admin
       .from("profiles")
@@ -402,6 +421,20 @@ export async function persistSupabaseDiff(before: DbShape, after: DbShape): Prom
       })
       .eq("id", u.id);
     if (error) throw new Error(`Failed to update profile: ${error.message}`);
+
+    const beforeUser = before.users.find((x) => x.id === u.id);
+    if (beforeUser?.upiId !== u.upiId) {
+      const { error: payErr } = await admin.from("payment_preferences").upsert(
+        {
+          user_id: u.id,
+          upi_id: u.upiId || null,
+          recipient_display_name: u.fullName,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      );
+      if (payErr) throw new Error(`Failed to update payment preferences: ${payErr.message}`);
+    }
   }
 
   // 3. Upsert trips (including hiddenExpenseIds in settings)

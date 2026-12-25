@@ -20,6 +20,10 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/login?error=oauth`);
   }
 
-  await ensureSupabaseProfile(data.user);
+  const user = await ensureSupabaseProfile(data.user);
+  const isNewUser = Date.now() - Date.parse(user.createdAt) < 15_000;
+  if (isNewUser && !user.upiId && safeNext === "/dashboard") {
+    return NextResponse.redirect(`${origin}/dashboard?welcome=upi`);
+  }
   return NextResponse.redirect(`${origin}${safeNext}`);
 }

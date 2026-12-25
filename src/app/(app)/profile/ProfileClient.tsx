@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, Moon, Sun, Trophy } from "lucide-react";
+import { LogOut, Moon, QrCode, Sun, Trophy, Upload } from "lucide-react";
+import { extractUpiIdFromText } from "@/components/auth/UpiSetupModal";
 import { Avatar, Badge, Button, Card, FieldError, Input, Label, Progress, Select, Skeleton, Textarea } from "@/components/ui/primitives";
 import { useToast, useTheme } from "@/components/providers";
 import { useFetch } from "@/hooks/useApi";
@@ -15,7 +16,7 @@ import { ACHIEVEMENTS, RARITY_STYLE } from "@/lib/achievements";
 interface MeResponse {
   user: {
     id: string; fullName: string; username: string; email: string; bio: string; favoriteEmoji: string;
-    defaultCurrency: string; avatarColor: string; xp: number; isDemo: boolean; level: { level: number; title: string; current: number; next: number; progress: number };
+    defaultCurrency: string; avatarColor: string; upiId?: string | null; xp: number; isDemo: boolean; level: { level: number; title: string; current: number; next: number; progress: number };
   };
   stats: {
     trips: number; ownedTrips: number; expensesByUser: number; totalExpensesRecorded: number; achievementsUnlocked: number;
@@ -37,6 +38,9 @@ export function ProfileClient() {
   const [favoriteEmoji, setFavoriteEmoji] = useState("😎");
   const [defaultCurrency, setDefaultCurrency] = useState("INR");
   const [avatarColor, setAvatarColor] = useState("#8B5CF6");
+  const [upiId, setUpiId] = useState("");
+  const [upiQr, setUpiQr] = useState<string | null>(null);
+  const upiFileRef = useRef<HTMLInputElement | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -48,7 +52,23 @@ export function ProfileClient() {
     setFavoriteEmoji(data.user.favoriteEmoji);
     setDefaultCurrency(data.user.defaultCurrency);
     setAvatarColor(data.user.avatarColor);
+    setUpiId(data.user.upiId ?? "");
   }, [data]);
+
+  useEffect(() => {
+    const id = upiId.trim();
+    if (!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(id)) {
+      setUpiQr(null);
+      return;
+    }
+    let active = true;
+    const upiUrl = `upi://pay?pa=${encodeURIComponent(id)}&pn=${encodeURIComponent(fullName || "Contri User")}&cu=${defaultCurrency || "INR"}`;
+    import("qrcode")
+      .then((mod) => mod.toDataURL(upiUrl, { width: 280, margin: 1, color: { dark: "#101014", light: "#FFFFFF" } }))
+      .then((url) => { if (active) setUpiQr(url); })
+      .catch(() => { if (active) setUpiQr(null); });
+    return () => { active = false; };
+  }, [upiId, fullName, defaultCurrency]);
 
   async function save() {
     setFormError(null);
@@ -60,6 +80,11 @@ export function ProfileClient() {
       setFormError("Username must be 3-20 characters: letters, numbers or underscore.");
       return;
     }
+    const trimmedUpi = upiId.trim();
+    if (trimmedUpi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(trimmedUpi)) {
+      setFormError("Enter a valid UPI ID like name@bank.");
+      return;
+    }
     setSaving(true);
     try {
       await apiPatch("/api/users/me", {
@@ -69,6 +94,7 @@ export function ProfileClient() {
         favoriteEmoji,
         defaultCurrency,
         avatarColor,
+        upiId: trimmedUpi,
       });
       toast("Profile updated.");
       reload();
@@ -240,6 +266,61 @@ export function ProfileClient() {
           <div className="sm:col-span-2">
             <Label htmlFor="p-bio">Bio</Label>
             <Textarea id="p-bio" value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Serial snack sponsor. Recovering overspender." maxLength={160} className="min-h-[70px]" />
+          </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="p-upi">UPI ID (optional, for receiving settlements)</Label>
+            <div className="flex gap-2">
+              <Input
+                id="p-upi"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                placeholder="name@okicici"
+                autoComplete="off"
+              />
+              <input
+                ref={upiFileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const Detector = (window as unknown as { BarcodeDetector?: new (opts?: { formats?: string[] }) => { detect(s: ImageBitmap): Promise<Array<{ rawValue?: string }>> } }).BarcodeDetector;
+                  if (!Detector) {
+                    setFormError("QR image reading isn't supported in this browser. Type your UPI ID above.");
+                    return;
+                  }
+                  try {
+                    const bitmap = await createImageBitmap(file);
+                    const codes = await new Detector({ formats: ["qr_code"] }).detect(bitmap);
+                    bitmap.close?.();
+                    const extracted = extractUpiIdFromText(codes.find((c) => c.rawValue)?.rawValue ?? "");
+                    if (!extracted) {
+                      setFormError("Could not find a valid UPI ID in that QR image.");
+                      return;
+                    }
+                    setFormError(null);
+                    setUpiId(extracted);
+                    toast("UPI ID extracted from QR code!");
+                  } catch {
+                    setFormError("Could not read that QR image.");
+                  }
+                }}
+              />
+              <Button type="button" variant="soft" onClick={() => upiFileRef.current?.click()} title="Extract UPI ID from QR screenshot">
+                <Upload className="h-4 w-4" /> Scan QR
+              </Button>
+            </div>
+            {upiQr && (
+              <div className="mt-3 flex items-center gap-3 rounded-2xl bg-surface-3/60 p-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={upiQr} alt="Your UPI QR code" className="h-20 w-20 rounded-xl bg-white p-1" />
+                <div className="text-xs text-muted">
+                  <p className="flex items-center gap-1 font-semibold text-fg"><QrCode className="h-3.5 w-3.5 text-brand-lime" /> {upiId.trim()}</p>
+                  <p className="mt-0.5">Live UPI QR preview. Save profile to store it.</p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
         <FieldError>{formError}</FieldError>

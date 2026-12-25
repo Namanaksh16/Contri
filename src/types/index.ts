@@ -17,6 +17,7 @@ export interface UserRecord {
   defaultCurrency: string;
   bio: string;
   theme: "dark" | "light";
+  upiId?: string | null;
   xp: number;
   isDemo: boolean;
   createdAt: string;

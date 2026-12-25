@@ -134,6 +134,13 @@ export const preferencesSchema = z.object({
   defaultCurrency: z.string().length(3).optional(),
   theme: z.enum(["dark", "light"]).optional(),
   avatarColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  upiId: z
+    .string()
+    .trim()
+    .regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/, "Enter a valid UPI ID like name@bank.")
+    .or(z.literal(""))
+    .nullable()
+    .optional(),
 });
 
 export const reminderSchema = z.object({
