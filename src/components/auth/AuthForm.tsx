@@ -158,7 +158,21 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               variant="soft"
               className="w-full"
               type="button"
-              onClick={() => setOauthNote(true)}
+              onClick={async () => {
+                if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+                  setOauthNote(true);
+                  return;
+                }
+                const { createSupabaseBrowserClient } = await import("@/lib/supabase/client");
+                const supabase = createSupabaseBrowserClient();
+                const { error } = await supabase.auth.signInWithOAuth({
+                  provider: "google",
+                  options: { redirectTo: `${window.location.origin}/auth/callback` },
+                });
+                if (error) {
+                  setServerError(error.message);
+                }
+              }}
             >
               Continue with Google
             </Button>
