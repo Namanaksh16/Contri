@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  Archive, ArchiveRestore, Copy, MapPin, MoreHorizontal, Pin, Plus, Search, Trash2, TrendingDown, TrendingUp, Wallet,
+  Archive, ArchiveRestore, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Search, Trash2, TrendingDown, TrendingUp, Wallet,
 } from "lucide-react";
+import { InviteScannerModal } from "@/components/trips/InviteScannerModal";
 import { AvatarStack, Badge, Button, Card, ConfirmDialog, Counter, EmptyState, Input, Progress, Select, Skeleton } from "@/components/ui/primitives";
 import { useFetch } from "@/hooks/useApi";
 import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
@@ -39,6 +40,7 @@ export function DashboardClient() {
   const [sort, setSort] = useState("recent");
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TripSummary | null>(null);
+  const [scanOpen, setScanOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const list = trips.data ?? [];
@@ -168,6 +170,9 @@ export function DashboardClient() {
             {me.data?.user.isDemo && (
               <Button variant="outline" size="sm" onClick={resetDemo} loading={busy}>Reset demo data</Button>
             )}
+            <Button variant="soft" size="sm" onClick={() => setScanOpen(true)} aria-label="Scan invite QR">
+              <QrCode className="h-4 w-4" /> Scan Invite
+            </Button>
             <Link href="/trips/new" className="hidden sm:block">
               <Button size="sm"><Plus className="h-4 w-4" /> New Trip</Button>
             </Link>
@@ -326,6 +331,12 @@ export function DashboardClient() {
         confirmLabel="Delete trip"
         danger
         loading={busy}
+      />
+
+      <InviteScannerModal
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onJoined={() => trips.reload()}
       />
     </div>
   );
