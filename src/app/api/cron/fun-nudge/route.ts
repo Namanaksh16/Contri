@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { ApiError, handleApiError, ok } from "@/lib/api";
 import { FUN_NUDGE_MESSAGES, sendPushToUsers } from "@/lib/push";
+import { purgeAllExpiredCaptures } from "@/lib/captures-store";
 import { nowIso, readDb, withDb } from "@/lib/store";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
 import type { PushPreferencesRecord } from "@/types";
@@ -36,6 +37,9 @@ export async function GET(req: Request) {
     if (!isAuthorizedCron(req)) {
       throw new ApiError("UNAUTHORIZED", "Invalid cron secret.", 401);
     }
+
+    // Purge expired Quick Captures (including unopened ones) daily.
+    await purgeAllExpiredCaptures().catch(() => 0);
 
     const istHour = getIstHour();
     if (istHour < 10 || istHour >= 21) {

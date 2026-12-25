@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, CheckCheck, MapPin, Pin, Plus, Reply, Send, SmilePlus, Trash2, X } from "lucide-react";
+import { BarChart3, Camera, CheckCheck, Eye, MapPin, Pin, Plus, Reply, Send, SmilePlus, Trash2, Undo2, X } from "lucide-react";
 import { Button, Card, EmptyState, Input, Label, Modal, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
-import { apiGet, apiPost, errorMessage } from "@/lib/client/api";
+import { apiDelete, apiGet, apiPost, errorMessage } from "@/lib/client/api";
 import { formatMoney } from "@/lib/calculations/money";
+import { QuickCaptureModal } from "./QuickCaptureModal";
 import type { TripDetail } from "@/types/api";
 import type { ChatMessageRecord } from "@/types";
 
@@ -16,6 +17,31 @@ interface ChatResponse {
   messages: ChatMessageRecord[];
   pinnedPlan: string;
   seenByCount: number;
+}
+
+interface UnopenedCapture {
+  id: string;
+  senderMemberId: string;
+  caption: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+interface SentCapture {
+  id: string;
+  caption: string;
+  createdAt: string;
+  undoUntil: string;
+  expiresAt: string;
+  viewedBy: string[];
+}
+
+interface ViewedCapture {
+  id: string;
+  url: string;
+  caption: string;
+  senderMemberId: string;
+  createdAt: string;
 }
 
 export function ChatTab({
@@ -46,6 +72,13 @@ export function ChatTab({
   const [pollOptions, setPollOptions] = useState(["", ""]);
   const [shareExpOpen, setShareExpOpen] = useState(false);
 
+  // Quick Captures
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const [unopenedCaptures, setUnopenedCaptures] = useState<UnopenedCapture[]>([]);
+  const [sentCaptures, setSentCaptures] = useState<SentCapture[]>([]);
+  const [viewingCapture, setViewingCapture] = useState<ViewedCapture | null>(null);
+  const [undoCapture, setUndoCapture] = useState<{ id: string; secondsLeft: number } | null>(null);
+
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const channelRef = useRef<{ send: (args: { type: "broadcast"; event: string; payload: Record<string, unknown> }) => unknown } | null>(null);
@@ -55,9 +88,22 @@ export function ChatTab({
   const myName = activeMembers.find((m) => m.id === me)?.displayName ?? "Someone";
   const memberOf = (id: string) => detail.members.find((m) => m.id === id);
 
+  const loadCaptures = useCallback(async () => {
+    try {
+      const res = await apiGet<{ unopened: UnopenedCapture[]; mine: SentCapture[] }>(`/api/trips/${detail.trip.id}/captures`);
+      setUnopenedCaptures(res.data.unopened);
+      setSentCaptures(res.data.mine);
+    } catch {
+      /* ignore */
+    }
+  }, [detail.trip.id]);
+
   const loadMessages = useCallback(async (silent = false) => {
     try {
-      const res = await apiGet<ChatResponse>(`/api/trips/${detail.trip.id}/chat`);
+      const [res] = await Promise.all([
+        apiGet<ChatResponse>(`/api/trips/${detail.trip.id}/chat`),
+        loadCaptures(),
+      ]);
       setMessages(res.data.messages);
       setPinnedPlan(res.data.pinnedPlan);
       setSeenByCount(res.data.seenByCount);
@@ -66,7 +112,27 @@ export function ChatTab({
     } finally {
       if (!silent) setLoading(false);
     }
-  }, [detail.trip.id, toast]);
+  }, [detail.trip.id, loadCaptures, toast]);
+
+  useEffect(() => {
+    if (!undoCapture) return;
+    if (undoCapture.secondsLeft <= 0) {
+      const id = undoCapture.id;
+      setUndoCapture(null);
+      apiPost(`/api/trips/${detail.trip.id}/captures/${id}/notify`, {})
+        .then(() => {
+          loadCaptures();
+          broadcastRefresh();
+        })
+        .catch(() => {});
+      return;
+    }
+    const timer = setTimeout(() => {
+      setUndoCapture((prev) => (prev ? { ...prev, secondsLeft: prev.secondsLeft - 1 } : null));
+    }, 1000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [undoCapture, detail.trip.id]);
 
   useEffect(() => {
     loadMessages(false);
@@ -298,6 +364,31 @@ export function ChatTab({
     }
   }
 
+  async function openCapture(captureId: string) {
+    try {
+      const res = await apiPost<ViewedCapture>(`/api/trips/${detail.trip.id}/captures/${captureId}/view`, {});
+      setUnopenedCaptures((prev) => prev.filter((c) => c.id !== captureId));
+      setViewingCapture(res.data);
+      broadcastRefresh();
+    } catch (err) {
+      toast(errorMessage(err), "error");
+      loadCaptures();
+    }
+  }
+
+  async function deleteCapture(captureId: string, isUndo = false) {
+    if (isUndo) setUndoCapture(null);
+    setSentCaptures((prev) => prev.filter((c) => c.id !== captureId));
+    try {
+      await apiDelete(`/api/trips/${detail.trip.id}/captures/${captureId}`);
+      toast(isUndo ? "Quick Capture undone." : "Quick Capture deleted.");
+      broadcastRefresh();
+    } catch (err) {
+      toast(errorMessage(err), "error");
+      loadCaptures();
+    }
+  }
+
   async function savePinnedPlan() {
     try {
       await apiPost(`/api/trips/${detail.trip.id}/chat`, { action: "pin", pinnedPlan: pinInput.trim() });
@@ -330,6 +421,47 @@ export function ChatTab({
           <span className="truncate">Pinned: {pinnedPlan || "Tap to pin meetup plan"}</span>
         </button>
       </div>
+
+      {/* Quick Captures Stack + My Sent Captures */}
+      {(unopenedCaptures.length > 0 || sentCaptures.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-line bg-surface-3/40 px-4 py-2.5 sm:px-5">
+          {unopenedCaptures.length > 0 && (
+            <button
+              type="button"
+              onClick={() => openCapture(unopenedCaptures[0].id)}
+              className="flex items-center gap-2 rounded-2xl border border-brand-pink/50 bg-brand-pink/15 px-3 py-1.5 text-xs font-bold text-pink-200 transition hover:bg-brand-pink/25"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              <span>
+                {unopenedCaptures.length} unopened Quick Capture{unopenedCaptures.length === 1 ? "" : "s"} · Tap to view once
+              </span>
+            </button>
+          )}
+          {sentCaptures.map((sc) => {
+            const viewerNames = sc.viewedBy.map((id) => memberOf(id)?.displayName ?? "Member");
+            return (
+              <div key={sc.id} className="flex items-center gap-2 rounded-2xl border border-line bg-surface-2 px-3 py-1.5 text-[11px]">
+                <Eye className="h-3.5 w-3.5 text-brand-lime" />
+                <span className="max-w-[180px] truncate text-muted">
+                  {sc.caption || "Quick Capture"} ·{" "}
+                  <strong className="text-fg">
+                    {viewerNames.length > 0 ? `Viewed by ${viewerNames.join(", ")}` : "Unopened"}
+                  </strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => deleteCapture(sc.id)}
+                  aria-label="Delete Quick Capture"
+                  className="text-brand-coral hover:opacity-80"
+                  title="Delete capture"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Messages */}
       <div className="flex-1 space-y-3.5 overflow-y-auto p-4 sm:p-5">
@@ -549,6 +681,17 @@ export function ChatTab({
           </div>
         )}
 
+        {undoCapture && (
+          <div className="flex items-center justify-between rounded-xl border border-brand-lime/40 bg-brand-lime/10 px-3 py-2 text-xs">
+            <span className="font-semibold text-brand-lime">
+              Quick Capture sent · notifying squad in {undoCapture.secondsLeft}s…
+            </span>
+            <Button type="button" size="sm" variant="soft" onClick={() => deleteCapture(undoCapture.id, true)}>
+              <Undo2 className="h-3.5 w-3.5" /> Undo
+            </Button>
+          </div>
+        )}
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {QUICK_REPLIES.map((qr) => (
@@ -563,6 +706,13 @@ export function ChatTab({
             ))}
           </div>
           <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCaptureOpen(true)}
+              className="inline-flex items-center gap-1 rounded-xl border border-brand-pink/40 bg-brand-pink/10 px-2.5 py-1 text-[11px] font-semibold text-pink-200 transition hover:bg-brand-pink/20"
+            >
+              <Camera className="h-3 w-3" /> Quick Capture
+            </button>
             <button
               type="button"
               onClick={() => (detail.expenses.length > 0 ? setShareExpOpen(true) : onAddExpense())}
@@ -682,6 +832,41 @@ export function ChatTab({
             + Create new expense
           </Button>
         </div>
+      </Modal>
+
+      <QuickCaptureModal
+        open={captureOpen}
+        onClose={() => setCaptureOpen(false)}
+        tripId={detail.trip.id}
+        onSent={(c) => {
+          setUndoCapture({ id: c.id, secondsLeft: 5 });
+          loadCaptures();
+        }}
+      />
+
+      {/* View-once Quick Capture modal */}
+      <Modal
+        open={Boolean(viewingCapture)}
+        onClose={() => setViewingCapture(null)}
+        title={viewingCapture ? `Quick Capture from ${memberOf(viewingCapture.senderMemberId)?.displayName ?? "Member"}` : ""}
+        subtitle="View-once photo · disappears as soon as you close it."
+        maxWidth="max-w-md"
+      >
+        {viewingCapture && (
+          <div className="space-y-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={viewingCapture.url}
+              alt={viewingCapture.caption || "Quick Capture"}
+              className="max-h-[65dvh] w-full rounded-2xl object-contain bg-surface-3"
+              onContextMenu={(e) => e.preventDefault()}
+            />
+            {viewingCapture.caption && (
+              <p className="rounded-xl bg-surface-3/60 px-3 py-2 text-sm">{viewingCapture.caption}</p>
+            )}
+            <Button className="w-full" onClick={() => setViewingCapture(null)}>Close</Button>
+          </div>
+        )}
       </Modal>
     </Card>
   );

@@ -177,7 +177,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
       </header>
 
       {/* ---------- Content ---------- */}
-      <div className={cn("transition-all duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
+      <div className={cn("overflow-x-hidden transition-all duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
         <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:pb-12 lg:pt-8">
           {user.isDemo && (
             <p className="mb-4 rounded-2xl border border-brand-amber/30 bg-brand-amber/10 px-4 py-2.5 text-xs font-semibold text-amber-300 lg:hidden">

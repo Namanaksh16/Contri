@@ -115,7 +115,7 @@ export function OverviewTab({
 
       <div className="grid gap-5 lg:grid-cols-5">
         {/* Settlement progress */}
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <div className="flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-wider text-muted">Settlement progress</p>
             <span className="font-display text-xl font-bold">{detail.progress}%</span>
@@ -148,7 +148,7 @@ export function OverviewTab({
         </Card>
 
         {/* Recent activity */}
-        <Card className="lg:col-span-3">
+        <Card className="min-w-0 lg:col-span-3">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-xs font-bold uppercase tracking-wider text-muted">Recent activity</p>
             <button onClick={() => onGoTab("expenses")} className="text-xs font-bold text-brand-lime hover:underline">View expenses</button>

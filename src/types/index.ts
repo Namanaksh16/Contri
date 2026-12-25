@@ -240,6 +240,19 @@ export interface PushPreferencesRecord {
   nudgeTimestamps?: string[];
 }
 
+export interface QuickCaptureRecord {
+  id: string;
+  tripId: string;
+  senderMemberId: string;
+  caption: string;
+  storagePath: string;
+  createdAt: string;
+  undoUntil: string;
+  expiresAt: string;
+  viewedBy: string[];
+  notified: boolean;
+}
+
 export interface DbShape {
   xpEvents: XpEventRecord[];
   users: UserRecord[];
