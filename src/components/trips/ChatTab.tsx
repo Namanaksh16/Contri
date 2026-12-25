@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, CheckCheck, MapPin, Pin, Plus, Reply, Send, SmilePlus, X } from "lucide-react";
+import { BarChart3, CheckCheck, MapPin, Pin, Plus, Reply, Send, SmilePlus, Trash2, X } from "lucide-react";
 import { Button, Card, EmptyState, Input, Label, Modal, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiGet, apiPost, errorMessage } from "@/lib/client/api";
@@ -287,6 +287,17 @@ export function ChatTab({
     }
   }
 
+  async function deleteMessage(messageId: string) {
+    setMessages((prev) => prev.filter((m) => m.id !== messageId));
+    try {
+      await apiPost(`/api/trips/${detail.trip.id}/chat`, { action: "delete", messageId });
+      broadcastRefresh();
+    } catch (err) {
+      toast(errorMessage(err), "error");
+      loadMessages(true);
+    }
+  }
+
   async function savePinnedPlan() {
     try {
       await apiPost(`/api/trips/${detail.trip.id}/chat`, { action: "pin", pinnedPlan: pinInput.trim() });
@@ -464,13 +475,35 @@ export function ChatTab({
                       </>
                     )}
                     {isMine && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => toggleReaction(m.id, "👍")}
+                          className="rounded-full bg-ink/10 p-1 text-ink/70 hover:bg-ink/20"
+                          aria-label="React"
+                        >
+                          <SmilePlus className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteMessage(m.id)}
+                          className="inline-flex items-center gap-1 rounded-full bg-ink/10 px-2 py-0.5 text-[11px] font-semibold text-ink/80 hover:bg-ink/20"
+                          aria-label="Unsend message"
+                          title="Unsend"
+                        >
+                          <Trash2 className="h-3 w-3" /> Unsend
+                        </button>
+                      </>
+                    )}
+                    {!isMine && (detail.role === "owner" || detail.role === "admin") && (
                       <button
                         type="button"
-                        onClick={() => toggleReaction(m.id, "👍")}
-                        className="rounded-full bg-ink/10 p-1 text-ink/70 hover:bg-ink/20"
-                        aria-label="React"
+                        onClick={() => deleteMessage(m.id)}
+                        className="inline-flex items-center gap-1 rounded-full bg-surface-2/80 px-2 py-0.5 text-[11px] font-semibold text-brand-coral hover:bg-surface-2"
+                        aria-label="Delete message"
+                        title="Delete"
                       >
-                        <SmilePlus className="h-3 w-3" />
+                        <Trash2 className="h-3 w-3" />
                       </button>
                     )}
                   </div>

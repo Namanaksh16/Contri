@@ -44,6 +44,10 @@ const postSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("seen"),
   }),
+  z.object({
+    action: z.literal("delete"),
+    messageId: z.string().min(1),
+  }),
 ]);
 
 function encodeContent(input: Extract<z.infer<typeof postSchema>, { action: "message" }>): string {
@@ -248,13 +252,35 @@ export async function POST(req: Request, ctx: Ctx) {
       const admin = createSupabaseAdminClient();
       const { data: member } = await admin
         .from("trip_members")
-        .select("id")
+        .select("id, role")
         .eq("trip_id", tripId)
         .eq("user_id", user.id)
         .eq("membership_status", "active")
         .maybeSingle();
       if (!member) throw new ApiError("FORBIDDEN", "You do not have access to this trip.", 403);
       const myMemberId = String(member.id);
+      const isManager = member.role === "owner" || member.role === "admin";
+
+      if (input.action === "delete") {
+        const { data: existingMsg } = await admin
+          .from("comments")
+          .select("id, author_member_id")
+          .eq("id", input.messageId)
+          .eq("trip_id", tripId)
+          .is("deleted_at", null)
+          .maybeSingle();
+        if (!existingMsg) throw new ApiError("NOT_FOUND", "Message not found.", 404);
+        if (String(existingMsg.author_member_id) !== myMemberId && !isManager) {
+          throw new ApiError("FORBIDDEN", "You can only unsend your own messages.", 403);
+        }
+        const { error: delErr } = await admin
+          .from("comments")
+          .update({ deleted_at: nowIso() })
+          .eq("id", input.messageId)
+          .eq("trip_id", tripId);
+        if (delErr) throw new Error(delErr.message);
+        return ok({ deleted: true });
+      }
 
       if (input.action === "message") {
         const storedContent = encodeContent(input);
@@ -328,6 +354,18 @@ export async function POST(req: Request, ctx: Ctx) {
     const result = withDb((db) => {
       const { trip, member } = getTripAccess(db, tripId, user.id);
       const settings = trip.settings as unknown as Record<string, unknown>;
+
+      if (input.action === "delete") {
+        const idx = (db.messages ?? []).findIndex((m) => m.id === input.messageId && m.tripId === tripId);
+        if (idx < 0) throw new ApiError("NOT_FOUND", "Message not found.", 404);
+        const target = db.messages![idx];
+        const isManager = member.role === "owner" || member.role === "admin";
+        if (target.authorMemberId !== member.id && !isManager) {
+          throw new ApiError("FORBIDDEN", "You can only unsend your own messages.", 403);
+        }
+        db.messages!.splice(idx, 1);
+        return { deleted: true };
+      }
 
       if (input.action === "message") {
         const storedContent = encodeContent(input);

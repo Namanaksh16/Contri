@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import confetti from "canvas-confetti";
 import {
   Bell, Gamepad2, Home, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, ScanLine, Sun, Trophy, User, Wallet, Zap,
 } from "lucide-react";
@@ -44,6 +45,36 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   const { theme, toggleTheme } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [newYearOpen, setNewYearOpen] = useState(false);
+
+  useEffect(() => {
+    const checkNewYear = () => {
+      const now = new Date();
+      const isJan1_2027 = now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 1;
+      if (!isJan1_2027) return;
+      try {
+        if (localStorage.getItem("contri-ny-2027") === "seen") return;
+      } catch { /* ignore */ }
+      setNewYearOpen(true);
+      confetti({ particleCount: 150, spread: 90, origin: { y: 0.55 }, colors: ["#C6FF3D", "#8B5CF6", "#FF8FD8", "#4B8BFF"] });
+    };
+    checkNewYear();
+
+    // Schedule trigger right at 00:00:00 on 01/01/2027 if user already has the app open
+    const target = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+    const diff = target - Date.now();
+    if (diff > 0 && diff < 24 * 60 * 60 * 1000) {
+      const timer = setTimeout(checkNewYear, diff + 100);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
+  function dismissNewYear() {
+    setNewYearOpen(false);
+    try {
+      localStorage.setItem("contri-ny-2027", "seen");
+    } catch { /* ignore */ }
+  }
 
   async function logout() {
     try {
@@ -192,6 +223,16 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
           ))}
         </div>
         <p className="mt-4 text-xs text-muted">Adding an expense outside a trip? We will open your most recent active trip so you can pick it.</p>
+      </Modal>
+
+      <Modal open={newYearOpen} onClose={dismissNewYear} title="Happy New Year 2027! 🎉" subtitle="Wishing you and your squad unforgettable trips and zero awkward math." maxWidth="max-w-md">
+        <div className="space-y-4 text-center">
+          <p className="text-5xl" aria-hidden>🎆</p>
+          <p className="text-sm text-muted">
+            Your <span className="font-semibold text-fg">2027 Travel Calendar</span> is now unlocked on the Dashboard — track every trip day out of 365!
+          </p>
+          <Button className="w-full" onClick={dismissNewYear}>Let&apos;s plan 2027</Button>
+        </div>
       </Modal>
     </div>
   );

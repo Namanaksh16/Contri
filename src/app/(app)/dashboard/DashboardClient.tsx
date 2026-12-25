@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { InviteScannerModal } from "@/components/trips/InviteScannerModal";
 import { UpiSetupModal } from "@/components/auth/UpiSetupModal";
+import { TravelCalendarCard } from "@/components/trips/TravelCalendarCard";
 import { AvatarStack, Badge, Button, Card, ConfirmDialog, Counter, EmptyState, Input, Progress, Select, Skeleton } from "@/components/ui/primitives";
 import { useFetch } from "@/hooks/useApi";
 import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
@@ -210,6 +211,8 @@ export function DashboardClient() {
           {otherCurrencies.map((c) => `${c} ${formatMoney(totalsByCurrency[c].pending, c)} pending`).join(" · ")}
         </p>
       )}
+
+      <TravelCalendarCard trips={list} />
 
       {/* Trips */}
       <section id="trips" className="scroll-mt-24">
