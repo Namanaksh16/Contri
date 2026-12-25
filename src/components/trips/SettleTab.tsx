@@ -79,11 +79,12 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
 
   function openUpi(t: { fromMemberId: string; toMemberId: string; amountMinor: number }) {
     setUpiTarget(t);
+    const profileUpi = memberOf(t.toMemberId)?.upiId ?? "";
     let saved = "";
     try {
       saved = localStorage.getItem(`contri-upi-${t.toMemberId}`) ?? "";
     } catch { /* ignore */ }
-    setUpiId(saved);
+    setUpiId(profileUpi || saved);
     setUpiOpened(false);
   }
 
@@ -447,7 +448,11 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
             <div>
               <Label htmlFor="upi-id">Recipient UPI ID</Label>
               <Input id="upi-id" value={upiId} onChange={(e) => setUpiId(e.target.value)} placeholder="name@bank" autoComplete="off" />
-              <p className="mt-1 text-xs text-muted">Ask the recipient for their UPI ID or enter the one saved on this device. It is stored only in this browser.</p>
+              <p className="mt-1 text-xs text-muted">
+                {memberOf(upiTarget.toMemberId)?.upiId && upiId === memberOf(upiTarget.toMemberId)?.upiId
+                  ? `Auto-filled from ${nameOf(upiTarget.toMemberId)}'s Contri profile.`
+                  : "Ask the recipient for their UPI ID or enter the one saved on this device."}
+              </p>
             </div>
             {upiQr && (
               <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface-3/60 p-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Gamepad2, Plus, ReceiptText, Share2, UserPlus, Wallet } from "lucide-react";
+import { ExternalLink, Gamepad2, MapPin, Navigation, Plus, ReceiptText, Share2, UserPlus, Wallet } from "lucide-react";
 import { Avatar, Badge, Button, Card, Counter, Progress, RingProgress } from "@/components/ui/primitives";
 import { formatMoney } from "@/lib/calculations/money";
 import { timeAgo } from "@/lib/utils";
@@ -176,6 +176,57 @@ export function OverviewTab({
           )}
         </Card>
       </div>
+
+      {/* Trip Map & Directions */}
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-brand-lime" />
+            <div>
+              <p className="font-display text-base font-bold">Trip Map & Location</p>
+              <p className="text-xs text-muted">
+                {trip.destination ? trip.destination : "Add a destination in trip settings to pin it on the map."}
+              </p>
+            </div>
+          </div>
+          {trip.destination && (
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(trip.destination)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Button size="sm" variant="soft">
+                  <ExternalLink className="h-3.5 w-3.5" /> Open in Maps
+                </Button>
+              </a>
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(trip.destination)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Button size="sm" variant="outline">
+                  <Navigation className="h-3.5 w-3.5" /> Directions
+                </Button>
+              </a>
+              <Button size="sm" variant="outline" onClick={() => onGoTab("chat")}>
+                <MapPin className="h-3.5 w-3.5" /> Share live pin in Chat
+              </Button>
+            </div>
+          )}
+        </div>
+        {trip.destination && (
+          <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface-3/40">
+            <iframe
+              title={`Map of ${trip.destination}`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(trip.destination)}&t=&z=12&ie=UTF8&iwloc=&output=embed`}
+              className="h-56 w-full border-0 sm:h-64"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

@@ -224,14 +224,19 @@ export async function loadSupabaseDb(userId: string): Promise<DbShape> {
     admin.from("reminders").select("*").in("trip_id", tripIds),
   ]);
 
-  // Also load profiles of other members in these trips (for user sync if needed)
+  // Also load profiles & UPI preferences of other members in these trips
   const memberUserIds = [...new Set((memberRows ?? []).map((m) => m.user_id).filter(Boolean).map(String))].filter(
     (id) => id !== userId,
   );
   if (memberUserIds.length > 0) {
-    const { data: coProfiles } = await admin.from("profiles").select("*").in("id", memberUserIds);
+    const [{ data: coProfiles }, { data: coPayPrefs }] = await Promise.all([
+      admin.from("profiles").select("*").in("id", memberUserIds),
+      admin.from("payment_preferences").select("user_id, upi_id").in("user_id", memberUserIds),
+    ]);
+    const upiMap = new Map((coPayPrefs ?? []).map((p) => [String(p.user_id), p.upi_id ? String(p.upi_id) : null]));
     for (const p of coProfiles ?? []) {
-      db.users.push(profileRowToUserRecord(p as Record<string, unknown>, "", false));
+      const pid = String((p as Record<string, unknown>).id);
+      db.users.push(profileRowToUserRecord(p as Record<string, unknown>, "", false, upiMap.get(pid) ?? null));
     }
   }
 

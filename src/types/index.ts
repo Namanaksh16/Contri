@@ -75,6 +75,7 @@ export interface TripMemberRecord {
   status: "active" | "inactive";
   isGuest: boolean;
   nickname?: string;
+  upiId?: string | null;
   joinedAt: string;
 }
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import { Mic, Plus, Trash2, Wand2, Zap } from "lucide-react";
+import { MapPin, Mic, Plus, Trash2, Wand2, Zap } from "lucide-react";
 import { Avatar, Button, FieldError, Input, Label, Modal, Segmented, Select, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiPatch, apiPost, errorMessage } from "@/lib/client/api";
@@ -690,7 +690,29 @@ export function AddExpenseModal({
           )}
 
           <div>
-            <Label htmlFor="expense-notes">Notes (optional)</Label>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <Label htmlFor="expense-notes" className="mb-0">Notes (optional)</Label>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!navigator.geolocation) {
+                    toast("Location is not supported in this browser.", "error");
+                    return;
+                  }
+                  navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                      const link = `https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
+                      setNotes((prev) => (prev.trim() ? `${prev.trim()}\n📍 ${link}` : `📍 ${link}`));
+                      toast("Location tagged in notes!");
+                    },
+                    () => toast("Allow location access to tag this expense.", "error"),
+                  );
+                }}
+                className="inline-flex items-center gap-1 rounded-lg bg-surface-3 px-2 py-1 text-[11px] font-semibold text-muted transition hover:text-fg"
+              >
+                <MapPin className="h-3 w-3 text-brand-lime" /> Tag location
+              </button>
+            </div>
             <Textarea id="expense-notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything the squad should remember." className="min-h-[70px]" maxLength={500} />
           </div>
 

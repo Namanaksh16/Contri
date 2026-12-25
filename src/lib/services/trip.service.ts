@@ -136,7 +136,12 @@ export function addMemberRecord(
 
 export function getTripDetail(db: DbShape, tripId: string, userId: string): TripDetail {
   const { trip, member } = getTripAccess(db, tripId, userId);
-  const members = db.members.filter((m) => m.tripId === tripId);
+  const rawMembers = db.members.filter((m) => m.tripId === tripId);
+  const userUpiMap = new Map(db.users.map((u) => [u.id, u.upiId ?? null]));
+  const members = rawMembers.map((m) => ({
+    ...m,
+    upiId: m.userId ? (userUpiMap.get(m.userId) ?? null) : null,
+  }));
   const activeMembers = members.filter((m) => m.status === "active");
   const allExpenses = tripExpenses(db, tripId);
   const settlements = db.settlements
