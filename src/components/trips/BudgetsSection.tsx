@@ -171,3 +171,4 @@ export function BudgetsSection({ detail }: { detail: TripDetail }) {
     </Card>
   );
 }
+

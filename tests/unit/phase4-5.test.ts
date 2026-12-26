@@ -202,6 +202,26 @@ describe("Quick Contri 2.0", () => {
     expect(drafts[0].preview.amountMinor).toBe(120000);
     expect(drafts[1].preview.amountMinor).toBe(40000);
   });
+
+  it("handles Hinglish sabme and except/excluding member exclusions", () => {
+    const squad = [
+      { id: "m1", name: "Naman" },
+      { id: "m2", name: "Lakshya" },
+      { id: "m3", name: "Naksh Telawane" },
+      { id: "m4", name: "Niharika" },
+    ];
+    const parsed = parseQuickContri(
+      "Lakshya ne 10000 bhare cab keliye voh sabme split karo except naksh telawane",
+      squad,
+      "m1",
+      squad.map((m) => m.id),
+      { now: new Date(NOW) },
+    );
+    expect(parsed.amountMinor).toBe(1000000);
+    expect(parsed.payerIds).toEqual(["m2"]);
+    expect(parsed.participantIds).toEqual(["m1", "m2", "m4"]);
+    expect(parsed.splitScope).toBe("listed");
+  });
 });
 
 describe("duplicate detection, audit history and balance explanation", () => {

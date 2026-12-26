@@ -286,27 +286,29 @@ html.dark .grain::after { opacity: 0.06; }
 }
 
 /* ---- Forms ---- */
-.input-base {
-  width: 100%;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  padding: 0.6875rem 0.875rem;
-  color: var(--fg);
-  font-size: 0.9375rem;
-  outline: none;
-  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+@layer components {
+  .input-base {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    padding: 0.6875rem 0.875rem;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    outline: none;
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+  .input-base::placeholder { color: var(--muted); opacity: 0.85; }
+  .input-base:hover { border-color: color-mix(in srgb, var(--fg) 28%, var(--line)); }
+  .input-base:focus {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+    background: var(--surface-2);
+  }
+  .input-base:disabled { opacity: 0.55; cursor: not-allowed; }
+  .input-base[aria-invalid="true"] { border-color: var(--negative); }
+  select.input-base option { background: var(--surface-2); color: var(--fg); }
 }
-.input-base::placeholder { color: var(--muted); opacity: 0.85; }
-.input-base:hover { border-color: color-mix(in srgb, var(--fg) 28%, var(--line)); }
-.input-base:focus {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
-  background: var(--surface-2);
-}
-.input-base:disabled { opacity: 0.55; cursor: not-allowed; }
-.input-base[aria-invalid="true"] { border-color: var(--negative); }
-select.input-base option { background: var(--surface-2); color: var(--fg); }
 
 /* ---- Motion ---- */
 @keyframes shimmer { 100% { transform: translateX(100%); } }

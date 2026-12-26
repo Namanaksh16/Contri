@@ -47,7 +47,8 @@ export interface QuickImportDraft {
   preview: QuickContriPreview;
 }
 
-const ALL_WORDS = /\b(everyone|everybody|all|sabke liye|sabke|sab log|sablo|sab|all of us)\b/;
+const ALL_WORDS = /\b(everyone|everybody|all|sabke liye|sabke|sab log|sablo|sabme|sab me|sabhi|sabko|sab|all of us)\b/;
+const EXCLUDE_RE = /\b(?:except|excluding|without|other than|not including|chhodkar|chhod kar|ke alawa|ko chhodkar|ko chhod kar|siwaye|bina)\b(.*)$/i;
 const SELF_WORDS = /\b(himself|herself|myself|khud|apne liye|apne)\b/;
 const ME_WORDS = /\b(i|me|myself|maine|main|mere)\b/i;
 const AMOUNT_RE = /(?:₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(k\b)?\s*(?:\/-)?/i;
@@ -279,22 +280,28 @@ export function parseQuickContri(
   }
   if (amountMinor === null) unresolved.push("amount");
 
-  // Participants
-  const mentionsAll = ALL_WORDS.test(lower) || /\ball\s+\d+\s*(?:members|friends|of us)?\b/.test(lower);
+  // Participants & exclusions ("except ...", "excluding ...", "ke alawa ...")
+  const excludeMatch = EXCLUDE_RE.exec(raw);
+  const excludeIds = excludeMatch ? findMembers(excludeMatch[1], members, currentMemberId) : [];
+  const rawWithoutExclude = excludeMatch ? raw.slice(0, excludeMatch.index).trim() : raw;
+  const lowerWithoutExclude = rawWithoutExclude.toLowerCase();
+
+  const mentionsAll = ALL_WORDS.test(lowerWithoutExclude) || /\ball\s+\d+\s*(?:members|friends|of us)?\b/.test(lowerWithoutExclude);
   let participantIds: string[] = [];
   let splitScope: "all" | "listed" = "all";
   let participantsExplicit = false;
 
   if (mentionsAll) {
-    participantIds = [...allMemberIds];
+    participantIds = allMemberIds.filter((id) => !excludeIds.includes(id));
+    splitScope = excludeIds.length > 0 ? "listed" : "all";
     participantsExplicit = true;
   } else {
     let segment = "";
-    const between = /\b(?:between|among)\b(.*)$/i.exec(raw);
-    const keLiye = /(.+?)\s+ke\s+liye\b/i.exec(lower);
-    const mein = /\bmein\b/i.exec(lower);
-    const withMatch = /\bsplit\s+with\b(.*)$/i.exec(raw);
-    const forIdx = lower.lastIndexOf(" for ");
+    const between = /\b(?:between|among)\b(.*)$/i.exec(rawWithoutExclude);
+    const keLiye = /(.+?)\s+ke\s+liye\b/i.exec(lowerWithoutExclude);
+    const mein = /\bmein\b/i.exec(lowerWithoutExclude);
+    const withMatch = /\bsplit\s+with\b(.*)$/i.exec(rawWithoutExclude);
+    const forIdx = lowerWithoutExclude.lastIndexOf(" for ");
 
     if (between) {
       segment = between[1];
@@ -302,16 +309,16 @@ export function parseQuickContri(
       segment = withMatch[1];
     } else if (mein) {
       const startAt = amountRange[1] || 0;
-      segment = lower.slice(startAt, mein.index);
+      segment = lowerWithoutExclude.slice(startAt, mein.index);
     } else if (keLiye) {
       const startAt = amountRange[1] || 0;
-      segment = lower.slice(startAt, keLiye.index + keLiye[1].length);
+      segment = lowerWithoutExclude.slice(startAt, keLiye.index + keLiye[1].length);
     } else if (forIdx >= 0) {
-      segment = lower.slice(forIdx + 5);
+      segment = lowerWithoutExclude.slice(forIdx + 5);
     }
 
-    if (SELF_WORDS.test(segment) || SELF_WORDS.test(lower)) {
-      if (/\b(khud|apne liye|apne|myself)\b/i.test(lower) && currentMemberId) {
+    if (SELF_WORDS.test(segment) || SELF_WORDS.test(lowerWithoutExclude)) {
+      if (/\b(khud|apne liye|apne|myself)\b/i.test(lowerWithoutExclude) && currentMemberId) {
         participantIds.push(currentMemberId);
       } else if (payerIds.length > 0) {
         participantIds.push(payerIds[0]);
@@ -320,6 +327,13 @@ export function parseQuickContri(
 
     for (const id of findMembers(segment, members, currentMemberId)) {
       if (!participantIds.includes(id)) participantIds.push(id);
+    }
+    if (excludeIds.length > 0) {
+      if (participantIds.length === 0) {
+        participantIds = allMemberIds.filter((id) => !excludeIds.includes(id));
+      } else {
+        participantIds = participantIds.filter((id) => !excludeIds.includes(id));
+      }
     }
     if (participantIds.length > 0) {
       splitScope = "listed";
