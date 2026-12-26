@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "Contri keeps the awkward money part out of group trips. Log what you paid, split it any way, and see exactly who pays whom — with the fewest payments.",
   applicationName: "Contri",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  icons: { icon: "/icon.svg?v=3", apple: "/icon-192.png" },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Contri" },
 };
 

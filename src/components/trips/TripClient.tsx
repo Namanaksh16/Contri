@@ -177,8 +177,8 @@ export function TripClient() {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-              <div className="min-w-0 flex-1">
+            <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
+              <div className="min-w-0 sm:flex-1">
                 <h1 className="break-words font-display text-[1.75rem] font-semibold leading-[1.05] tracking-tight sm:text-[2.1rem]">
                   {trip.emoji} {trip.name}
                 </h1>

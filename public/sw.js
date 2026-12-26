@@ -1,6 +1,6 @@
 // Contri service worker: offline shell + cached static assets.
-const CACHE = "contri-v2";
-const SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE = "contri-v3";
+const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon.svg"];
 // Only these public pages may be cached. Authenticated pages are never stored.
 const PUBLIC_PAGES = new Set(["/", "/login", "/signup", "/forgot-password"]);
 
