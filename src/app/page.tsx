@@ -167,7 +167,7 @@ export default function LandingPage() {
               <h1 className="mt-5 font-display text-[2.65rem] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-[4.15rem]">
                 Trips end.
                 <br />
-                <span className="text-brand-forest">Friendships shouldn&apos;t.</span>
+                <span className="text-brand-forest">Memories shouldn&apos;t.</span>
               </h1>
               <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted sm:text-base">
                 Log what you paid. Split it any way. See exactly who pays whom — with the fewest payments. Contri keeps the awkward money part off the trip.
@@ -327,9 +327,8 @@ export default function LandingPage() {
                       type="button"
                       onClick={() => setStage(id)}
                       aria-pressed={stage === id}
-                      className={`h-9 flex-1 rounded-lg text-[13px] font-medium transition-colors duration-150 ${
-                        stage === id ? "bg-brand-forest text-paper" : "text-muted hover:bg-surface-3 hover:text-fg"
-                      }`}
+                      className={`h-9 flex-1 rounded-lg text-[13px] font-medium transition-colors duration-150 ${stage === id ? "bg-brand-forest text-paper" : "text-muted hover:bg-surface-3 hover:text-fg"
+                        }`}
                     >
                       {label}
                     </button>
@@ -403,11 +402,10 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => setExample(i)}
                     aria-pressed={example === i}
-                    className={`max-w-full rounded-lg border px-3 py-2 text-left text-[13px] transition-colors ${
-                      example === i
-                        ? "border-brand-forest bg-brand-forest text-paper"
-                        : "border-line bg-surface-2 text-fg/80 hover:bg-surface-3"
-                    }`}
+                    className={`max-w-full rounded-lg border px-3 py-2 text-left text-[13px] transition-colors ${example === i
+                      ? "border-brand-forest bg-brand-forest text-paper"
+                      : "border-line bg-surface-2 text-fg/80 hover:bg-surface-3"
+                      }`}
                   >
                     <span className="line-clamp-1">“{ex.phrase}”</span>
                   </button>
