@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -20,6 +20,9 @@ import { Button } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiPost, errorMessage } from "@/lib/client/api";
 import { formatMoney } from "@/lib/calculations/money";
+import { splitEqual } from "@/lib/calculations/split-engine";
+import { buildSettlementPlan } from "@/lib/calculations/debt-simplifier";
+import { parseQuickContri } from "@/lib/quick-contri/parser";
 
 /* ---------- Real seeded Goa demo facts, used in the hero and charts ---------- */
 const GOA_RECEIPT = [
@@ -44,6 +47,21 @@ const GOA_CATEGORIES = [
   { label: "Transportation", amountMinor: 200_000 },
   { label: "Cafe", amountMinor: 150_000 },
   { label: "Fuel", amountMinor: 100_000 },
+];
+
+const GOA_BALANCES = [
+  { name: "Aryan", netMinor: 1_300_000 },
+  { name: "Ananya", netMinor: -550_000 },
+  { name: "Rohan", netMinor: -500_000 },
+  { name: "Priya", netMinor: -150_000 },
+  { name: "Rahul", netMinor: -100_000 },
+];
+
+// Fixed sample ledger for the before/after debt simplification visual.
+const SAMPLE_BILLS = [
+  { title: "Resort", amountMinor: 120000, payerIndex: 0 },
+  { title: "Dinner", amountMinor: 80000, payerIndex: 1 },
+  { title: "Cab", amountMinor: 40000, payerIndex: 2 },
 ];
 
 const QUICK_EXAMPLES = [
@@ -103,15 +121,57 @@ const FAQS = [
   },
 ];
 
-type Stage = "bill" | "plan" | "square";
+type Stage = "bill" | "breakdown" | "balances" | "plan" | "square";
+const PLAY_MEMBER_IDS = ["p0", "p1", "p2", "p3"];
 
 export default function LandingPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [demoLoading, setDemoLoading] = useState(false);
   const [stage, setStage] = useState<Stage>("bill");
-  const [example, setExample] = useState(0);
+  const [playText, setPlayText] = useState(QUICK_EXAMPLES[0].phrase);
+  const [playNames, setPlayNames] = useState(["Aryan", "Rahul", "Priya", "Rohan"]);
   const reduced = useReducedMotion();
+
+  const playMembers = useMemo(
+    () => playNames.map((name, i) => ({ id: PLAY_MEMBER_IDS[i], name: name.trim() || `Friend ${i + 1}` })),
+    [playNames],
+  );
+  const playParsed = useMemo(
+    () => parseQuickContri(playText, playMembers, PLAY_MEMBER_IDS[0], PLAY_MEMBER_IDS),
+    [playText, playMembers],
+  );
+  const playName = (id: string) => playMembers.find((m) => m.id === id)?.name ?? "Unknown";
+
+  // Live calculation for the visitor's own example. Pure client math, nothing is stored.
+  const playPreview = useMemo(() => {
+    const amount = playParsed.amountMinor;
+    if (!amount || playParsed.payerAllocations.length === 0 || playParsed.participantIds.length === 0) return null;
+    const paid: Record<string, number> = {};
+    for (const a of playParsed.payerAllocations) paid[a.memberId] = (paid[a.memberId] ?? 0) + a.amountMinor;
+    const splits = splitEqual(amount, playParsed.participantIds);
+    const share: Record<string, number> = {};
+    for (const s of splits) share[s.memberId] = (share[s.memberId] ?? 0) + s.amountMinor;
+    const balances = PLAY_MEMBER_IDS.map((id) => ({ memberId: id, netMinor: (paid[id] ?? 0) - (share[id] ?? 0) }));
+    const plan = buildSettlementPlan(balances, { useOptimal: true });
+    return { splits, balances, plan };
+  }, [playParsed]);
+
+  // Two bills, four friends: many possible IOUs become two payments.
+  const simplification = useMemo(() => {
+    const paid: Record<string, number> = {};
+    const share: Record<string, number> = {};
+    let before = 0;
+    for (const bill of SAMPLE_BILLS) {
+      const payer = PLAY_MEMBER_IDS[bill.payerIndex];
+      paid[payer] = (paid[payer] ?? 0) + bill.amountMinor;
+      for (const s of splitEqual(bill.amountMinor, PLAY_MEMBER_IDS)) share[s.memberId] = (share[s.memberId] ?? 0) + s.amountMinor;
+      before += PLAY_MEMBER_IDS.length - 1;
+    }
+    const balances = PLAY_MEMBER_IDS.map((id) => ({ memberId: id, netMinor: (paid[id] ?? 0) - (share[id] ?? 0) }));
+    const plan = buildSettlementPlan(balances, { useOptimal: true });
+    return { before, plan };
+  }, []);
 
   async function tryDemo() {
     setDemoLoading(true);
@@ -265,6 +325,51 @@ export default function LandingPage() {
                           </p>
                         </motion.div>
                       )}
+                      {stage === "breakdown" && (
+                        <motion.div
+                          key="breakdown"
+                          initial={reduced ? false : { opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                          transition={{ duration: 0.18 }}
+                        >
+                          <p className="eyebrow">Step 2 · Where it went</p>
+                          <ul className="mt-2 space-y-1.5">
+                            {GOA_CATEGORIES.slice(0, 4).map((c) => (
+                              <li key={c.label} className="grid grid-cols-[92px_1fr_auto] items-center gap-2 text-[12px]">
+                                <span className="truncate text-muted">{c.label}</span>
+                                <span className="h-1.5 overflow-hidden rounded-full bg-surface-3" aria-hidden>
+                                  <span className="block h-full rounded-full bg-brand-forest" style={{ width: `${Math.round((c.amountMinor / GOA_TOTAL) * 100)}%` }} />
+                                </span>
+                                <span className="num font-medium">{formatMoney(c.amountMinor)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="mt-2 text-[12px] text-muted">Top 4 of 8 categories · ₹35,000 across 8 bills.</p>
+                        </motion.div>
+                      )}
+                      {stage === "balances" && (
+                        <motion.div
+                          key="balances"
+                          initial={reduced ? false : { opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                          transition={{ duration: 0.18 }}
+                        >
+                          <p className="eyebrow">Step 3 · Everyone&apos;s share</p>
+                          <ul className="mt-2 space-y-1">
+                            {GOA_BALANCES.map((b) => (
+                              <li key={b.name} className="flex items-center justify-between gap-2 text-[13px]">
+                                <span className="font-medium">{b.name}</span>
+                                <span className={`num font-semibold ${b.netMinor > 0 ? "text-brand-green" : "text-brand-coral"}`}>
+                                  {b.netMinor > 0 ? "+ gets back " : "− owes "}{formatMoney(Math.abs(b.netMinor))}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p className="mt-2 text-[12px] text-muted">Equal shares: ₹7,000 each. Money to receive equals money to pay.</p>
+                        </motion.div>
+                      )}
                       {stage === "plan" && (
                         <motion.div
                           key="plan"
@@ -273,7 +378,7 @@ export default function LandingPage() {
                           exit={reduced ? undefined : { opacity: 0, y: -6 }}
                           transition={{ duration: 0.18 }}
                         >
-                          <p className="eyebrow">Step 2 · Settle up</p>
+                          <p className="eyebrow">Step 4 · Settle up</p>
                           <p className="mt-1 font-display text-lg font-semibold">4 payments settle five people.</p>
                           <ul className="mt-2.5 space-y-1.5">
                             {GOA_PLAN.map((p, i) => (
@@ -318,16 +423,18 @@ export default function LandingPage() {
                 {/* Stage control */}
                 <div className="mt-3 flex items-center gap-2 rounded-xl border border-line bg-surface-2 p-1.5" role="group" aria-label="Preview steps">
                   {([
-                    ["bill", "1 · Bills"],
-                    ["plan", "2 · Plan"],
-                    ["square", "3 · Square"],
+                    ["bill", "Receipt"],
+                    ["breakdown", "Breakdown"],
+                    ["balances", "Balances"],
+                    ["plan", "Plan"],
+                    ["square", "Square"],
                   ] as [Stage, string][]).map(([id, label]) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => setStage(id)}
                       aria-pressed={stage === id}
-                      className={`h-9 flex-1 rounded-lg text-[13px] font-medium transition-colors duration-150 ${stage === id ? "bg-brand-forest text-paper" : "text-muted hover:bg-surface-3 hover:text-fg"
+                      className={`h-9 min-w-0 flex-1 rounded-lg px-1 text-[12px] font-medium transition-colors duration-150 sm:text-[13px] ${stage === id ? "bg-brand-forest text-paper" : "text-muted hover:bg-surface-3 hover:text-fg"
                         }`}
                     >
                       {label}
@@ -396,13 +503,13 @@ export default function LandingPage() {
                 Write the expense in plain English or Hinglish. Contri pulls out the amount, the category, who paid and who shared it. You check the preview and fix anything before it saves. Nothing is saved until you confirm.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
-                {QUICK_EXAMPLES.map((ex, i) => (
+                {QUICK_EXAMPLES.map((ex) => (
                   <button
                     key={ex.phrase}
                     type="button"
-                    onClick={() => setExample(i)}
-                    aria-pressed={example === i}
-                    className={`max-w-full rounded-lg border px-3 py-2 text-left text-[13px] transition-colors ${example === i
+                    onClick={() => setPlayText(ex.phrase)}
+                    aria-pressed={playText === ex.phrase}
+                    className={`max-w-full rounded-lg border px-3 py-2 text-left text-[13px] transition-colors ${playText === ex.phrase
                       ? "border-brand-forest bg-brand-forest text-paper"
                       : "border-line bg-surface-2 text-fg/80 hover:bg-surface-3"
                       }`}
@@ -414,29 +521,123 @@ export default function LandingPage() {
             </div>
 
             <div className="rounded-2xl border border-line bg-surface-2 p-5 sm:p-6">
-              <label className="eyebrow" htmlFor="quick-demo">What you type</label>
-              <div id="quick-demo" className="mt-2 rounded-xl border border-line bg-surface px-4 py-3 font-display text-lg leading-snug">
-                {QUICK_EXAMPLES[example].phrase}
-              </div>
+              <label className="eyebrow" htmlFor="quick-play">Type your own expense</label>
+              <textarea
+                id="quick-play"
+                value={playText}
+                onChange={(e) => setPlayText(e.target.value)}
+                rows={2}
+                maxLength={300}
+                placeholder="Rahul paid 1200 for pizza split between Aryan, Priya and Rahul"
+                className="mt-2 w-full resize-y rounded-xl border border-line bg-surface px-4 py-3 font-display text-lg leading-snug outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+              />
+              <p className="mt-1.5 text-[12px] text-muted">English or Hinglish. This playground runs in your browser and saves nothing.</p>
+
+              <fieldset className="mt-4">
+                <legend className="eyebrow">Sample participants · edit the names</legend>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {playNames.map((name, i) => (
+                    <input
+                      key={i}
+                      value={name}
+                      maxLength={20}
+                      aria-label={`Sample participant ${i + 1}`}
+                      onChange={(e) => setPlayNames((prev) => prev.map((x, xi) => (xi === i ? e.target.value : x)))}
+                      className="h-9 min-w-0 rounded-lg border border-line bg-surface px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)]"
+                    />
+                  ))}
+                </div>
+              </fieldset>
+
               <div className="route-line my-5 text-brand-forest/50" aria-hidden />
-              <p className="eyebrow">What Contri reads</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="eyebrow">What Contri reads</p>
+                <span className="mono text-[11px] text-muted">confidence {playParsed.confidence}</span>
+              </div>
               <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
                 {[
-                  ["Amount", QUICK_EXAMPLES[example].amount],
-                  ["Category", QUICK_EXAMPLES[example].category],
-                  ["Paid by", QUICK_EXAMPLES[example].payer],
-                  ["Split between", QUICK_EXAMPLES[example].between],
+                  ["Amount", playParsed.amountMinor ? formatMoney(playParsed.amountMinor) : "—"],
+                  ["Category", playParsed.categoryName],
+                  ["Paid by", playParsed.payerIds.length ? playParsed.payerIds.map(playName).join(" + ") : "—"],
+                  ["Split between", playParsed.participantIds.length ? playParsed.participantIds.map(playName).join(", ") : "—"],
+                  ["Date", new Date(playParsed.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })],
+                  ["Title", playParsed.title],
                 ].map(([k, v]) => (
-                  <div key={k} className="bg-surface-2 px-3.5 py-3">
+                  <div key={k} className="min-w-0 bg-surface-2 px-3.5 py-3">
                     <dt className="text-[11px] font-medium text-muted">{k}</dt>
-                    <dd className="mt-0.5 text-sm font-semibold">{v}</dd>
+                    <dd className="mt-0.5 break-words text-sm font-semibold">{v}</dd>
                   </div>
                 ))}
               </dl>
+
+              {playParsed.warnings.length > 0 && (
+                <ul className="mt-3 list-disc space-y-1 rounded-xl border border-line bg-[color-mix(in_srgb,var(--warning)_10%,var(--surface-2))] px-5 py-3 text-[12px] leading-snug">
+                  {playParsed.warnings.map((w) => <li key={w}>{w}</li>)}
+                </ul>
+              )}
+
+              {playPreview ? (
+                <div className="mt-5 space-y-4">
+                  <div>
+                    <p className="eyebrow">Equal split preview</p>
+                    <ul className="mt-2 space-y-1 text-[13px]">
+                      {playPreview.splits.map((s) => (
+                        <li key={s.memberId} className="flex items-center justify-between gap-2">
+                          <span>{playName(s.memberId)}</span>
+                          <span className="num font-medium">{formatMoney(s.amountMinor)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="eyebrow">Who pays whom</p>
+                    {playPreview.plan.transfers.length === 0 ? (
+                      <p className="mt-1.5 text-[13px] text-muted">Everyone&apos;s square as entered.</p>
+                    ) : (
+                      <ul className="mt-2 space-y-1 text-[13px]">
+                        {playPreview.plan.transfers.map((t) => (
+                          <li key={`${t.fromMemberId}-${t.toMemberId}`} className="flex items-center justify-between gap-2">
+                            <span>{playName(t.fromMemberId)} <ArrowRight className="inline h-3 w-3 text-muted" aria-hidden /> {playName(t.toMemberId)}</span>
+                            <span className="num font-medium">{formatMoney(t.amountMinor)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-4 text-[13px] text-muted">Add an amount and a payer to see the split.</p>
+              )}
+
               <p className="mt-4 flex items-start gap-2 text-[13px] leading-snug text-muted">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-forest" aria-hidden />
-                The result opens as an editable expense. No automatic saving.
+                In the app, the result opens as an editable expense. Nothing is saved until you confirm.
               </p>
+            </div>
+          </div>
+
+          {/* Before/after debt simplification, computed from a fixed sample ledger */}
+          <div className="mx-auto max-w-6xl px-5 pb-16 sm:px-8 sm:pb-20">
+            <div className="grid gap-5 rounded-2xl border border-line bg-surface-2 p-5 sm:grid-cols-[1fr_auto_1fr] sm:items-start sm:p-6">
+              <div>
+                <p className="eyebrow">Before simplification</p>
+                <p className="mt-1 font-display text-2xl font-semibold">{simplification.before} possible IOUs</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">Three bills paid by three different friends. Everyone owes everyone.</p>
+              </div>
+              <ArrowRight className="hidden h-5 w-5 text-muted sm:mt-7 sm:block" aria-hidden />
+              <div>
+                <p className="eyebrow">After Contri</p>
+                <p className="mt-1 font-display text-2xl font-semibold">{simplification.plan.afterCount} payments settle it</p>
+                <ul className="mt-2 space-y-1 text-[13px]">
+                  {simplification.plan.transfers.map((t) => (
+                    <li key={`${t.fromMemberId}-${t.toMemberId}`} className="flex items-center justify-between gap-3">
+                      <span>{playName(t.fromMemberId)} <ArrowRight className="inline h-3 w-3 text-muted" aria-hidden /> {playName(t.toMemberId)}</span>
+                      <span className="num font-medium">{formatMoney(t.amountMinor)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[12px] text-muted">Sample ledger: ₹2,400 across 4 friends. Exact search over this small group.</p>
+              </div>
             </div>
           </div>
         </section>

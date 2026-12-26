@@ -90,10 +90,55 @@ export interface ExpenseItemInput {
   memberIds: string[];
 }
 
+export type ExpenseAuditAction = "created" | "updated" | "deleted";
+
+export interface ExpenseAuditChange {
+  field: string;
+  from: string;
+  to: string;
+}
+
+export interface ExpenseAuditRecord {
+  id: string;
+  tripId: string;
+  expenseId: string;
+  action: ExpenseAuditAction;
+  actorMemberId: string;
+  at: string;
+  reason?: string;
+  changes: ExpenseAuditChange[];
+}
+
+export type DisputeStatus = "open" | "resolved";
+export type DisputeKind = "question" | "correction";
+
+export interface DisputeReply {
+  id: string;
+  authorMemberId: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface ExpenseDisputeRecord {
+  id: string;
+  tripId: string;
+  expenseId: string;
+  raisedByMemberId: string;
+  kind: DisputeKind;
+  message: string;
+  status: DisputeStatus;
+  replies: DisputeReply[];
+  resolution: string | null;
+  resolvedByMemberId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ExpenseRecord {
   id: string;
   tripId: string;
   title: string;
+  merchant?: string;
   amountMinor: number;
   currency: string;
   categoryEmoji: string;
@@ -253,6 +298,23 @@ export interface QuickCaptureRecord {
   notified: boolean;
 }
 
+export interface ExpenseCommentRecord {
+  id: string;
+  tripId: string;
+  expenseId: string;
+  authorMemberId: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface ExpenseReactionRecord {
+  id: string;
+  tripId: string;
+  expenseId: string;
+  memberId: string;
+  emoji: string;
+}
+
 export interface DbShape {
   xpEvents: XpEventRecord[];
   users: UserRecord[];
@@ -264,9 +326,13 @@ export interface DbShape {
   messages?: ChatMessageRecord[];
   pushSubscriptions?: PushSubscriptionRecord[];
   pushPreferences?: Record<string, PushPreferencesRecord>;
+  expenseComments?: ExpenseCommentRecord[];
+  expenseReactions?: ExpenseReactionRecord[];
   activities: ActivityRecord[];
   games: GameResultRecord[];
   achievements: UnlockedAchievement[];
   notifications: NotificationRecord[];
   reminders: ReminderRecord[];
+  expenseAudits?: ExpenseAuditRecord[];
+  expenseDisputes?: ExpenseDisputeRecord[];
 }

@@ -1,12 +1,20 @@
-// Quick Contri: rule-based natural language expense parser (English + Hinglish).
+// Quick Contri 2.0: rule-based natural language expense parser (English + Hinglish).
 // It only produces a preview. Nothing is saved until the user confirms.
 import { parseAmountToMinor, FinancialError } from "@/lib/calculations/money";
+import { splitEqual } from "@/lib/calculations/split-engine";
 import { DEFAULT_CATEGORIES } from "@/lib/constants/categories";
 
 export interface QuickMember {
   id: string;
   name: string;
 }
+
+export interface QuickPayerAllocation {
+  memberId: string;
+  amountMinor: number;
+}
+
+export type QuickConfidence = "high" | "medium" | "low";
 
 export interface QuickContriPreview {
   title: string;
@@ -15,15 +23,35 @@ export interface QuickContriPreview {
   categoryEmoji: string;
   payerIds: string[];
   payerSplitEqually: boolean;
+  /** Exact amount each payer paid. Empty when the amount is unknown. */
+  payerAllocations: QuickPayerAllocation[];
   participantIds: string[];
   splitScope: "all" | "listed";
+  /** ISO timestamp. Defaults to the current time. */
+  date: string;
+  /** True when the text used "each" with more than one payer. */
+  paidEach: boolean;
   warnings: string[];
+  ambiguousNames: string[];
+  unresolved: string[];
+  confidence: QuickConfidence;
+}
+
+export interface QuickContriParseOptions {
+  /** Injectable clock for deterministic tests. */
+  now?: Date;
+}
+
+export interface QuickImportDraft {
+  raw: string;
+  preview: QuickContriPreview;
 }
 
 const ALL_WORDS = /\b(everyone|everybody|all|sabke liye|sabke|sab log|sablo|sab|all of us)\b/;
 const SELF_WORDS = /\b(himself|herself|myself|khud|apne liye|apne)\b/;
 const ME_WORDS = /\b(i|me|myself|maine|main|mere)\b/i;
 const AMOUNT_RE = /(?:₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(k\b)?\s*(?:\/-)?/i;
+const EACH_WORDS = /\b(each|per person|per head|pp|pratyek)\b/i;
 
 function titleCase(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -73,6 +101,27 @@ function findMembers(segment: string, members: QuickMember[], currentMemberId?: 
   return found.sort((a, b) => a.index - b.index).map((f) => f.id);
 }
 
+/** First names shared by two or more members cannot be resolved without guessing. */
+function findAmbiguousNames(text: string, members: QuickMember[]): string[] {
+  const lower = text.toLowerCase();
+  const byFirst = new Map<string, QuickMember[]>();
+  for (const m of members) {
+    const first = m.name.trim().toLowerCase().split(/\s+/)[0] ?? "";
+    if (first.length < 2) continue;
+    byFirst.set(first, [...(byFirst.get(first) ?? []), m]);
+  }
+  const ambiguous: string[] = [];
+  for (const [first, list] of byFirst) {
+    if (list.length < 2) continue;
+    const re = new RegExp(`(^|[^a-z0-9])${escapeRe(first)}([^a-z0-9]|$)`, "i");
+    if (!re.test(lower)) continue;
+    // A full-name mention resolves that member, so the first name is not ambiguous here.
+    const fullNameUsed = list.some((m) => lower.includes(m.name.trim().toLowerCase()));
+    if (!fullNameUsed) ambiguous.push(first);
+  }
+  return ambiguous;
+}
+
 function detectCategory(text: string): { name: string; emoji: string; title: string } {
   const lower = text.toLowerCase();
   let best: { name: string; emoji: string; title: string; length: number } | null = null;
@@ -91,7 +140,7 @@ function detectCategory(text: string): { name: string; emoji: string; title: str
 function extractFallbackTitle(raw: string, members: QuickMember[]): string {
   let cleaned = raw
     .replace(AMOUNT_RE, " ")
-    .replace(/\b(paid|pay|by|for|between|among|split|equally|with|ke|ka|ki|liye|diye|diya|kiya|karo|ne|mein|and|aur|everyone|everybody|all|sabke|sab|log|himself|herself|myself|me|i|maine|main)\b/gi, " ");
+    .replace(/\b(paid|pay|by|for|between|among|split|equally|with|ke|ka|ki|liye|diye|diya|kiya|karo|ne|mein|and|aur|everyone|everybody|all|sabke|sab|log|himself|herself|myself|me|i|maine|main|each|per|person|head|yesterday|today|kal|aaj|days?|ago)\b/gi, " ");
   for (const m of members) {
     const parts = m.name.trim().split(/\s+/);
     for (const part of [m.name.trim(), ...parts]) {
@@ -105,16 +154,51 @@ function extractFallbackTitle(raw: string, members: QuickMember[]): string {
   return titleCase(cleaned.slice(0, 48));
 }
 
+/** Resolve a relative date from the text. Returns the ISO date and an optional warning. */
+export function parseQuickDate(text: string, now: Date = new Date()): { date: string; warning?: string } {
+  const lower = text.toLowerCase();
+  const make = (daysAgo: number) => {
+    const d = new Date(now.getTime());
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - daysAgo);
+    return d.toISOString();
+  };
+  if (/\bday before yesterday\b|\bparson\b/i.test(lower)) return { date: make(2) };
+  if (/\byesterday\b/i.test(lower)) return { date: make(1) };
+  if (/\btoday\b|\baaj\b/i.test(lower)) return { date: make(0) };
+  const ago = /\b(\d{1,2})\s+(?:days?|din)\s+ago\b/i.exec(lower);
+  if (ago) return { date: make(Math.min(365, Number(ago[1]))) };
+  if (/\bkal\b/i.test(lower)) {
+    return { date: make(1), warning: "“Kal” can mean yesterday or tomorrow. Check the date in the preview." };
+  }
+  const last = /\blast\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i.exec(lower);
+  if (last) {
+    const names = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+    const target = names.indexOf(last[1].toLowerCase());
+    const d = new Date(now.getTime());
+    d.setHours(12, 0, 0, 0);
+    let diff = (d.getDay() - target + 7) % 7;
+    if (diff === 0) diff = 7;
+    return { date: make(diff) };
+  }
+  return { date: make(0) };
+}
+
 export function parseQuickContri(
   text: string,
   members: QuickMember[],
   currentMemberId: string,
   allMemberIds: string[],
+  opts: QuickContriParseOptions = {},
 ): QuickContriPreview {
   const raw = text.trim();
   const lower = raw.toLowerCase();
   const warnings: string[] = [];
+  const unresolved: string[] = [];
   const category = detectCategory(raw);
+  const now = opts.now ?? new Date();
+  const dateInfo = parseQuickDate(raw, now);
+  if (dateInfo.warning) warnings.push(dateInfo.warning);
 
   // Amount (supports ₹, Rs, INR, commas, decimals, and "k" suffix like 2k / 1.5k)
   let amountMinor: number | null = null;
@@ -139,9 +223,7 @@ export function parseQuickContri(
 
   // Payer
   let payerIds: string[] = [];
-  const payerSplitEqually = true;
   const meFirst = members.find((m) => m.id === currentMemberId);
-
   const paidByMatch =
     /paid\s+by\s+(.+?)(?=\s+(?:for|split|equally|between|among|with)\b|$)/i.exec(raw) ??
     /paid\s+by\s+(.+?)(?:\s+equally)?$/i.exec(raw);
@@ -169,17 +251,43 @@ export function parseQuickContri(
     payerIds = findMembers(beforePaid[1], members, currentMemberId);
   }
 
+  const ambiguousNames = findAmbiguousNames(raw, members);
+  if (ambiguousNames.length > 0) {
+    warnings.push(`${ambiguousNames.join(" and ")} match more than one member. Pick the right people in the preview.`);
+  }
   if (payerIds.length === 0) {
+    unresolved.push("payer");
     warnings.push("I could not tell who paid. Pick a payer in the preview.");
   }
+
+  // Multiple payers: "Rahul aur Priya ne 1000 each diye" means 1000 each, so the total is 2000.
+  const paidEach = EACH_WORDS.test(lower) && payerIds.length > 1;
+  if (paidEach && amountMinor !== null) {
+    amountMinor = amountMinor * payerIds.length;
+  }
+  let payerAllocations: QuickPayerAllocation[] = [];
+  if (amountMinor !== null && payerIds.length > 0) {
+    if (paidEach) {
+      const each = Math.floor(amountMinor / payerIds.length);
+      const rem = amountMinor - each * payerIds.length;
+      payerAllocations = payerIds.map((id, i) => ({ memberId: id, amountMinor: each + (i === 0 ? rem : 0) }));
+    } else if (payerIds.length === 1) {
+      payerAllocations = [{ memberId: payerIds[0], amountMinor }];
+    } else {
+      payerAllocations = splitEqual(amountMinor, payerIds).map((s) => ({ memberId: s.memberId, amountMinor: s.amountMinor }));
+    }
+  }
+  if (amountMinor === null) unresolved.push("amount");
 
   // Participants
   const mentionsAll = ALL_WORDS.test(lower) || /\ball\s+\d+\s*(?:members|friends|of us)?\b/.test(lower);
   let participantIds: string[] = [];
   let splitScope: "all" | "listed" = "all";
+  let participantsExplicit = false;
 
   if (mentionsAll) {
     participantIds = [...allMemberIds];
+    participantsExplicit = true;
   } else {
     let segment = "";
     const between = /\b(?:between|among)\b(.*)$/i.exec(raw);
@@ -213,16 +321,27 @@ export function parseQuickContri(
     for (const id of findMembers(segment, members, currentMemberId)) {
       if (!participantIds.includes(id)) participantIds.push(id);
     }
-    if (participantIds.length > 0) splitScope = "listed";
+    if (participantIds.length > 0) {
+      splitScope = "listed";
+      participantsExplicit = true;
+    }
   }
 
   if (participantIds.length === 0) {
     participantIds = [...allMemberIds];
     splitScope = "all";
+    unresolved.push("participants");
     if (!mentionsAll) warnings.push("No participants found, so I split it between everyone. Check this before saving.");
   }
 
   const finalTitle = category.title === "Expense" ? extractFallbackTitle(raw, members) : category.title;
+
+  const confidence: QuickConfidence =
+    amountMinor === null || payerIds.length === 0
+      ? "low"
+      : !participantsExplicit || ambiguousNames.length > 0 || Boolean(dateInfo.warning)
+        ? "medium"
+        : "high";
 
   return {
     title: finalTitle,
@@ -230,11 +349,53 @@ export function parseQuickContri(
     categoryName: category.name,
     categoryEmoji: category.emoji,
     payerIds,
-    payerSplitEqually,
+    payerSplitEqually: true,
+    payerAllocations,
     participantIds,
     splitScope,
+    date: dateInfo.date,
+    paidEach,
     warnings,
+    ambiguousNames,
+    unresolved,
+    confidence,
   };
+}
+
+/**
+ * Split a pasted group chat (WhatsApp or any chat) into separate editable drafts.
+ * Lines that do not contain an amount or a payer are skipped. Nothing is saved.
+ */
+export function parseWhatsAppImport(
+  text: string,
+  members: QuickMember[],
+  currentMemberId: string,
+  allMemberIds: string[],
+  opts: QuickContriParseOptions = {},
+): QuickImportDraft[] {
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) =>
+      l
+        // Strip common chat prefixes such as "[12/01/26, 9:15 pm] Rahul:" or "Rahul: "
+        .replace(/^\s*\[[^\]]{4,40}\]\s*/, "")
+        .replace(/^\s*[^:\n]{1,28}:\s+/, "")
+        .replace(/^\s*[-•*]\s*/, "")
+        .trim(),
+    )
+    .filter((l) => l.length >= 4 && /\d/.test(l));
+
+  const drafts: QuickImportDraft[] = [];
+  const seen = new Set<string>();
+  for (const raw of lines.slice(0, 40)) {
+    const key = raw.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const preview = parseQuickContri(raw, members, currentMemberId, allMemberIds, opts);
+    if (preview.amountMinor === null && preview.payerIds.length === 0) continue;
+    drafts.push({ raw, preview });
+  }
+  return drafts.slice(0, 30);
 }
 
 export const QUICK_CONTRI_EXAMPLES = [
@@ -247,4 +408,7 @@ export const QUICK_CONTRI_EXAMPLES = [
   "Maine 500 petrol ke diye sabke liye.",
   "Aryan ne 1500 pay kiya food ka.",
   "Cab ka 600 Rahul aur Priya mein split karo.",
+  "Rahul aur Priya ne 1000 each diye",
+  "Yesterday Naman paid 4500 for the hotel",
+  "500 cab only for me and Rahul",
 ];

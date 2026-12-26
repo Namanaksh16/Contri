@@ -10,6 +10,7 @@ import type { TripDetail, TripSummary } from "@/types/api";
 import type { TripCreateInput } from "@/lib/validations/schemas";
 import { addActivity } from "./activity.service";
 import { awardXp, refreshAchievements } from "./achievement.service";
+import { explainMemberBalance } from "./expense-extras.service";
 
 export function getTripAccess(db: DbShape, tripId: string, userId: string): { trip: TripRecord; member: TripMemberRecord } {
   const trip = db.trips.find((t) => t.id === tripId);
@@ -195,6 +196,7 @@ export function getTripDetail(db: DbShape, tripId: string, userId: string): Trip
     expenseCount: allExpenses.filter((e) => !e.isPrivate && !e.isHidden).length,
     games,
     pendingCount: hasPending ? settlements.filter((s) => s.status === "pending").length : 0,
+    myExplanation: explainMemberBalance(db, trip, member),
   };
 }
 

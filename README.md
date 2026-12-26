@@ -84,6 +84,21 @@ node scripts/smoke.mjs  # 51 runtime checks pass against a server on :3100
 
 The smoke test covers demo seeding, demo math (Goa ₹35,000, Aryan +₹13,000, 4 transfers, 70% budget; Manali ₹78,000 settled), rounding of ₹1,000 ÷ 3, idempotency keys, zero-sum invariant, percent validation, private expenses, pending vs confirmed settlements, preview API, Quick Contri parsing, analytics, Wrapped, CSV export, games, achievements, signup, wizard trip creation with guest members, and 401 for unauthenticated API calls.
 
+## Contri 2.0 upgrade (partial)
+
+See [`UPGRADE_2.0_PROGRESS.md`](UPGRADE_2.0_PROGRESS.md) for the audit and the full checklist. Added in this upgrade:
+
+- **Explain my balance** — itemised shares, payments, pending items and final net (Balances tab).
+- **Duplicate expense warning** — preview checks trip, amount, payer, date and title; it warns but never blocks.
+- **Expense history** — audit trail of created, edited and deleted expenses with actor, reason and old → new values.
+- **Questions and corrections** — per-expense disputes with replies and resolution; they never change balances.
+- **Who should pay next?** — server-side hypothetical payer suggestion with projected balances.
+- **Quick Contri 2.0** — multiple payers with “each”, relative dates, selected participants, ambiguity warnings, confidence, pasted-chat import and voice transcript before parsing.
+- **Ask Contri** — deterministic trip Q&A in the Analytics tab. Every number comes from the saved records.
+- **Landing** — five-stage trip pass, working Quick Contri playground with editable sample participants, before/after debt simplification visual.
+
+New tests: `tests/unit/phase4-5.test.ts`. README test counts above are from an earlier pass; the suite now has 73 tests.
+
 ## Not included / known limits
 
 - **Supabase is not connected at runtime.** The SQL migration is ready but unused; auth, RLS, Storage, Realtime and the Google OAuth button (shows an honest note) need your Supabase project keys.

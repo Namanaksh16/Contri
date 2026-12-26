@@ -4,8 +4,10 @@ import { useMemo, useState } from "react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import { Lightbulb } from "lucide-react";
-import { Badge, Card, Progress, Segmented, Select } from "@/components/ui/primitives";
+import { Lightbulb, MessageCircleQuestion, Send } from "lucide-react";
+import { Badge, Button, Card, Input, Progress, Segmented, Select } from "@/components/ui/primitives";
+import { BudgetsSection } from "./BudgetsSection";
+import { apiPost, errorMessage } from "@/lib/client/api";
 import { buildAnalytics, sharedExpenses } from "@/lib/analytics";
 import { formatMoney } from "@/lib/calculations/money";
 import type { TripDetail } from "@/types/api";
@@ -42,6 +44,30 @@ export function AnalyticsTab({ detail, onGoTab, onAdd }: { detail: TripDetail; o
   const [memberMetric, setMemberMetric] = useState<"paid" | "share" | "net">("paid");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [askQuestion, setAskQuestion] = useState("");
+  const [askAnswer, setAskAnswer] = useState<string | null>(null);
+  const [askBusy, setAskBusy] = useState(false);
+  const [askError, setAskError] = useState<string | null>(null);
+
+  async function askContri(question?: string) {
+    const text = (question ?? askQuestion).trim();
+    if (text.length < 2 || askBusy) return;
+    if (question) setAskQuestion(question);
+    setAskBusy(true);
+    setAskError(null);
+    try {
+      const res = await apiPost<{ answer: string }>(`/api/trips/${detail.trip.id}/ask`, { question: text });
+      setAskAnswer(res.data.answer);
+    } catch (err) {
+      const message = errorMessage(err);
+      setAskError(message);
+      setAskAnswer(null);
+    } finally {
+      setAskBusy(false);
+    }
+  }
+
+  const ASK_EXAMPLES = ["How much did I spend on food?", "Who paid the most?", "How much budget remains?", "What was our biggest expense?"];
 
   const base = useMemo(() => buildAnalytics(detail), [detail]);
 
@@ -137,6 +163,52 @@ export function AnalyticsTab({ detail, onGoTab, onAdd }: { detail: TripDetail; o
       {isFiltered && (
         <p className="text-xs text-muted">Showing {filtered.length} filtered expense{filtered.length === 1 ? "" : "s"}. Charts reflect the filter. Insights always use the full trip.</p>
       )}
+
+      {/* Ask Contri: deterministic answers from this trip's saved records */}
+      <Card>
+        <div className="flex items-center gap-2">
+          <MessageCircleQuestion className="h-4 w-4 text-brand-forest" aria-hidden />
+          <h3 className="font-display text-lg font-bold">Ask Contri</h3>
+        </div>
+        <p className="mt-0.5 text-xs text-muted">Answers come from this trip&apos;s saved bills, payments and budget. Contri calculates every number; it never guesses.</p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <Input
+            value={askQuestion}
+            onChange={(e) => setAskQuestion(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void askContri();
+              }
+            }}
+            placeholder="Ask something like: Why do I owe Rahul?"
+            maxLength={300}
+            aria-label="Ask a question about this trip"
+            className="flex-1"
+          />
+          <Button type="button" onClick={() => askContri()} loading={askBusy} className="sm:w-auto">
+            <Send className="h-3.5 w-3.5" aria-hidden /> Ask
+          </Button>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {ASK_EXAMPLES.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              onClick={() => askContri(ex)}
+              className="rounded-lg border border-line bg-surface px-2.5 py-1 text-[12px] text-muted transition-colors hover:bg-surface-3 hover:text-fg"
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
+        {askError && <p className="mt-3 text-[13px] text-brand-coral" role="alert">{askError}</p>}
+        {askAnswer && (
+          <p className="mt-3 rounded-xl border border-line bg-surface px-3.5 py-3 text-[13px] leading-relaxed" aria-live="polite">
+            {askAnswer}
+          </p>
+        )}
+      </Card>
 
       {/* Chart 1 & 2 */}
       <div className="grid gap-5 lg:grid-cols-2">
@@ -336,6 +408,8 @@ export function AnalyticsTab({ detail, onGoTab, onAdd }: { detail: TripDetail; o
       </div>
 
       {/* Chart 5 heatmap */}
+      <BudgetsSection detail={detail} />
+
       <Card>
         <h3 className="font-display text-lg font-bold">Spending heatmap</h3>
         <p className="text-xs text-muted">Stronger colour means more spending. Tap a day to see its expenses.</p>

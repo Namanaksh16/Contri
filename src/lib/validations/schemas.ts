@@ -90,6 +90,7 @@ export const expenseInputSchema = z.object({
   isPrivate: z.boolean().default(false),
   receiptName: z.string().max(120).nullable().optional(),
   idempotencyKey: z.string().max(120).optional(),
+  editReason: z.string().trim().max(200).optional(),
 });
 
 export const expenseListQuerySchema = z.object({

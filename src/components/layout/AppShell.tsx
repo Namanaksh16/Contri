@@ -5,12 +5,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import {
-  Bell, Gamepad2, Home, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, Sun, Ticket, Trophy, User, Wallet, Zap,
+  Bell, Gamepad2, Home, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, RefreshCw, Sun, Ticket, Trophy, User, Wallet, WifiOff, Zap,
 } from "lucide-react";
 import { Avatar, Button, Modal } from "@/components/ui/primitives";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { useToast, useTheme } from "@/components/providers";
 import { apiPost, errorMessage } from "@/lib/client/api";
+import { flushOfflineExpenses, getLastSyncedAt, getOfflineExpenses } from "@/lib/client/offline-queue";
 import { clearFetchCache } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 
@@ -44,13 +45,13 @@ const SIDEBAR_GROUPS = [
   },
 ];
 
+// Only actions that Contri actually supports are listed here.
 const QUICK_ACTIONS = [
   { label: "Add expense", href: "/dashboard?action=add-expense", icon: Wallet },
   { label: "Quick Contri", href: "/dashboard?action=quick", icon: Zap },
-  { label: "New trip", href: "/trips/new", icon: Plus },
   { label: "Record payment", href: "/dashboard?action=settle", icon: ReceiptText },
+  { label: "New trip", href: "/trips/new", icon: Plus },
   { label: "Add member", href: "/dashboard?action=member", icon: User },
-  { label: "Scan a receipt", href: "/dashboard?action=scan", icon: ReceiptText },
 ];
 
 export function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
@@ -61,6 +62,70 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [newYearOpen, setNewYearOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(true);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncingOffline, setSyncingOffline] = useState(false);
+
+  useEffect(() => {
+    const refreshQueueState = () => {
+      setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+      setPendingSyncCount(getOfflineExpenses().length);
+      setLastSyncedAt(getLastSyncedAt());
+    };
+
+    const runSync = async () => {
+      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      if (getOfflineExpenses().length === 0) return;
+      setSyncingOffline(true);
+      try {
+        const res = await flushOfflineExpenses();
+        if (res.synced > 0) {
+          toast(`Synced ${res.synced} offline expense${res.synced === 1 ? "" : "s"}.`, "success");
+          router.refresh();
+        }
+      } finally {
+        setSyncingOffline(false);
+        refreshQueueState();
+      }
+    };
+
+    refreshQueueState();
+    void runSync();
+
+    const onOnline = () => {
+      refreshQueueState();
+      void runSync();
+    };
+    const onOffline = () => refreshQueueState();
+
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("contri-offline-queue-change", refreshQueueState);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("contri-offline-queue-change", refreshQueueState);
+    };
+  }, [router, toast]);
+
+  async function syncNow() {
+    if (syncingOffline) return;
+    setSyncingOffline(true);
+    try {
+      const res = await flushOfflineExpenses();
+      if (res.synced > 0) {
+        toast(`Synced ${res.synced} offline expense${res.synced === 1 ? "" : "s"}.`, "success");
+        router.refresh();
+      } else if (res.remaining > 0) {
+        toast("Still unable to sync offline expenses. Check your connection.", "error");
+      }
+    } finally {
+      setSyncingOffline(false);
+      setPendingSyncCount(getOfflineExpenses().length);
+      setLastSyncedAt(getLastSyncedAt());
+    }
+  }
 
   useEffect(() => {
     const checkNewYear = () => {
@@ -181,6 +246,30 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         </nav>
 
         <div className="border-t border-line p-3">
+          {(!isOnline || pendingSyncCount > 0) && !collapsed && (
+            <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2 px-2.5 py-2 text-[11px]">
+              <span className="flex items-center gap-1.5 text-muted">
+                <WifiOff className="h-3.5 w-3.5 text-amber-400" aria-hidden />
+                {!isOnline ? "Offline" : `${pendingSyncCount} pending`}
+              </span>
+              {isOnline && pendingSyncCount > 0 && (
+                <button
+                  type="button"
+                  onClick={syncNow}
+                  disabled={syncingOffline}
+                  className="inline-flex items-center gap-1 font-medium text-brand-lime hover:underline"
+                >
+                  <RefreshCw className={cn("h-3 w-3", syncingOffline && "animate-spin")} aria-hidden />
+                  Sync
+                </button>
+              )}
+            </div>
+          )}
+          {lastSyncedAt && pendingSyncCount === 0 && !isOnline && !collapsed && (
+            <p className="mb-2 text-[10px] text-muted">
+              Last synced {new Date(lastSyncedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+            </p>
+          )}
           {user.isDemo && !collapsed && (
             <p className="mb-2 rounded-lg bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] px-3 py-2 text-[11px] font-medium text-amber-300">
               Demo mode · simulated data
@@ -223,6 +312,27 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
           <span className="font-display text-lg font-semibold tracking-tight">Contri</span>
         </Link>
         <div className="flex items-center gap-0.5">
+          {(!isOnline || pendingSyncCount > 0) && (
+            <button
+              type="button"
+              onClick={syncNow}
+              disabled={!isOnline || syncingOffline}
+              title={!isOnline ? "Offline mode — drafts saved locally" : `${pendingSyncCount} pending offline expense(s)`}
+              className="mr-1 inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 px-2 py-1 text-[11px] font-medium text-amber-300"
+            >
+              {!isOnline ? (
+                <>
+                  <WifiOff className="h-3 w-3" aria-hidden />
+                  <span>Offline</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className={cn("h-3 w-3", syncingOffline && "animate-spin")} aria-hidden />
+                  <span>{pendingSyncCount}</span>
+                </>
+              )}
+            </button>
+          )}
           <button
             onClick={toggleTheme}
             aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
@@ -257,17 +367,17 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[color-mix(in_srgb,var(--surface-2)_94%,transparent)] px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto flex max-w-md items-end justify-between">
-          <BottomLink href="/dashboard" label="Trips" icon={TRIP_LINK.icon} active={pathname === "/dashboard"} />
-          <BottomLink href="/fun-zone" label="Fun" icon={Gamepad2} active={pathname.startsWith("/fun-zone")} />
+          <BottomLink href="/dashboard" label="Home" icon={Home} active={pathname === "/dashboard"} />
+          <BottomLink href="/dashboard#trips" label="Trips" icon={TRIP_LINK.icon} active={false} />
           <button
             onClick={() => setMenuOpen(true)}
-            aria-label="Open quick actions"
+            aria-label="Open add menu"
             className="-mt-6 grid h-14 w-14 place-items-center rounded-full bg-brand-forest text-brand-lime shadow-pop transition active:scale-95"
           >
             <Plus className="h-6 w-6" strokeWidth={2.2} />
           </button>
-          <BottomLink href="/achievements" label="Awards" icon={Trophy} active={pathname.startsWith("/achievements")} />
-          <BottomLink href="/profile" label="You" icon={User} active={pathname.startsWith("/profile")} />
+          <BottomLink href="/notifications" label="Activity" icon={Bell} active={pathname.startsWith("/notifications")} />
+          <BottomLink href="/profile" label="Profile" icon={User} active={pathname.startsWith("/profile")} />
         </div>
       </nav>
 

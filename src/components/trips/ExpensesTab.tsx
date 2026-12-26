@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, Copy, Download, Eye, EyeOff, FileText, Pencil, Plus, Search, Trash2, X, Zap } from "lucide-react";
-import { Avatar, AvatarStack, Badge, Button, ConfirmDialog, EmptyState, Input, Modal, Select } from "@/components/ui/primitives";
+import { Avatar, AvatarStack, Badge, Button, ConfirmDialog, EmptyState, Input, Modal, Select, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
-import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
+import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from "@/lib/client/api";
 import { formatMoney } from "@/lib/calculations/money";
 import { DEFAULT_CATEGORIES } from "@/lib/constants/categories";
 import { formatDayLabel } from "@/lib/utils";
 import type { TripDetail } from "@/types/api";
 import type { ExpenseRecord } from "@/types";
+import { ExpenseCommentsSection } from "./ExpenseCommentsSection";
 
 const METHOD_LABEL: Record<string, string> = {
   equal: "Split equally",
@@ -19,6 +20,27 @@ const METHOD_LABEL: Record<string, string> = {
   itemwise: "Item-wise split",
   personal: "Private personal expense",
 };
+
+interface AuditEntry {
+  id: string;
+  action: "created" | "updated" | "deleted";
+  actorMemberId: string;
+  at: string;
+  reason?: string;
+  changes: { field: string; from: string; to: string }[];
+}
+
+interface DisputeEntry {
+  id: string;
+  kind: "question" | "correction";
+  message: string;
+  status: "open" | "resolved";
+  raisedByMemberId: string;
+  raisedByName: string;
+  resolution: string | null;
+  createdAt: string;
+  replies: { id: string; authorMemberId: string; authorName: string; message: string; createdAt: string }[];
+}
 
 export function ExpensesTab({
   detail, onAdd, onQuick, onEdit, onChanged, canAdd,
@@ -40,6 +62,14 @@ export function ExpensesTab({
   const [deleteTarget, setDeleteTarget] = useState<ExpenseRecord | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [audit, setAudit] = useState<AuditEntry[]>([]);
+  const [disputes, setDisputes] = useState<DisputeEntry[]>([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [disputeKind, setDisputeKind] = useState<"question" | "correction">("question");
+  const [disputeMsg, setDisputeMsg] = useState("");
+  const [replyFor, setReplyFor] = useState<string | null>(null);
+  const [replyMsg, setReplyMsg] = useState("");
+  const [disputeBusy, setDisputeBusy] = useState(false);
   const currency = detail.trip.baseCurrency;
   const fmt = (m: number) => formatMoney(m, currency);
   const me = detail.currentMemberId;
@@ -78,6 +108,83 @@ export function ExpensesTab({
   }, [filtered]);
 
   const categoriesInTrip = useMemo(() => [...new Set(detail.expenses.map((e) => e.categoryName))], [detail.expenses]);
+
+  const reloadDetail = async (expenseId: string) => {
+    setDetailLoading(true);
+    try {
+      const res = await apiGet<{ audit: AuditEntry[]; disputes: DisputeEntry[] }>(`/api/expenses/${expenseId}`);
+      setAudit(res.data.audit ?? []);
+      setDisputes(res.data.disputes ?? []);
+    } catch {
+      /* history is optional; the expense still shows */
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!selected) {
+      setAudit([]);
+      setDisputes([]);
+      setReplyFor(null);
+      setReplyMsg("");
+      setDisputeMsg("");
+      return;
+    }
+    setDisputeKind("question");
+    setReplyFor(null);
+    void reloadDetail(selected.id);
+  }, [selected]);
+
+  async function raiseDispute() {
+    if (!selected || disputeMsg.trim().length < 2) {
+      toast("Write a short note about the problem.", "error");
+      return;
+    }
+    setDisputeBusy(true);
+    try {
+      await apiPost(`/api/expenses/${selected.id}/disputes`, { kind: disputeKind, message: disputeMsg.trim() });
+      setDisputeMsg("");
+      toast("Question added. Balances did not change.");
+      await reloadDetail(selected.id);
+    } catch (err) {
+      toast(errorMessage(err), "error");
+    } finally {
+      setDisputeBusy(false);
+    }
+  }
+
+  async function replyDispute(disputeId: string) {
+    if (!selected || !replyMsg.trim()) return;
+    setDisputeBusy(true);
+    try {
+      await apiPatch(`/api/expenses/${selected.id}/disputes/${disputeId}`, { action: "reply", message: replyMsg.trim() });
+      setReplyMsg("");
+      setReplyFor(null);
+      await reloadDetail(selected.id);
+    } catch (err) {
+      toast(errorMessage(err), "error");
+    } finally {
+      setDisputeBusy(false);
+    }
+  }
+
+  async function resolveDispute(disputeId: string) {
+    if (!selected) return;
+    setDisputeBusy(true);
+    try {
+      const resolution = replyFor === disputeId ? replyMsg.trim() : "";
+      await apiPatch(`/api/expenses/${selected.id}/disputes/${disputeId}`, { action: "resolve", resolution });
+      setReplyMsg("");
+      setReplyFor(null);
+      toast("Marked as resolved.");
+      await reloadDetail(selected.id);
+    } catch (err) {
+      toast(errorMessage(err), "error");
+    } finally {
+      setDisputeBusy(false);
+    }
+  }
 
   async function duplicate(e: ExpenseRecord) {
     setBusy(true);
@@ -376,6 +483,117 @@ export function ExpensesTab({
             {selected.version > 1 && (
               <p className="text-xs text-muted">Edited {selected.version - 1} time{selected.version > 2 ? "s" : ""}. Last update {new Date(selected.updatedAt).toLocaleString("en-IN")}.</p>
             )}
+
+            {/* ---------- Expense history (audit trail) ---------- */}
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">History</p>
+              {detailLoading && audit.length === 0 ? (
+                <p className="text-[12px] text-muted">Loading history…</p>
+              ) : audit.length === 0 ? (
+                <p className="text-[12px] text-muted">No history recorded yet for this expense.</p>
+              ) : (
+                <ol className="space-y-2.5">
+                  {[...audit].reverse().map((a) => (
+                    <li key={a.id} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[12px]">
+                      <p className="font-medium">
+                        {a.action === "created" ? "Created" : a.action === "updated" ? "Edited" : "Deleted"} by {nameOf(a.actorMemberId)} · {new Date(a.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                      </p>
+                      {a.reason && <p className="mt-0.5 text-muted">Reason: {a.reason}</p>}
+                      {a.changes.length > 0 && (
+                        <ul className="mt-1 space-y-0.5 text-muted">
+                          {a.changes.map((c, ci) => (
+                            <li key={`${a.id}-${ci}`}>
+                              <span className="text-fg/80">{c.field}:</span> {c.from || "—"} → {c.to || "—"}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+
+            {/* ---------- Questions and correction requests ---------- */}
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Questions &amp; corrections</p>
+              {disputes.length === 0 ? (
+                <p className="text-[12px] text-muted">No questions on this expense. A question never changes balances.</p>
+              ) : (
+                <ul className="space-y-2.5">
+                  {disputes.map((d) => (
+                    <li key={d.id} className="rounded-xl border border-line bg-surface px-3 py-2.5 text-[12px]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-medium">{d.raisedByName}</span>
+                        <Badge tone={d.status === "open" ? "amber" : "green"}>{d.status === "open" ? (d.kind === "correction" ? "Correction requested" : "Question") : "Resolved"}</Badge>
+                      </div>
+                      <p className="mt-1">{d.message}</p>
+                      {d.replies.length > 0 && (
+                        <ul className="mt-2 space-y-1.5 border-l-2 border-line pl-2.5">
+                          {d.replies.map((r) => (
+                            <li key={r.id}><span className="font-medium">{r.authorName}:</span> {r.message}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {d.status === "resolved" && (
+                        <p className="mt-1.5 text-muted">Resolved{d.resolution ? `: ${d.resolution}` : " without changes."}</p>
+                      )}
+                      {d.status === "open" && (
+                        <div className="mt-2 space-y-1.5">
+                          {replyFor === d.id && (
+                            <Textarea
+                              value={replyMsg}
+                              onChange={(e) => setReplyMsg(e.target.value)}
+                              placeholder="Write a reply or a short resolution note…"
+                              className="min-h-[56px] text-[12px]"
+                              aria-label={`Reply to ${d.raisedByName}`}
+                              maxLength={500}
+                            />
+                          )}
+                          <div className="flex flex-wrap gap-2">
+                            <Button size="sm" variant="soft" onClick={() => { setReplyFor(replyFor === d.id ? null : d.id); setReplyMsg(""); }}>
+                              {replyFor === d.id ? "Close" : "Reply"}
+                            </Button>
+                            {replyFor === d.id && (
+                              <Button size="sm" variant="outline" onClick={() => replyDispute(d.id)} loading={disputeBusy}>
+                                Send reply
+                              </Button>
+                            )}
+                            {(d.raisedByMemberId === me || detail.role === "owner" || detail.role === "admin") && (
+                              <Button size="sm" variant="outline" onClick={() => resolveDispute(d.id)} loading={disputeBusy}>
+                                Mark resolved
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {detail.role !== "viewer" && (
+                <div className="mt-2.5 space-y-2 rounded-xl border border-dashed border-line p-2.5">
+                  <div className="flex gap-2">
+                    <Button size="sm" variant={disputeKind === "question" ? "primary" : "soft"} onClick={() => setDisputeKind("question")}>Question</Button>
+                    <Button size="sm" variant={disputeKind === "correction" ? "primary" : "soft"} onClick={() => setDisputeKind("correction")}>Request correction</Button>
+                  </div>
+                  <Textarea
+                    value={disputeMsg}
+                    onChange={(e) => setDisputeMsg(e.target.value)}
+                    placeholder={disputeKind === "correction" ? "What is wrong with this bill?" : "Ask the group about this expense…"}
+                    className="min-h-[56px] text-[12px]"
+                    aria-label="Describe the question or correction"
+                    maxLength={1000}
+                  />
+                  <Button size="sm" onClick={raiseDispute} loading={disputeBusy} disabled={disputeMsg.trim().length < 2}>
+                    {disputeKind === "correction" ? "Request correction" : "Raise a question"}
+                  </Button>
+                  <p className="text-[11px] text-muted">A question or correction request does not change any balance. Edit the expense separately if the group agrees.</p>
+                </div>
+              )}
+            </div>
+
+            <ExpenseCommentsSection expenseId={selected.id} members={detail.members} />
 
             <div className="flex flex-wrap gap-2">
               {detail.role !== "viewer" && (

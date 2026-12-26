@@ -16,6 +16,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       progress: detail.progress,
       members: detail.members,
       currency: detail.trip.baseCurrency,
+      explanation: detail.myExplanation,
     });
   } catch (err) {
     return handleApiError(err);

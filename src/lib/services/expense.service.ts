@@ -3,11 +3,21 @@ import { ApiError } from "@/lib/api";
 import { newId, nowIso } from "@/lib/store";
 import { assertPayerTotal, splitEqual, splitExact, splitItemWise, splitPercentage, splitShares } from "@/lib/calculations/split-engine";
 import { formatMoney } from "@/lib/calculations/money";
-import type { Allocation, DbShape, ExpenseRecord, TripMemberRecord, TripRecord, UserRecord } from "@/types";
+import type { Allocation, DbShape, ExpenseAuditChange, ExpenseRecord, TripMemberRecord, TripRecord, UserRecord } from "@/types";
 import type { ExpenseInput } from "@/lib/validations/schemas";
 import type { ExpensePreview } from "@/types/api";
 import { addActivity, notifyUsers, tripUserIds } from "./activity.service";
 import { awardXp, refreshAchievements } from "./achievement.service";
+import { findPossibleDuplicates, recordExpenseAudit } from "./expense-extras.service";
+
+function describeAllocations(allocs: Allocation[], members: TripMemberRecord[], currency: string): string {
+  const nameOf = (id: string) => members.find((m) => m.id === id)?.displayName ?? "Unknown";
+  return [...allocs]
+    .filter((a) => a.amountMinor !== 0)
+    .map((a) => `${nameOf(a.memberId)} ${formatMoney(a.amountMinor, currency)}`)
+    .sort()
+    .join(", ");
+}
 
 function requireActiveMembers(ids: string[], members: TripMemberRecord[], label: string): void {
   const active = new Set(members.filter((m) => m.status === "active").map((m) => m.id));
@@ -108,6 +118,7 @@ export function previewExpense(db: DbShape, trip: TripRecord, currentMember: Tri
     rows,
     totalPaid: payers.reduce((s, p) => s + p.amountMinor, 0),
     totalSplit: splits.reduce((s, p) => s + p.amountMinor, 0),
+    duplicateOf: findPossibleDuplicates(db, trip.id, input),
   };
 }
 
@@ -167,6 +178,9 @@ export function createExpenseRecord(
     idempotencyKey: input.idempotencyKey,
   };
   db.expenses.push(expense);
+  recordExpenseAudit(db, expense, "created", currentMember.id, [
+    { field: "expense", from: "", to: `${expense.title} ${formatMoney(expense.amountMinor, trip.baseCurrency)}` },
+  ], { at: now });
 
   if (trip.status === "upcoming") {
     trip.status = "active";
@@ -232,6 +246,23 @@ export function updateExpenseRecord(
     if (expense.personalMemberId !== currentMember.id) throw new ApiError("FORBIDDEN", "Private expense cannot be shared.", 403);
   }
   const before = { amountMinor: expense.amountMinor, title: expense.title };
+  // Full snapshot for the audit trail before any field changes.
+  const prev = {
+    title: expense.title,
+    amountMinor: expense.amountMinor,
+    categoryName: expense.categoryName,
+    splitMethod: expense.splitMethod,
+    payers: expense.payers,
+    splits: expense.splits,
+    notes: expense.notes,
+    date: expense.date,
+    isPrivate: expense.isPrivate,
+    items: expense.items,
+    taxMinor: expense.taxMinor ?? 0,
+    tipMinor: expense.tipMinor ?? 0,
+    discountMinor: expense.discountMinor ?? 0,
+    receiptName: expense.receiptName ?? null,
+  };
   expense.title = input.title.trim();
   expense.amountMinor = input.amountMinor;
   expense.categoryName = input.categoryName || "Miscellaneous";
@@ -251,6 +282,31 @@ export function updateExpenseRecord(
   expense.version += 1;
   expense.updatedAt = nowIso();
   trip.updatedAt = expense.updatedAt;
+
+  const changes: ExpenseAuditChange[] = [];
+  const cur = trip.baseCurrency;
+  const add = (field: string, from: string, to: string) => {
+    if (from !== to) changes.push({ field, from, to });
+  };
+  add("title", prev.title, expense.title);
+  add("amount", formatMoney(prev.amountMinor, cur), formatMoney(expense.amountMinor, cur));
+  add("category", prev.categoryName, expense.categoryName);
+  add("split method", prev.splitMethod, expense.splitMethod);
+  add("paid by", describeAllocations(prev.payers, members, cur), describeAllocations(expense.payers, members, cur));
+  add("split between", describeAllocations(prev.splits, members, cur), describeAllocations(expense.splits, members, cur));
+  add("notes", prev.notes, expense.notes);
+  add("date", prev.date, expense.date);
+  add("visibility", prev.isPrivate ? "private" : "shared", expense.isPrivate ? "private" : "shared");
+  add("tax", formatMoney(prev.taxMinor, cur), formatMoney(expense.taxMinor ?? 0, cur));
+  add("tip", formatMoney(prev.tipMinor, cur), formatMoney(expense.tipMinor ?? 0, cur));
+  add("discount", formatMoney(prev.discountMinor, cur), formatMoney(expense.discountMinor ?? 0, cur));
+  add(
+    "items",
+    (prev.items ?? []).map((i) => `${i.name} ${formatMoney(i.amountMinor, cur)}`).join(", "),
+    (expense.items ?? []).map((i) => `${i.name} ${formatMoney(i.amountMinor, cur)}`).join(", "),
+  );
+  add("receipt", prev.receiptName ?? "", expense.receiptName ?? "");
+  recordExpenseAudit(db, expense, "updated", currentMember.id, changes, { reason: input.editReason, at: expense.updatedAt });
 
   if (!isPrivate) {
     const delta =
@@ -282,6 +338,9 @@ export function deleteExpenseRecord(
   expense.deletedAt = nowIso();
   expense.updatedAt = expense.deletedAt;
   trip.updatedAt = expense.deletedAt;
+  recordExpenseAudit(db, expense, "deleted", currentMember.id, [
+    { field: "expense", from: `${expense.title} ${formatMoney(expense.amountMinor, trip.baseCurrency)}`, to: "Deleted" },
+  ], { at: expense.deletedAt });
   if (!expense.isPrivate) {
     addActivity(db, trip.id, "expense_deleted", currentMember.id, `deleted ${expense.categoryEmoji} ${expense.title}`, "🗑️");
   }

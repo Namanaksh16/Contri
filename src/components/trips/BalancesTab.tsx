@@ -1,20 +1,60 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { Avatar, Badge, Card, Progress, Segmented } from "@/components/ui/primitives";
-import { formatMoney } from "@/lib/calculations/money";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, CheckCircle2, HelpCircle, Sparkles } from "lucide-react";
+import { Avatar, Badge, Button, Card, Input, Modal, Progress, Segmented } from "@/components/ui/primitives";
+import { useToast } from "@/components/providers";
+import { apiPost, errorMessage } from "@/lib/client/api";
+import { formatMoney, parseAmountToMinor } from "@/lib/calculations/money";
 import { describeBalance } from "@/lib/calculations/balance-engine";
-import type { TripDetail } from "@/types/api";
+import type { PayerSuggestion, TripDetail } from "@/types/api";
 
 type View = "cards" | "flow" | "table";
 
 export function BalancesTab({ detail }: { detail: TripDetail }) {
   const [view, setView] = useState<View>("cards");
   const [onlyMine, setOnlyMine] = useState(false);
+  const [explainOpen, setExplainOpen] = useState(false);
+  const [sgAmount, setSgAmount] = useState("");
+  const [sgParts, setSgParts] = useState<string[]>(() => detail.members.filter((m) => m.status === "active").map((m) => m.id));
+  const [sgLoading, setSgLoading] = useState(false);
+  const [sgResult, setSgResult] = useState<PayerSuggestion | null>(null);
+  const [sgError, setSgError] = useState<string | null>(null);
+  const { toast } = useToast();
   const currency = detail.trip.baseCurrency;
   const fmt = (m: number) => formatMoney(m, currency);
   const me = detail.currentMemberId;
+  const ex = detail.myExplanation;
+
+  async function askWhoPays() {
+    setSgError(null);
+    let amountMinor = 0;
+    try {
+      amountMinor = parseAmountToMinor(sgAmount || "0");
+    } catch {
+      setSgError("Enter a valid amount.");
+      return;
+    }
+    if (amountMinor <= 0) {
+      setSgError("Enter an amount more than zero.");
+      return;
+    }
+    if (sgParts.length === 0) {
+      setSgError("Pick at least one participant.");
+      return;
+    }
+    setSgLoading(true);
+    try {
+      const res = await apiPost<PayerSuggestion>(`/api/trips/${detail.trip.id}/suggest-payer`, { amountMinor, participantIds: sgParts });
+      setSgResult(res.data);
+    } catch (err) {
+      const message = errorMessage(err);
+      setSgError(message);
+      toast(message, "error");
+    } finally {
+      setSgLoading(false);
+    }
+  }
 
   const totalPaid = detail.balances.reduce((s, b) => s + b.paidMinor, 0);
   const members = useMemo(
@@ -37,11 +77,68 @@ export function BalancesTab({ detail }: { detail: TripDetail }) {
             { value: "table", label: "Table" },
           ]}
         />
-        <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[13px]">
-          <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} className="h-4 w-4 accent-[var(--brand-forest)]" />
-          Only show what involves me
-        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[13px]">
+            <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} className="h-4 w-4 accent-[var(--brand-forest)]" />
+            Only show what involves me
+          </label>
+          <Button size="sm" variant="outline" onClick={() => setExplainOpen(true)}>
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden /> Explain my balance
+          </Button>
+        </div>
       </div>
+
+      {/* ---------- Who should pay next (hypothetical, never saves) ---------- */}
+      <Card className="p-4">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-brand-forest" aria-hidden />
+          <p className="text-sm font-semibold">Who should pay next?</p>
+        </div>
+        <p className="mt-1 text-[12px] text-muted">Try a hypothetical bill. Contri checks the current balances and suggests a payer. Nothing is saved.</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-[140px_1fr_auto] sm:items-end">
+          <div>
+            <label htmlFor="sg-amount" className="text-[11px] font-medium text-muted">Bill amount ({currency})</label>
+            <Input id="sg-amount" value={sgAmount} onChange={(e) => setSgAmount(e.target.value.replace(/[^\d.,]/g, ""))} inputMode="decimal" placeholder="0" className="mt-1 h-10" />
+          </div>
+          <div>
+            <p className="text-[11px] font-medium text-muted">Split between</p>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {detail.members.filter((m) => m.status === "active").map((m) => {
+                const on = sgParts.includes(m.id);
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setSgParts((prev) => (on ? prev.filter((x) => x !== m.id) : [...prev, m.id]))}
+                    className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${on ? "border-brand-forest bg-brand-forest text-paper" : "border-line bg-surface-3/50 text-muted hover:text-fg"}`}
+                  >
+                    {m.displayName}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <Button size="sm" onClick={askWhoPays} loading={sgLoading} className="h-10">Suggest a payer</Button>
+        </div>
+        {sgError && <p className="mt-2 text-[12px] text-brand-coral" role="alert">{sgError}</p>}
+        {sgResult && (
+          <div className="mt-3 rounded-xl border border-dashed border-line bg-surface p-3" aria-live="polite">
+            <p className="text-[13px] font-medium">
+              {sgResult.recommendedMemberId ? `Suggested payer: ${detail.members.find((m) => m.id === sgResult.recommendedMemberId)?.displayName ?? "—"}` : "No suggestion available."}
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-muted">{sgResult.note}</p>
+            <ul className="mt-2 space-y-1.5">
+              {sgResult.projections.slice(0, 3).map((p) => (
+                <li key={p.memberId} className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <span>If <span className="font-medium text-fg">{p.name}</span> pays {fmt(sgResult.amountMinor)}</span>
+                  <span className="num text-muted">{p.planCount} payment{p.planCount === 1 ? "" : "s"} · largest balance {fmt(p.maxAbsNetMinor)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
 
       {allSquare && (
         <Card className="flex items-center gap-3 border-brand-green/25 bg-[var(--positive-soft)] py-4">
@@ -222,6 +319,88 @@ export function BalancesTab({ detail }: { detail: TripDetail }) {
           </table>
         </Card>
       )}
+
+      {/* ---------- Explain my balance ---------- */}
+      <Modal
+        open={explainOpen}
+        onClose={() => setExplainOpen(false)}
+        title="Explain my balance"
+        subtitle={`${ex.memberName} · ${detail.trip.name}`}
+        maxWidth="max-w-xl"
+      >
+        <div className="space-y-5">
+          <p className="text-[13px] leading-relaxed text-muted">
+            Every line below comes from your trip&apos;s saved expenses and payments. Pending payments are shown separately and do not change your confirmed balance.
+          </p>
+
+          <div>
+            <p className="eyebrow">Expenses you paid for or shared</p>
+            {ex.expenses.length === 0 ? (
+              <p className="mt-2 text-[13px] text-muted">No shared expenses involve you yet.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-line rounded-xl border border-line bg-surface-2">
+                {ex.expenses.map((row) => (
+                  <li key={row.expenseId} className="px-3.5 py-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-medium">{row.categoryEmoji} {row.title}</p>
+                        <p className="text-[11px] text-muted">
+                          You paid <span className="num">{fmt(row.paidMinor)}</span> · your share <span className="num">{fmt(row.shareMinor)}</span>
+                        </p>
+                      </div>
+                      <span className={`num shrink-0 text-[13px] font-semibold ${row.netMinor > 0 ? "text-brand-green" : row.netMinor < 0 ? "text-brand-coral" : "text-muted"}`}>
+                        {row.netMinor > 0 ? "+" : row.netMinor < 0 ? "−" : ""}{fmt(Math.abs(row.netMinor))}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <dl className="space-y-1.5 rounded-xl border border-line bg-surface p-3.5 text-[13px]">
+            <div className="flex justify-between gap-3"><dt className="text-muted">Paid for shared bills</dt><dd className="num font-medium">+{fmt(ex.paidMinor)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Your share of shared bills</dt><dd className="num font-medium">−{fmt(ex.shareMinor)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Confirmed payments you sent</dt><dd className="num font-medium">+{fmt(ex.sentMinor)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-muted">Confirmed payments you received</dt><dd className="num font-medium">−{fmt(ex.receivedMinor)}</dd></div>
+            <div className="flex justify-between gap-3 border-t border-line pt-1.5">
+              <dt className="font-semibold">Final confirmed balance</dt>
+              <dd className={`num font-display text-base font-semibold ${ex.netMinor > 0 ? "text-brand-green" : ex.netMinor < 0 ? "text-brand-coral" : "text-muted"}`}>
+                {ex.netMinor > 0 ? "+" : ex.netMinor < 0 ? "−" : ""}{fmt(Math.abs(ex.netMinor))} {ex.netMinor > 0 ? "to receive" : ex.netMinor < 0 ? "to pay" : "square"}
+              </dd>
+            </div>
+          </dl>
+
+          {(ex.settlementsSent.length > 0 || ex.settlementsReceived.length > 0) && (
+            <div>
+              <p className="eyebrow">Confirmed payments</p>
+              <ul className="mt-2 space-y-1.5 text-[13px]">
+                {ex.settlementsSent.map((s) => (
+                  <li key={s.settlementId} className="flex justify-between gap-3"><span>Sent to {s.name}</span><span className="num">{fmt(s.amountMinor)}</span></li>
+                ))}
+                {ex.settlementsReceived.map((s) => (
+                  <li key={s.settlementId} className="flex justify-between gap-3"><span>Received from {s.name}</span><span className="num">{fmt(s.amountMinor)}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {(ex.pendingSent.length > 0 || ex.pendingReceived.length > 0) && (
+            <div className="rounded-xl border border-line bg-[color-mix(in_srgb,var(--warning)_10%,var(--surface-2))] p-3.5">
+              <p className="text-[12px] font-semibold text-fg">Pending payments (not included in the balance)</p>
+              <ul className="mt-2 space-y-1.5 text-[13px]">
+                {ex.pendingSent.map((s) => (
+                  <li key={s.settlementId} className="flex justify-between gap-3"><span>You recorded {fmt(s.amountMinor)} to {s.name} · waiting for confirmation</span><span className="num text-muted">{fmt(s.amountMinor)}</span></li>
+                ))}
+                {ex.pendingReceived.map((s) => (
+                  <li key={s.settlementId} className="flex justify-between gap-3"><span>{s.name} says they paid you · waiting for your confirmation</span><span className="num text-muted">{fmt(s.amountMinor)}</span></li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[12px] text-muted">Pending sent: <span className="num">{fmt(ex.pendingSentMinor)}</span> · pending to confirm: <span className="num">{fmt(ex.pendingReceivedMinor)}</span></p>
+            </div>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

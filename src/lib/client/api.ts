@@ -53,6 +53,10 @@ export async function apiPatch<T>(url: string, body: unknown): Promise<ApiResult
   return request<T>(url, { method: "PATCH", body: JSON.stringify(body) });
 }
 
+export async function apiPut<T>(url: string, body: unknown): Promise<ApiResult<T>> {
+  return request<T>(url, { method: "PUT", body: JSON.stringify(body) });
+}
+
 export async function apiDelete<T>(url: string): Promise<ApiResult<T>> {
   return request<T>(url, { method: "DELETE" });
 }

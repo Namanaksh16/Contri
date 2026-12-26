@@ -4,6 +4,7 @@ import { readDbAsync, withDbAsync } from "@/lib/store";
 import { expenseInputSchema } from "@/lib/validations/schemas";
 import { getTripAccess } from "@/lib/services/trip.service";
 import { canEditExpense, deleteExpenseRecord, updateExpenseRecord } from "@/lib/services/expense.service";
+import { listDisputes, listExpenseAudits } from "@/lib/services/expense-extras.service";
 import type { DbShape } from "@/types";
 
 type Ctx = { params: Promise<{ expenseId: string }> };
@@ -28,7 +29,14 @@ export async function GET(_req: Request, ctx: Ctx) {
     const versions = db.activities
       .filter((a) => a.tripId === trip.id && (a.type === "expense_added" || a.type === "expense_updated" || a.type === "expense_deleted"))
       .slice(0, 20);
-    return ok({ expense, members, canEdit: canEditExpense(trip, member, expense), history: versions });
+    return ok({
+      expense,
+      members,
+      canEdit: canEditExpense(trip, member, expense),
+      history: versions,
+      audit: listExpenseAudits(db, expense.id),
+      disputes: listDisputes(db, trip, member, expense),
+    });
   } catch (err) {
     return handleApiError(err);
   }

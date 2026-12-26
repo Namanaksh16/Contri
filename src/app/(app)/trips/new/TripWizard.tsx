@@ -170,6 +170,38 @@ export default function TripWizardPage() {
             {step === 0 && (
               <div className="space-y-4">
                 <div>
+                  <Label>Quick start templates</Label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { label: "Weekend Goa", emoji: "🏖️", name: "Goa Weekend", destination: "Goa", durationMode: "overnight" as const, tripType: "beach" as const, cover: "beach", budget: "15000" },
+                      { label: "Mountain Road Trip", emoji: "🏔️", name: "Hill Station Drive", destination: "Manali", durationMode: "overnight" as const, tripType: "mountain" as const, cover: "mountains", budget: "20000" },
+                      { label: "Flatmates Monthly", emoji: "🏠", name: "Flat Expenses", destination: "Home", durationMode: "overnight" as const, tripType: "custom" as const, cover: "city", budget: "25000" },
+                      { label: "Dinner & Drinks", emoji: "🍻", name: "Squad Hangout", destination: "City", durationMode: "single" as const, tripType: "food" as const, cover: "night", budget: "4000" },
+                    ].map((tpl) => (
+                      <button
+                        key={tpl.label}
+                        type="button"
+                        onClick={() => {
+                          setName(tpl.name);
+                          setDestination(tpl.destination);
+                          setDurationMode(tpl.durationMode);
+                          setTripType(tpl.tripType);
+                          setEmoji(tpl.emoji);
+                          setCover(tpl.cover);
+                          setBudget(tpl.budget);
+                          if (tpl.durationMode === "single") {
+                            setEndDate(startDate);
+                          }
+                        }}
+                        className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2 text-left text-xs font-medium transition hover:border-brand-lime/50 hover:bg-surface-3"
+                      >
+                        <span className="text-base">{tpl.emoji}</span>
+                        <span className="truncate">{tpl.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
                   <Label>Trip duration</Label>
                   <div className="grid grid-cols-2 gap-3">
                     <button

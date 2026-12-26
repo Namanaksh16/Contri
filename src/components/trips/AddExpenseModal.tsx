@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import confetti from "canvas-confetti";
-import { MapPin, Mic, Plus, Trash2, Wand2, Zap } from "lucide-react";
+import { AlertTriangle, ChevronDown, MapPin, MessageSquare, Mic, Plus, Trash2, Wand2, Zap } from "lucide-react";
 import { Avatar, Button, FieldError, Input, Label, Modal, Segmented, Select, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiPatch, apiPost, errorMessage } from "@/lib/client/api";
+import { enqueueOfflineExpense } from "@/lib/client/offline-queue";
 import { formatMoney, parseAmountToMinor } from "@/lib/calculations/money";
 import { DEFAULT_CATEGORIES } from "@/lib/constants/categories";
 import { todayInput } from "@/lib/utils";
-import { QUICK_CONTRI_EXAMPLES } from "@/lib/quick-contri/parser";
+import { parseWhatsAppImport, QUICK_CONTRI_EXAMPLES, type QuickContriPreview } from "@/lib/quick-contri/parser";
 import type { ExpensePreview, TripDetail } from "@/types/api";
 import type { ExpenseRecord, SplitMethod } from "@/types";
 
@@ -42,6 +43,13 @@ function minorFromInput(v: string): number | null {
 
 function majorString(minor: number): string {
   return minor % 100 === 0 ? String(minor / 100) : (minor / 100).toFixed(2);
+}
+
+function isoToLocalInput(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return todayInput();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function AddExpenseModal({
@@ -91,7 +99,13 @@ export function AddExpenseModal({
   const [quickText, setQuickText] = useState("");
   const [quickWarnings, setQuickWarnings] = useState<string[]>([]);
   const [quickLoading, setQuickLoading] = useState(false);
+  const [quickConfidence, setQuickConfidence] = useState<"high" | "medium" | "low" | null>(null);
   const [listening, setListening] = useState(false);
+  const [editReason, setEditReason] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState("");
+  const [drafts, setDrafts] = useState<{ raw: string; preview: QuickContriPreview; selected: boolean }[]>([]);
+  const [importBusy, setImportBusy] = useState(false);
   const idempotencyKey = useRef(crypto.randomUUID());
 
   const reset = useCallback(() => {
@@ -118,6 +132,10 @@ export function AddExpenseModal({
     setFormError(null);
     setQuickText("");
     setQuickWarnings([]);
+    setQuickConfidence(null);
+    setEditReason("");
+    setImportText("");
+    setDrafts([]);
     idempotencyKey.current = crypto.randomUUID();
   }, [me, members]);
 
@@ -242,46 +260,103 @@ export function AddExpenseModal({
     setQuickText(text);
   }
 
+  /** Fill the editable form from a parsed Quick Contri preview. Never saves. */
+  function applyParsedPreview(p: QuickContriPreview, warnings: string[] = p.warnings) {
+    setTitle(p.title === "Expense" ? "" : p.title);
+    setAmount(p.amountMinor ? majorString(p.amountMinor) : "");
+    setCategoryName(p.categoryName);
+    setMethod("equal");
+    setParticipants(p.participantIds.length ? p.participantIds : members.map((m) => m.id));
+    if (p.date) setDate(isoToLocalInput(p.date));
+    if (p.payerAllocations.length > 1) {
+      setMultiPayer(true);
+      setPayerAmounts(Object.fromEntries(p.payerAllocations.map((a) => [a.memberId, majorString(a.amountMinor)])));
+    } else {
+      setMultiPayer(false);
+      setSinglePayer(p.payerIds[0] ?? me);
+      setPayerAmounts({});
+    }
+    setQuickWarnings(warnings);
+    setQuickConfidence(p.confidence);
+  }
+
   async function parseQuick() {
     if (!quickText.trim()) return;
     setQuickLoading(true);
     setQuickWarnings([]);
     try {
-      const res = await apiPost<{
-        title: string;
-        amountMinor: number | null;
-        categoryName: string;
-        categoryEmoji: string;
-        payerIds: string[];
-        participantIds: string[];
-        warnings: string[];
-      }>("/api/expenses/parse", { tripId: trip.id, text: quickText });
+      const res = await apiPost<QuickContriPreview>("/api/expenses/parse", { tripId: trip.id, text: quickText });
       const p = res.data;
-      setTitle(p.title === "Expense" ? "" : p.title);
-      setAmount(p.amountMinor ? majorString(p.amountMinor) : "");
-      setCategoryName(p.categoryName);
-      setMethod("equal");
-      setParticipants(p.participantIds.length ? p.participantIds : members.map((m) => m.id));
-      const parsedAmount = p.amountMinor;
-      if (p.payerIds.length > 1 && parsedAmount) {
-        setMultiPayer(true);
-        const each = Math.floor(parsedAmount / p.payerIds.length);
-        const newMap: Record<string, string> = {};
-        p.payerIds.forEach((id, i) => {
-          newMap[id] = majorString(i === 0 ? parsedAmount - each * (p.payerIds.length - 1) : each);
-        });
-        setPayerAmounts(newMap);
-      } else {
-        setMultiPayer(false);
-        setSinglePayer(p.payerIds[0] ?? me);
-      }
+      applyParsedPreview(p);
       setMode("form");
-      setQuickWarnings(p.warnings);
       toast(p.warnings.length ? "Preview loaded. Check the warnings and edit before saving." : "Preview loaded. Check everything before saving.", p.warnings.length ? "info" : "success");
     } catch (err) {
       toast(errorMessage(err), "error");
     } finally {
       setQuickLoading(false);
+    }
+  }
+
+  function findImportDrafts() {
+    if (!importText.trim()) return;
+    const found = parseWhatsAppImport(importText, members.map((m) => ({ id: m.id, name: m.displayName })), me, members.map((m) => m.id));
+    setDrafts(found.map((d) => ({ ...d, selected: true })));
+    if (found.length === 0) toast("No expenses found in that text. Try one bill per line.", "info");
+  }
+
+  function reviewDraft(index: number) {
+    const d = drafts[index];
+    if (!d) return;
+    applyParsedPreview(d.preview);
+    setMode("form");
+    toast("Draft loaded in the form. Check every field before saving.");
+  }
+
+  async function saveSelectedDrafts() {
+    const chosen = drafts.filter((d) => d.selected);
+    if (chosen.length === 0) return;
+    setImportBusy(true);
+    let saved = 0;
+    let skipped = 0;
+    try {
+      for (const d of chosen) {
+        const p = d.preview;
+        if (!p.amountMinor || p.payerAllocations.length === 0 || p.participantIds.length === 0) {
+          skipped += 1;
+          continue;
+        }
+        try {
+          await apiPost(`/api/trips/${trip.id}/expenses`, {
+            title: p.title === "Expense" ? "Imported expense" : p.title,
+            amountMinor: p.amountMinor,
+            categoryName: p.categoryName,
+            categoryEmoji: p.categoryEmoji,
+            splitMethod: "equal",
+            paidBy: p.payerAllocations,
+            splitBetween: p.participantIds,
+            notes: `Imported from chat: “${d.raw.slice(0, 180)}”`,
+            date: p.date,
+            isPrivate: false,
+            idempotencyKey: crypto.randomUUID(),
+          });
+          saved += 1;
+        } catch {
+          skipped += 1;
+        }
+      }
+      toast(
+        skipped > 0
+          ? `Saved ${saved} draft${saved === 1 ? "" : "s"}. ${skipped} need a manual check in the form.`
+          : `Saved ${saved} draft${saved === 1 ? "" : "s"}.`,
+        saved > 0 ? "success" : "error",
+      );
+      if (saved > 0) {
+        idempotencyKey.current = crypto.randomUUID();
+        onSaved();
+        onClose();
+      }
+    } finally {
+      setImportBusy(false);
     }
   }
 
@@ -334,14 +409,39 @@ export function AddExpenseModal({
     }
     setSaving(true);
     try {
-      const body = { ...payload, idempotencyKey: idempotencyKey.current };
+      const body = {
+        ...payload,
+        idempotencyKey: idempotencyKey.current,
+        ...(editing && editReason.trim() ? { editReason: editReason.trim() } : {}),
+      };
       if (editing) {
         await apiPatch<ExpenseRecord>(`/api/expenses/${editing.id}`, body);
         toast("Expense updated. Balances recalculated.");
       } else {
-        await apiPost<ExpenseRecord>(`/api/trips/${trip.id}/expenses`, body);
-        toast("Damage recorded successfully 💸");
-        if (!payload.isPrivate) confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#D4F568", "#164B36", "#B08A3E", "#F7F6F2"] });
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          enqueueOfflineExpense({ tripId: trip.id, title: title.trim(), body });
+          toast("Saved offline. Will sync automatically when back online.", "info");
+          idempotencyKey.current = crypto.randomUUID();
+          onClose();
+          return;
+        }
+        try {
+          await apiPost<ExpenseRecord>(`/api/trips/${trip.id}/expenses`, body);
+          toast("Damage recorded successfully 💸");
+          if (!payload.isPrivate) confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#D4F568", "#164B36", "#B08A3E", "#F7F6F2"] });
+        } catch (postErr) {
+          const isNetErr =
+            postErr instanceof TypeError ||
+            (typeof postErr === "object" && postErr !== null && "code" in postErr && (postErr as { code?: string }).code === "NETWORK_ERROR");
+          if (typeof navigator !== "undefined" && (!navigator.onLine || isNetErr)) {
+            enqueueOfflineExpense({ tripId: trip.id, title: title.trim(), body });
+            toast("Saved offline. Will sync automatically when back online.", "info");
+            idempotencyKey.current = crypto.randomUUID();
+            onClose();
+            return;
+          }
+          throw postErr;
+        }
       }
       idempotencyKey.current = crypto.randomUUID();
       onSaved();
@@ -406,11 +506,84 @@ export function AddExpenseModal({
               ))}
             </div>
           </div>
+          {quickConfidence && (
+            <p className="text-xs text-muted">
+              Confidence: <span className={quickConfidence === "high" ? "font-semibold text-brand-green" : quickConfidence === "medium" ? "font-semibold text-amber-300" : "font-semibold text-brand-coral"}>{quickConfidence}</span>
+            </p>
+          )}
           {quickWarnings.length > 0 && (
             <ul className="list-disc space-y-1 rounded-2xl bg-brand-amber/10 px-5 py-3 text-xs text-amber-300">
               {quickWarnings.map((w) => <li key={w}>{w}</li>)}
             </ul>
           )}
+
+          {/* Paste a group chat: each detected bill becomes a separate draft */}
+          <div className="rounded-xl border border-line bg-surface">
+            <button
+              type="button"
+              onClick={() => setImportOpen((v) => !v)}
+              aria-expanded={importOpen}
+              className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left text-[13px] font-medium"
+            >
+              <span className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-brand-forest" aria-hidden /> Paste a chat (WhatsApp, etc.)</span>
+              <ChevronDown className={`h-4 w-4 text-muted transition-transform ${importOpen ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+            {importOpen && (
+              <div className="space-y-3 border-t border-line px-3.5 py-3">
+                <p className="text-xs leading-relaxed text-muted">
+                  Copy messages from your group chat and paste them here. Contri finds possible bills and makes one draft per bill. Nothing is saved until you confirm.
+                </p>
+                <Textarea
+                  value={importText}
+                  onChange={(e) => setImportText(e.target.value)}
+                  placeholder={"Rahul: Paid 1200 for dinner for everyone\nPriya: I paid 400 for cab between me and Aryan"}
+                  className="min-h-[96px] text-[13px]"
+                  aria-label="Pasted chat messages"
+                />
+                <Button type="button" variant="outline" size="sm" onClick={findImportDrafts}>
+                  <MessageSquare className="h-3.5 w-3.5" /> Find expenses in chat
+                </Button>
+                {drafts.length > 0 && (
+                  <div className="space-y-2">
+                    {drafts.map((d, i) => {
+                      const p = d.preview;
+                      const canSave = Boolean(p.amountMinor) && p.payerAllocations.length > 0 && p.participantIds.length > 0;
+                      return (
+                        <div key={`${d.raw}-${i}`} className="rounded-lg border border-line bg-surface-2 p-2.5">
+                          <div className="flex items-start gap-2">
+                            <input
+                              type="checkbox"
+                              checked={d.selected}
+                              onChange={(e) => setDrafts((list) => list.map((x, xi) => (xi === i ? { ...x, selected: e.target.checked } : x)))}
+                              className="mt-1 h-4 w-4 accent-[var(--brand-forest)]"
+                              aria-label={`Include draft: ${d.raw}`}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-[12px] text-muted">“{d.raw}”</p>
+                              <p className="mt-0.5 text-[13px] font-medium">
+                                {p.amountMinor ? formatMoney(p.amountMinor, currency) : "No amount"} · {p.payerIds.map((id) => members.find((m) => m.id === id)?.displayName ?? "?").join(" + ") || "No payer"} · {p.participantIds.length} people
+                              </p>
+                              <p className="text-[11px] text-muted">{new Date(p.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · {p.categoryName} · confidence {p.confidence}</p>
+                              {p.warnings.length > 0 && (
+                                <ul className="mt-1 list-disc pl-4 text-[11px] text-amber-300">{p.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+                              )}
+                            </div>
+                            <button type="button" onClick={() => reviewDraft(i)} className="shrink-0 rounded-lg px-2 py-1 text-[12px] font-semibold text-brand-forest hover:bg-surface-3">
+                              Open
+                            </button>
+                          </div>
+                          {!canSave && <p className="mt-1 pl-6 text-[11px] text-brand-coral">Needs a payer or amount. Use Open to fix it in the form.</p>}
+                        </div>
+                      );
+                    })}
+                    <Button type="button" size="sm" onClick={saveSelectedDrafts} loading={importBusy} disabled={!drafts.some((d) => d.selected)}>
+                      Save selected drafts ({drafts.filter((d) => d.selected).length})
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <div className="space-y-5">
@@ -739,6 +912,26 @@ export function AddExpenseModal({
               <p className="mt-2 text-sm text-muted">Enter an amount to see who owes what.</p>
             )}
           </div>
+
+          {preview?.duplicateOf && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-line bg-[color-mix(in_srgb,var(--warning)_12%,var(--surface-2))] p-3" role="status">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden />
+              <div className="text-[13px] leading-relaxed">
+                <p className="font-semibold">Possible duplicate</p>
+                <p className="text-muted">
+                  This trip already has “{preview.duplicateOf.title}” for {formatMoney(preview.duplicateOf.amountMinor, currency)} on {new Date(preview.duplicateOf.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. {preview.duplicateOf.reason} If this is a separate bill, you can still save it.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {editing && (
+            <div>
+              <Label htmlFor="edit-reason">Reason for this edit (optional)</Label>
+              <Input id="edit-reason" value={editReason} onChange={(e) => setEditReason(e.target.value)} placeholder="For example: added the tip" maxLength={200} />
+              <p className="mt-1 text-[11px] text-muted">Saved in the expense history with your name and the changed fields.</p>
+            </div>
+          )}
 
           {formError && <FieldError>{formError}</FieldError>}
 

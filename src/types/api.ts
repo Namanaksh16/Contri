@@ -12,6 +12,68 @@ import type { MemberBalance } from "@/lib/calculations/balance-engine";
 import type { SettlementPlan } from "@/lib/calculations/debt-simplifier";
 import type { BudgetStatus } from "@/lib/calculations/budget-engine";
 
+export interface BalanceExplanationExpense {
+  expenseId: string;
+  title: string;
+  date: string;
+  categoryEmoji: string;
+  paidMinor: number;
+  shareMinor: number;
+  netMinor: number;
+}
+
+export interface BalanceExplanationSettlement {
+  settlementId: string;
+  name: string;
+  amountMinor: number;
+  date: string;
+  method: string;
+}
+
+export interface BalanceExplanation {
+  currency: string;
+  memberId: string;
+  memberName: string;
+  expenses: BalanceExplanationExpense[];
+  settlementsSent: BalanceExplanationSettlement[];
+  settlementsReceived: BalanceExplanationSettlement[];
+  pendingSent: BalanceExplanationSettlement[];
+  pendingReceived: BalanceExplanationSettlement[];
+  paidMinor: number;
+  shareMinor: number;
+  expenseNetMinor: number;
+  sentMinor: number;
+  receivedMinor: number;
+  netMinor: number;
+  pendingSentMinor: number;
+  pendingReceivedMinor: number;
+}
+
+export interface PayerProjection {
+  memberId: string;
+  name: string;
+  resultingBalances: { memberId: string; name: string; netMinor: number }[];
+  planCount: number;
+  totalTransferMinor: number;
+  maxAbsNetMinor: number;
+}
+
+export interface PayerSuggestion {
+  amountMinor: number;
+  participantIds: string[];
+  recommendedMemberId: string | null;
+  projections: PayerProjection[];
+  note: string;
+}
+
+export interface DuplicateCandidate {
+  expenseId: string;
+  title: string;
+  date: string;
+  amountMinor: number;
+  reason: string;
+}
+
 export interface TripDetail {
   trip: TripRecord;
   members: TripMemberRecord[];
@@ -33,6 +95,8 @@ export interface TripDetail {
   expenseCount: number;
   games: GameResultRecord[];
   pendingCount: number;
+  myExplanation: BalanceExplanation;
+  favorite?: boolean;
 }
 
 export interface TripSummary {
@@ -66,6 +130,7 @@ export interface ExpensePreview {
   rows: ExpensePreviewRow[];
   totalPaid: number;
   totalSplit: number;
+  duplicateOf?: DuplicateCandidate | null;
 }
 
 export interface ApiErrorShape {

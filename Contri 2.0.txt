@@ -1,0 +1,954 @@
+Act as a senior product designer, senior full-stack
+engineer, mobile UX specialist, database architect
+and financial software engineer.
+
+PROJECT:
+Contri
+
+Repository:
+https://github.com/Namanaksh16/Contri
+
+Tagline:
+"Good trips. Bad decisions. Clear accounts."
+
+OBJECTIVE
+==================================================
+
+Upgrade the EXISTING Contri application into a
+production-ready, mobile-first, premium social
+group-expense management and travel companion.
+
+This is an incremental upgrade of an existing
+application.
+
+DO NOT rebuild the project from scratch.
+DO NOT replace working features with mockups.
+DO NOT remove existing functionality.
+DO NOT introduce unnecessary dependencies.
+DO NOT change financial calculations for visual
+convenience.
+DO NOT create another generic SaaS dashboard.
+
+The application should feel like a social travel
+experience, not a traditional banking application.
+
+Retain Contri's original identity and existing
+architecture wherever practical.
+
+
+==================================================
+PHASE 0 — COMPLETE REPOSITORY AUDIT
+==================================================
+
+Before modifying code, inspect the complete repository.
+
+Read and understand:
+
+- Prompt.txt
+- README.md
+- package.json
+- src/app/
+- src/components/
+- src/lib/
+- src/types/
+- src/lib/calculations/
+- src/lib/services/
+- src/lib/quick-contri/
+- src/lib/store.ts
+- Supabase integration
+- Database migrations
+- Authentication implementation
+- Existing tests
+- API routes
+- Service workers
+- Deployment configuration
+- Environment variable requirements
+
+Create a feature inventory classifying each feature:
+
+1. Fully working.
+2. Partially implemented.
+3. Frontend only.
+4. Backend only.
+5. Broken.
+6. Missing.
+7. Requires external configuration.
+
+Do not assume README.md is fully up to date.
+
+Identify duplicate components, unused files,
+inconsistent styles, incomplete integrations,
+broken navigation and placeholder functionality.
+
+Check whether production deployment matches
+the current main branch when deployment access
+is available.
+
+Create an implementation plan before making
+changes.
+
+After the audit, begin implementing the phases
+incrementally. Do not stop after producing a plan.
+
+
+==================================================
+PHASE 1 — UNIFIED DESIGN SYSTEM
+==================================================
+
+The frontend currently contains a travel-inspired
+boarding-pass and receipt design.
+
+Preserve and improve this direction.
+
+Audit all styling classes, especially:
+
+- brand-forest
+- brand-green
+- shadow-pop
+- ticket
+- stamp
+- mono
+- eyebrow
+- route-line
+
+Ensure every referenced design token and custom
+utility actually exists and renders correctly.
+
+Create a consistent design system across the entire
+application, not just the landing page.
+
+DESIGN CONCEPT:
+A premium digital travel passport combined with
+a social expense tracker.
+
+VISUAL ELEMENTS:
+
+- Boarding-pass inspired trip cards.
+- Printed receipt inspired expense details.
+- Passport stamp inspired achievements.
+- Dashed separators.
+- Original destination illustrations.
+- Travel journal inspired timelines.
+- Monospaced financial figures.
+- Subtle paper textures where appropriate.
+- Colourful member avatars.
+- Friendly empty states.
+- Meaningful micro-interactions.
+- Clear visual hierarchy.
+- Consistent spacing.
+
+COLOUR SYSTEM:
+
+Midnight Ink: #101412
+Forest Green: #12543D
+Electric Lime: #C8FA64
+Warm Paper: #FAF8F1
+Soft Mint: #DDF5E7
+Coral: #FF7466
+Lavender: #C4B5FD
+Sunset Orange: #FFAC60
+
+Implement semantic design tokens for both dark
+and light themes.
+
+Adjust colours as necessary to achieve accessible
+contrast.
+
+TYPOGRAPHY:
+
+- Space Grotesk for display headings.
+- Plus Jakarta Sans or existing compatible body font.
+- Monospaced numerals for financial information.
+- Tabular numerals for balances.
+
+Avoid:
+
+- Excessive gradients.
+- Excessive glassmorphism.
+- Generic purple SaaS layouts.
+- Unnecessary floating decorations.
+- Excessive emojis.
+- Cards inside cards inside cards.
+- Huge unused whitespace.
+- Tiny financial text.
+- Animations that slow down common actions.
+
+Ensure accessible focus states, keyboard navigation,
+screen-reader labels and reduced-motion support.
+
+
+==================================================
+PHASE 2 — LANDING PAGE IMPROVEMENTS
+==================================================
+
+Use the headline:
+
+"Trips end.
+Friendships shouldn't."
+
+Subheadline:
+
+"Split bills, track expenses and settle up without
+turning your WhatsApp group into an accounting
+department."
+
+Keep the travel-inspired boarding-pass hero.
+
+Make the hero genuinely interactive.
+
+The user should be able to move through:
+
+1. Trip receipt.
+2. Expense breakdown.
+3. Individual balances.
+4. Simplified payment plan.
+5. Settled-up confirmation.
+
+Use mathematically consistent sample data.
+
+If only some expenses are displayed, clearly
+indicate that additional expenses exist.
+
+Implement a working Quick Contri playground.
+
+Allow visitors to type their own expense using
+English or Hinglish.
+
+Use the existing parser and calculation engine
+where possible.
+
+Include editable sample participants.
+
+Generate an interactive expense preview.
+
+Do not require authentication for the sandbox.
+Do not persist public playground expenses.
+Do not allow public playground inputs to access
+real user data.
+
+Add:
+
+- Interactive expense split demonstration.
+- Before/after debt simplification visualisation.
+- Trip Wrapped preview.
+- Clear feature explanations.
+- Realistic mobile product previews.
+- FAQ.
+- Working demo CTA.
+- Final conversion section.
+
+Do not use fake reviews, user counts or statistics.
+Do not advertise features that do not work.
+
+
+==================================================
+PHASE 3 — MOBILE-FIRST APPLICATION REDESIGN
+==================================================
+
+Redesign the entire authenticated application using
+the unified design system.
+
+DASHBOARD:
+
+- Personal greeting.
+- User avatar.
+- Notification centre.
+- Overall balance.
+- Total amount owed.
+- Total amount receivable.
+- Personal spending.
+- Active trip cards.
+- Recent activity.
+- Budget alerts.
+- Quick expense entry.
+- Favourite groups.
+- Upcoming trips.
+- Archived trips.
+
+Mobile bottom navigation:
+
+Home | Trips | Add | Activity | Profile
+
+The centre Add button should open a bottom sheet
+with:
+
+- Add expense.
+- Quick Contri.
+- Scan receipt.
+- Voice expense.
+- Record settlement.
+- Create trip.
+
+Only display actions that are actually supported.
+
+Desktop navigation should use a clean sidebar
+or equivalent responsive navigation.
+
+Avoid unnecessary page transitions.
+
+TRIP WORKSPACE:
+
+- Trip cover.
+- Trip name and destination.
+- Trip dates.
+- Member avatars.
+- Total spending.
+- Remaining budget.
+- Personal balance.
+- Quick actions.
+- Expense timeline.
+- Settlement summary.
+- Live activity.
+
+Organise detailed trip functionality into
+discoverable sections without overwhelming users.
+
+Ensure common actions take as few taps as possible.
+
+ADD EXPENSE:
+
+- Large amount field.
+- Numeric mobile keyboard.
+- Category selector.
+- Payer selector.
+- Participant selector.
+- Split method.
+- Live split preview.
+- Optional receipt.
+- Optional notes.
+- Expense date.
+- Duplicate warning.
+- Save confirmation.
+
+Keep advanced settings collapsed by default.
+
+Support all existing split methods.
+
+
+==================================================
+PHASE 4 — FINANCIAL CORRECTNESS AND RELIABILITY
+==================================================
+
+Preserve the existing financial calculation engine.
+
+Mandatory rules:
+
+- Store money using integer minor units.
+- Never use floating-point arithmetic for
+  monetary calculations.
+- Never trust client-submitted calculated balances.
+- All authoritative calculations must occur
+  server-side.
+- Preserve deterministic rounding.
+- Preserve existing multiple-payer functionality.
+- Preserve all existing split methods.
+- Preserve private expense isolation.
+- Preserve debt simplification.
+- Preserve pending settlement separation.
+- Pending settlements must never change confirmed
+  balances.
+- Preserve idempotency safeguards.
+
+Implement or improve:
+
+1. Explain My Balance.
+
+Display an itemised explanation containing:
+
+- Expense shares.
+- Amounts paid.
+- Confirmed settlements sent.
+- Confirmed settlements received.
+- Pending payments separately.
+- Final net balance.
+
+Every displayed amount must be traceable to
+authorised source records.
+
+2. Duplicate expense detection.
+
+Compare trip, amount, payer, date, merchant and
+description.
+
+Show a warning rather than automatically deleting
+or rejecting legitimate expenses.
+
+3. Expense audit history.
+
+Record:
+
+- Original expense.
+- Modified fields.
+- Previous amounts.
+- New amounts.
+- Actor.
+- Timestamp.
+- Reason when provided.
+
+4. Expense disputes.
+
+Allow authorised participants to:
+
+- Question an expense.
+- Request a correction.
+- Reply.
+- Resolve the dispute.
+
+A dispute alone must not modify financial balances.
+
+5. Who Should Pay Next.
+
+Use existing balances and a hypothetical expense
+to recommend a suitable payer.
+
+Display the projected balance impact.
+
+Never automatically create an expense or payment.
+
+
+==================================================
+PHASE 5 — QUICK CONTRI 2.0
+==================================================
+
+Extend the existing Quick Contri functionality.
+
+Support inputs such as:
+
+"Rahul ne 2500 petrol ke diye"
+
+"Priya paid 1200 for pizza split between
+Naman, Rahul and Priya"
+
+"Yesterday Naman paid 4500 for the hotel"
+
+"Rahul aur Priya ne 1000 each diye"
+
+"500 cab only for me and Rahul"
+
+Handle:
+
+- English.
+- Hindi where supported.
+- Hinglish.
+- Multiple payers.
+- Selected participants.
+- Relative dates.
+- Categories.
+- Ambiguous names.
+- Missing information.
+- Unsupported expressions.
+
+Always show an editable preview.
+
+Never silently guess an ambiguous member.
+Never automatically save parsed expenses.
+
+WHATSAPP MESSAGE IMPORT:
+
+Allow users to paste copied group messages.
+
+Extract potential expenses into separate drafts.
+
+Display:
+
+- Original message.
+- Recognised payer.
+- Amount.
+- Participants.
+- Date.
+- Confidence or unresolved fields.
+- Duplicate warning.
+
+Allow individual review and bulk confirmation.
+
+Do not scrape private messages or require access
+to WhatsApp accounts.
+
+VOICE CONTRI:
+
+Add optional microphone-based input.
+
+Request microphone permission only when needed.
+
+Display an editable transcript before parsing.
+
+Provide a manual input fallback when speech
+recognition is unsupported.
+
+
+==================================================
+PHASE 6 — SMART RECEIPT SCANNER
+==================================================
+
+Implement receipt capture and upload.
+
+Allow:
+
+- Camera capture.
+- Image upload.
+- Supported receipt document uploads.
+
+Extract:
+
+- Merchant.
+- Date.
+- Items.
+- Quantities.
+- Unit prices.
+- Line totals.
+- Taxes.
+- Discounts.
+- Service charges.
+- Grand total.
+
+Provide an editable receipt review screen.
+
+Allow users to assign each item to one or
+multiple participants.
+
+Support shared dishes.
+
+Allocate taxes, tips and discounts proportionally
+using deterministic integer-based calculations.
+
+Detect when extracted line items do not reconcile
+with the receipt total.
+
+Require manual correction or confirmation before
+saving.
+
+Integrate with the existing item-wise split engine.
+
+Store receipt images privately.
+
+Validate file type and size.
+
+Never expose receipt files publicly.
+
+If an external OCR service requires credentials,
+implement the integration and document the required
+configuration.
+
+Provide manual entry as a fallback.
+
+Never fabricate OCR results.
+
+
+==================================================
+PHASE 7 — REAL GROUP COLLABORATION
+==================================================
+
+Audit and complete existing Supabase functionality.
+
+Avoid replacing working integrations.
+
+Implement or complete:
+
+- Persistent production storage.
+- Real account authentication.
+- Password recovery.
+- Email verification where configured.
+- Google authentication where configured.
+- Session persistence.
+- User profiles.
+- Profile pictures.
+- Trip cover uploads.
+- Receipt storage.
+- Real-time updates.
+- Trip membership.
+- Guest member claiming.
+
+TRIP INVITATIONS:
+
+- Shareable invite links.
+- QR code invitations.
+- WhatsApp sharing.
+- Expiring invitations.
+- Revocable invitations.
+- Optional admin approval.
+- Duplicate member prevention.
+
+ROLES:
+
+- Owner.
+- Admin.
+- Member.
+- Guest.
+
+Enforce authorisation on the server and database.
+
+Verify that members cannot access unrelated trips,
+private expenses or unauthorised receipts.
+
+Ensure concurrent changes cannot silently
+overwrite financial data.
+
+Use appropriate database transactions and
+constraints.
+
+Do not expose privileged credentials to the client.
+
+
+==================================================
+PHASE 8 — SMART BUDGETS AND ANALYTICS
+==================================================
+
+Implement:
+
+- Overall trip budget.
+- Daily budget.
+- Category budget.
+- Personal budget.
+- Remaining daily allowance.
+- Spending forecast.
+- Budget threshold alerts.
+- Spending trend comparison.
+
+Example:
+
+"You have ₹12,000 remaining for three days.
+Recommended daily spending: ₹4,000."
+
+Show forecasts as estimates, not guaranteed
+outcomes.
+
+Create an analytics experience containing:
+
+- Category breakdown.
+- Daily spending.
+- Member spending.
+- Individual share versus amount paid.
+- Largest expenses.
+- Most expensive day.
+- Spending timeline.
+- Budget usage.
+- Personal cross-trip insights.
+
+All charts must use real authorised data.
+
+Provide accessible text alternatives.
+
+ASK CONTRI:
+
+Implement a conversational trip insights interface.
+
+Support questions such as:
+
+- How much did I spend on food?
+- Who paid the most?
+- Why do I owe Rahul?
+- How much budget remains?
+- What was our biggest expense?
+- Can we afford another ₹3000 dinner?
+
+Use deterministic financial queries and existing
+calculation functions for all numerical answers.
+
+Never allow generated text to invent balances.
+
+Limit access to authorised trip information.
+
+
+==================================================
+PHASE 9 — SOCIAL EXPERIENCE
+==================================================
+
+TRIP TIMELINE:
+
+Create a chronological travel journal containing:
+
+- Expenses.
+- Settlements.
+- Optional photos.
+- Notes.
+- Achievements.
+- Member activity.
+- Optional location information.
+
+Group activities by day.
+
+EXPENSE INTERACTIONS:
+
+- Comments.
+- Reactions.
+- Mentions.
+- Correction requests.
+- Authorised edit history.
+
+FAVOURITE GROUPS:
+
+Allow users to save common groups and reuse them
+when creating a trip.
+
+TRIP WRAPPED 2.0:
+
+Create an immersive, mobile-first, swipeable
+story experience.
+
+Include:
+
+- Trip duration.
+- Member count.
+- Total spending.
+- Individual spending.
+- Biggest splurge.
+- Favourite category.
+- Most expensive day.
+- Settlement statistics.
+- Friendly squad awards.
+- Custom trip photos.
+- Final recap.
+
+Support:
+
+- 9:16 story layouts.
+- Downloadable images.
+- Shareable recap.
+- Printable PDF.
+- Personal recap.
+- Group recap.
+- Hide monetary amounts.
+- Privacy controls.
+- Reduced-motion mode.
+
+Never include private expenses in public or
+group recaps.
+
+Use friendly humour without humiliating users
+for their financial circumstances.
+
+Preserve existing games, XP and achievements.
+
+Games and XP must never affect financial balances.
+
+
+==================================================
+PHASE 10 — OFFLINE AND PWA EXPERIENCE
+==================================================
+
+Improve the existing progressive web application.
+
+Implement:
+
+- Installable mobile experience.
+- Offline indicator.
+- Previously synced trip information.
+- Offline expense drafts.
+- Local pending operation queue.
+- Automatic sync when connectivity returns.
+- Retry failed operations.
+- Clear conflict resolution.
+- Manual sync option.
+- Last synced timestamp.
+
+Use appropriate browser storage for offline drafts.
+
+Scope offline information to the authenticated user.
+
+Clear sensitive cached information on logout.
+
+Use idempotency keys to prevent duplicate writes.
+
+Do not present unsynchronised expenses as confirmed
+server records.
+
+Do not mark settlements as confirmed offline.
+
+
+==================================================
+PHASE 11 — ADVANCED FEATURES
+==================================================
+
+Implement only after core functionality is stable.
+
+1. Trip Kitty
+
+Track externally held shared funds.
+
+Support:
+
+- Contribution targets.
+- Individual contributions.
+- Confirmed contributions.
+- Expenses paid from the fund.
+- Remaining balance.
+- Refund calculations.
+- Contribution history.
+
+Contri must not hold or transfer actual money.
+
+Prevent double counting contributions and
+expenses in the financial engine.
+
+2. Multi-currency trips
+
+Support:
+
+- Trip base currency.
+- Original expense currency.
+- Original amount.
+- Conversion rate.
+- Rate timestamp.
+- Converted amount.
+- Manual rate correction.
+
+Historical converted amounts must remain stable.
+
+Use deterministic precision-safe conversion.
+
+3. Recurring expenses
+
+Support optional recurring household groups for:
+
+- Rent.
+- Utilities.
+- Groceries.
+- Subscriptions.
+
+Ensure recurring jobs cannot generate duplicate
+expenses.
+
+4. Trip templates
+
+Allow cloning trip settings and members without
+copying historical financial obligations.
+
+
+==================================================
+PHASE 12 — TESTING AND QUALITY ASSURANCE
+==================================================
+
+Preserve and run all existing tests.
+
+Add tests for new functionality.
+
+Financial test cases:
+
+- ₹1000 split between three people.
+- Multiple payers.
+- Percentage splits.
+- Weighted shares.
+- Item-wise splits.
+- Discount distribution.
+- Tax distribution.
+- Partial settlements.
+- Pending settlements.
+- Rejected settlements.
+- Duplicate submissions.
+- Expense edits and deletions.
+- Private expense isolation.
+- Offline synchronisation.
+- Concurrent expense updates.
+- Guest profile claiming.
+- Currency conversion.
+- Shared fund reconciliation.
+
+Verify shared balances reconcile to zero.
+
+Add browser-based end-to-end tests for:
+
+- Landing page.
+- Demo entry.
+- Signup.
+- Login.
+- Trip creation.
+- Adding members.
+- Expense creation.
+- Expense editing.
+- Settlement confirmation.
+- Analytics.
+- Trip Wrapped.
+- Receipt review.
+- Notifications.
+- Offline functionality.
+
+Test responsive layouts at:
+
+- 320px.
+- 375px.
+- 390px.
+- 430px.
+- 768px.
+- 1024px.
+- 1440px.
+- 1920px.
+
+Test both light and dark modes.
+
+Capture screenshots of major screens when browser
+testing is available.
+
+Check:
+
+- Horizontal overflow.
+- Broken layouts.
+- Missing styles.
+- Console errors.
+- Hydration errors.
+- Incorrect currency formatting.
+- Invisible text.
+- Keyboard accessibility.
+- Touch target sizes.
+- Loading states.
+- Empty states.
+- Error states.
+- Network failure handling.
+
+Run the project's existing commands:
+
+npm run lint
+npm test
+npm run build
+npm run smoke
+
+Start the appropriate application server before
+executing smoke tests.
+
+Fix failures rather than hiding them.
+
+Do not claim a test passed unless it was executed.
+
+
+==================================================
+FINAL DELIVERABLES
+==================================================
+
+Provide:
+
+1. Initial repository audit.
+2. Prioritised implementation checklist.
+3. List of modified files.
+4. Working frontend improvements.
+5. Working backend integrations.
+6. Database migrations where necessary.
+7. Updated environment variable example.
+8. Updated README.
+9. Test results.
+10. Screenshots where available.
+11. Remaining configuration requirements.
+12. Known limitations.
+13. Deployment instructions.
+14. Outstanding feature list.
+
+Work in small, reviewable phases.
+
+Complete and verify each phase before proceeding
+to the next.
+
+Do not implement everything superficially.
+
+If context or execution limits prevent completing
+all phases, finish the current phase properly and
+maintain an accurate progress document for the
+next session.
+
+Never pretend incomplete functionality is working.
+
+The final application should be something real
+friends can confidently use during a real trip.
+
+The goal is not merely a beautiful portfolio
+project.
+
+The goal is a reliable, distinctive and genuinely
+useful product.

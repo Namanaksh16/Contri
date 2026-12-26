@@ -26,6 +26,8 @@ export function emptyDb(): DbShape {
     messages: [],
     pushSubscriptions: [],
     pushPreferences: {},
+    expenseAudits: [],
+    expenseDisputes: [],
   };
 }
 
