@@ -47,33 +47,33 @@
   color-scheme: light;
 
   /* Neutral canvas */
-  --surface: #f7f6f2;      /* page canvas */
-  --surface-2: #ffffff;    /* primary surface */
-  --surface-3: #edece7;    /* secondary surface / inputs */
-  --line: #dfe2da;
-  --fg: #191b19;
-  --muted: #656a63;
+  --surface: #f4f2ec;      /* warm paper canvas */
+  --surface-2: #ffffff;    /* crisp elevated card */
+  --surface-3: #e8e5dc;    /* secondary surface / inputs */
+  --line: #d5d8ce;         /* clear hairline border */
+  --fg: #141714;           /* deep ink text */
+  --muted: #555a53;        /* accessible secondary text */
 
   /* Brand */
   --forest: #164b36;
   --forest-soft: #1f5c43;
   --lime: #d4f568;
-  --lime-text: #2f5a1c;
-  --brand-deep: #1d5a45;
-  --brand-sky: #2a6478;
-  --accent-clay: #a4552f;
-  --warning: #8a5a12;
+  --lime-text: #275017;
+  --brand-deep: #164b36;
+  --brand-sky: #1d586b;
+  --accent-clay: #994620;
+  --warning: #845108;
 
   /* Financial semantics — always paired with a sign, word or icon */
-  --positive: #168453;
-  --negative: #c6523c;
-  --positive-soft: rgba(22, 132, 83, 0.09);
-  --negative-soft: rgba(198, 82, 60, 0.09);
+  --positive: #12774a;
+  --negative: #be4731;
+  --positive-soft: rgba(18, 119, 74, 0.1);
+  --negative-soft: rgba(190, 71, 49, 0.1);
 
   /* Paper and ink accents */
   --paper: #f7f6f2;
-  --ink: #191b19;
-  --shadow-color: 25 27 25;
+  --ink: #141714;
+  --shadow-color: 20 23 20;
   --ring: #164b36;
   --focus: #164b36;
 }
@@ -149,6 +149,14 @@ h1, h2, h3, h4, .font-display {
    on light surfaces, so it uses a deep leaf tone in light mode. */
 .text-brand-lime { color: var(--lime-text); }
 .hover\:text-brand-lime:hover { color: var(--lime-text); }
+/* Ensure pastel accent utilities stay readable on light mode surfaces */
+:root:not(.dark) .text-amber-300 { color: var(--warning); }
+:root:not(.dark) .text-pink-200,
+:root:not(.dark) .text-pink-300 { color: var(--accent-clay); }
+:root:not(.dark) .text-sky-300,
+:root:not(.dark) .text-sky-200 { color: var(--brand-sky); }
+:root:not(.dark) .text-violet-300,
+:root:not(.dark) .text-violet-200 { color: var(--brand-deep); }
 /* Money-on-dark-overlay contexts keep the bright lime */
 .text-paper .text-brand-lime,
 .bg-ink .text-brand-lime { color: #d4f568; }
@@ -167,7 +175,7 @@ h1, h2, h3, h4, .font-display {
 }
 
 .shadow-soft {
-  box-shadow: 0 1px 0 rgb(var(--shadow-color) / 0.04), 0 12px 32px -22px rgb(var(--shadow-color) / 0.45);
+  box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.05), 0 12px 28px -18px rgb(var(--shadow-color) / 0.18);
 }
 .shadow-pop {
   box-shadow: 0 24px 64px -28px rgb(var(--shadow-color) / 0.55), 0 2px 6px -2px rgb(var(--shadow-color) / 0.15);
