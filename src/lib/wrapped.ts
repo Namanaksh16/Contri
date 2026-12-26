@@ -75,12 +75,12 @@ export function buildWrapped(detail: TripDetail, memberId: string): WrappedStats
   // Categories
   const catMap = new Map<string, { name: string; emoji: string; color: string; amountMinor: number }>();
   for (const e of expenses) {
-    const def = { name: e.categoryName, emoji: e.categoryEmoji, color: "#8B5CF6" };
+    const def = { name: e.categoryName, emoji: e.categoryEmoji, color: "#2F6B52" };
     const cur = catMap.get(e.categoryName) ?? { ...def, amountMinor: 0 };
     cur.amountMinor += e.amountMinor;
     catMap.set(e.categoryName, cur);
   }
-  const categoryColors = ["#8B5CF6", "#FF8FD8", "#4B8BFF", "#C6FF3D", "#FF647C", "#FFB020", "#22D3EE", "#F97316"];
+  const categoryColors = ["#2F6B52", "#A4552F", "#2A6478", "#8A6A2F", "#C6523C", "#7A3B52", "#3F6B57", "#4B5A6B"];
   const categories = [...catMap.values()]
     .sort((a, b) => b.amountMinor - a.amountMinor)
     .map((c, i) => ({ ...c, color: categoryColors[i % categoryColors.length], percent: totalMinor ? Math.round((c.amountMinor / totalMinor) * 1000) / 10 : 0 }));

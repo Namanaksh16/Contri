@@ -6,27 +6,27 @@ export interface CategoryDef {
 }
 
 export const DEFAULT_CATEGORIES: CategoryDef[] = [
-  { name: "Food & Drinks", emoji: "🍕", color: "#FF8FD8", keywords: ["dinner", "lunch", "food", "pizza", "burger", "restaurant", "meal", "party", "drinks", "beer", "snacks", "biryani"] },
-  { name: "Accommodation", emoji: "🏨", color: "#8B5CF6", keywords: ["hotel", "resort", "stay", "hostel", "room", "airbnb", "accommodation", "villa", "homestay"] },
-  { name: "Transportation", emoji: "🚕", color: "#4B8BFF", keywords: ["cab", "taxi", "auto", "uber", "ola", "scooter", "bike", "rental", "transport", "bus", "metro"] },
-  { name: "Fuel", emoji: "⛽", color: "#C6FF3D", keywords: ["petrol", "fuel", "diesel", "cng", "gas"] },
-  { name: "Flights", emoji: "✈️", color: "#4B8BFF", keywords: ["flight", "airfare", "airline", "plane", "airport"] },
-  { name: "Train", emoji: "🚆", color: "#FF647C", keywords: ["train", "railway", "ticket train"] },
-  { name: "Shopping", emoji: "🛍️", color: "#FF8FD8", keywords: ["shopping", "clothes", "souvenir", "gift", "market", "mall"] },
-  { name: "Tickets", emoji: "🎟️", color: "#FF647C", keywords: ["ticket", "entry", "pass", "show"] },
-  { name: "Entertainment", emoji: "🎮", color: "#C6FF3D", keywords: ["movie", "game", "water sports", "sports", "club", "concert", "activity", "activities", "adventure"] },
-  { name: "Cafe", emoji: "☕", color: "#FF8FD8", keywords: ["coffee", "cafe", "tea", "bakery", "breakfast"] },
-  { name: "Medical", emoji: "🏥", color: "#FF647C", keywords: ["medicine", "medical", "doctor", "hospital", "pharmacy", "first aid"] },
-  { name: "Groceries", emoji: "🛒", color: "#C6FF3D", keywords: ["groceries", "grocery", "supermarket", "vegetables", "milk", "water bottle"] },
-  { name: "Parking", emoji: "🅿️", color: "#4B8BFF", keywords: ["parking"] },
-  { name: "Toll", emoji: "🛣️", color: "#8B5CF6", keywords: ["toll", "fastag"] },
-  { name: "Miscellaneous", emoji: "📦", color: "#94A3B8", keywords: [] },
+  { name: "Food & Drinks", emoji: "🍕", color: "#A4552F", keywords: ["dinner", "lunch", "food", "pizza", "burger", "restaurant", "meal", "party", "drinks", "beer", "snacks", "biryani"] },
+  { name: "Accommodation", emoji: "🏨", color: "#2F6B52", keywords: ["hotel", "resort", "stay", "hostel", "room", "airbnb", "accommodation", "villa", "homestay"] },
+  { name: "Transportation", emoji: "🚕", color: "#2A6478", keywords: ["cab", "taxi", "auto", "uber", "ola", "scooter", "bike", "rental", "transport", "bus", "metro"] },
+  { name: "Fuel", emoji: "⛽", color: "#8A6A2F", keywords: ["petrol", "fuel", "diesel", "cng", "gas"] },
+  { name: "Flights", emoji: "✈️", color: "#4B6A86", keywords: ["flight", "airfare", "airline", "plane", "airport"] },
+  { name: "Train", emoji: "🚆", color: "#7A3B52", keywords: ["train", "railway", "ticket train"] },
+  { name: "Shopping", emoji: "🛍️", color: "#9A5B78", keywords: ["shopping", "clothes", "souvenir", "gift", "market", "mall"] },
+  { name: "Tickets", emoji: "🎟️", color: "#B08A3E", keywords: ["ticket", "entry", "pass", "show"] },
+  { name: "Entertainment", emoji: "🎮", color: "#3F6B57", keywords: ["movie", "game", "water sports", "sports", "club", "concert", "activity", "activities", "adventure"] },
+  { name: "Cafe", emoji: "☕", color: "#6B4E3D", keywords: ["coffee", "cafe", "tea", "bakery", "breakfast"] },
+  { name: "Medical", emoji: "🏥", color: "#C6523C", keywords: ["medicine", "medical", "doctor", "hospital", "pharmacy", "first aid"] },
+  { name: "Groceries", emoji: "🛒", color: "#5B6B3A", keywords: ["groceries", "grocery", "supermarket", "vegetables", "milk", "water bottle"] },
+  { name: "Parking", emoji: "🅿️", color: "#4B5A6B", keywords: ["parking"] },
+  { name: "Toll", emoji: "🛣️", color: "#3F6B57", keywords: ["toll", "fastag"] },
+  { name: "Miscellaneous", emoji: "📦", color: "#6E7268", keywords: [] },
 ];
 
 export const TRIP_TYPES = ["Vacation", "Road Trip", "College Trip", "Party", "Dinner", "Flatmates", "Event", "Other"] as const;
 
 export const MEMBER_COLORS = [
-  "#8B5CF6", "#FF8FD8", "#C6FF3D", "#4B8BFF", "#FF647C", "#FFB020", "#22D3EE", "#F97316", "#34D399", "#A78BFA",
+  "#164B36", "#A4552F", "#2A6478", "#B08A3E", "#7A3B52", "#3F6B57", "#4B5A6B", "#6B4E3D", "#5B6B3A", "#8A5A2B",
 ];
 
 export const AVATAR_EMOJIS = ["😎", "🚀", "🌴", "🦁", "🐸", "🦊", "🐼", "🐯", "🦄", "🐙", "🍕", "🎧", "🏄", "🧑‍🚀", "👻", "🤙"];
@@ -39,14 +39,14 @@ export const FUN_NICKNAMES = [
 export const EXPENSE_REACTIONS = ["😂", "😭", "💀", "❤️", "👍", "🤝", "🔥", "👀"];
 
 export const COVER_OPTIONS: { id: string; label: string; emoji: string; gradient: string }[] = [
-  { id: "beach", label: "Beach", emoji: "🌴", gradient: "linear-gradient(135deg,#4B8BFF 0%,#22D3EE 45%,#C6FF3D 100%)" },
-  { id: "mountains", label: "Mountains", emoji: "🏔️", gradient: "linear-gradient(135deg,#8B5CF6 0%,#4B8BFF 55%,#F8F8FA 100%)" },
-  { id: "city", label: "City", emoji: "🌃", gradient: "linear-gradient(135deg,#101014 0%,#8B5CF6 60%,#FF8FD8 100%)" },
-  { id: "party", label: "Party", emoji: "🎉", gradient: "linear-gradient(135deg,#FF647C 0%,#FF8FD8 50%,#8B5CF6 100%)" },
-  { id: "road", label: "Road Trip", emoji: "🛣️", gradient: "linear-gradient(135deg,#F97316 0%,#FF647C 50%,#8B5CF6 100%)" },
-  { id: "camping", label: "Camping", emoji: "🏕️", gradient: "linear-gradient(135deg,#101014 0%,#34D399 60%,#C6FF3D 100%)" },
-  { id: "food", label: "Food Run", emoji: "🍕", gradient: "linear-gradient(135deg,#FF647C 0%,#FFB020 60%,#C6FF3D 100%)" },
-  { id: "dinner", label: "Dinner", emoji: "🍽️", gradient: "linear-gradient(135deg,#8B5CF6 0%,#FF8FD8 60%,#FF647C 100%)" },
+  { id: "beach", label: "Beach", emoji: "🌴", gradient: "linear-gradient(150deg,#0F4C4A 0%,#2A817A 58%,#C9D99B 100%)" },
+  { id: "mountains", label: "Mountains", emoji: "🏔️", gradient: "linear-gradient(150deg,#173A2E 0%,#3F6B57 58%,#B8C7BA 100%)" },
+  { id: "city", label: "City", emoji: "🌃", gradient: "linear-gradient(150deg,#1C1C1A 0%,#4A4136 58%,#B48A5A 100%)" },
+  { id: "party", label: "Party", emoji: "🎉", gradient: "linear-gradient(150deg,#5B1F1A 0%,#B4552F 58%,#E7C188 100%)" },
+  { id: "road", label: "Road Trip", emoji: "🛣️", gradient: "linear-gradient(150deg,#3A2A17 0%,#9A6A2F 58%,#D9C9A3 100%)" },
+  { id: "camping", label: "Camping", emoji: "🏕️", gradient: "linear-gradient(150deg,#10291D 0%,#2E5A3A 58%,#A7BD7F 100%)" },
+  { id: "food", label: "Food Run", emoji: "🍕", gradient: "linear-gradient(150deg,#4A1D1D 0%,#A04A33 58%,#E0B06A 100%)" },
+  { id: "dinner", label: "Dinner", emoji: "🍽️", gradient: "linear-gradient(150deg,#1B2A33 0%,#3E5D6C 58%,#C7B299 100%)" },
 ];
 
 export function coverGradient(cover: string): string {

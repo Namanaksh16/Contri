@@ -1,7 +1,7 @@
 import "server-only";
 import * as webpush from "web-push";
 import type { PushSubscription as WebPushSubscription } from "web-push";
-import { readDb, withDb } from "@/lib/store";
+import { newId, nowIso, readDb, withDb } from "@/lib/store";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
 import type { PushPreferencesRecord } from "@/types";
 
@@ -166,4 +166,46 @@ export async function sendPushToUsers(
     removed = deadIds.length;
   }
   return { sent, removed };
+}
+
+export async function saveInAppNotifications(
+  userIds: (string | null | undefined)[],
+  input: { title: string; message: string; emoji: string; tripId: string | null },
+): Promise<void> {
+  const unique = [...new Set(userIds.filter((id): id is string => Boolean(id)))];
+  if (unique.length === 0) return;
+
+  if (isSupabaseEnabled()) {
+    const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
+    const admin = createSupabaseAdminClient();
+    await admin.from("notifications").insert(
+      unique.map((uid) => ({
+        id: newId(),
+        recipient_user_id: uid,
+        trip_id: input.tripId,
+        notification_type: "general",
+        title: input.title,
+        message: input.message,
+        metadata: { emoji: input.emoji },
+        is_read: false,
+        created_at: nowIso(),
+      })),
+    );
+    return;
+  }
+
+  withDb((db) => {
+    for (const uid of unique) {
+      db.notifications.push({
+        id: newId(),
+        userId: uid,
+        tripId: input.tripId,
+        title: input.title,
+        message: input.message,
+        emoji: input.emoji,
+        isRead: false,
+        createdAt: nowIso(),
+      });
+    }
+  });
 }

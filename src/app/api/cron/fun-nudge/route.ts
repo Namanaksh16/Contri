@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { ApiError, handleApiError, ok } from "@/lib/api";
-import { FUN_NUDGE_MESSAGES, sendPushToUsers } from "@/lib/push";
+import { FUN_NUDGE_MESSAGES, saveInAppNotifications, sendPushToUsers } from "@/lib/push";
 import { purgeAllExpiredCaptures } from "@/lib/captures-store";
 import { nowIso, readDb, withDb } from "@/lib/store";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
@@ -91,6 +91,7 @@ export async function GET(req: Request) {
         totalRemoved += res.removed;
 
         if (res.sent > 0) {
+          await saveInAppNotifications([uid], { title: msg.title, message: msg.body, emoji: "🔔", tripId: null }).catch(() => {});
           recent.push(nowIso());
           await admin.from("user_preferences").upsert(
             {

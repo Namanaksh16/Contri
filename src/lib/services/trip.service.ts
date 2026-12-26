@@ -244,6 +244,9 @@ export function listTripSummaries(db: DbShape, userId: string): TripSummary[] {
       totalMinor: summary.totalExpensesMinor,
       mySpendMinor: mine?.shareMinor ?? 0,
       myBalanceMinor: mine?.netMinor ?? 0,
+      myPendingOutMinor: mine?.pendingSentMinor ?? 0,
+      myPendingInMinor: mine?.pendingReceivedMinor ?? 0,
+      pendingCount: settlements.filter((s) => s.status === "pending").length,
       progress: settlementProgress(summary),
       expenseCount: expenses.filter((e) => !e.isPrivate).length,
     });

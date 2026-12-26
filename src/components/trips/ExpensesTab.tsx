@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Calculator, Copy, Download, Eye, EyeOff, FileText, Pencil, Plus, Search, Trash2, X, Zap } from "lucide-react";
-import { Avatar, AvatarStack, Badge, Button, Card, ConfirmDialog, EmptyState, Input, Modal, Select } from "@/components/ui/primitives";
+import { Avatar, AvatarStack, Badge, Button, ConfirmDialog, EmptyState, Input, Modal, Select } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
 import { formatMoney } from "@/lib/calculations/money";
@@ -144,21 +144,15 @@ export function ExpensesTab({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          {filtered.length} of {detail.expenses.length} expense{detail.expenses.length === 1 ? "" : "s"} · total{" "}
-          {fmt(filtered.filter((e) => !e.isHidden).reduce((s, e) => s + e.amountMinor, 0))}
+        <p className="text-[13px] text-muted">
+          Showing <span className="num font-medium text-fg">{filtered.length}</span> of <span className="num">{detail.expenses.length}</span> bills ·{" "}
+          <span className="num font-medium text-fg">{fmt(filtered.filter((e) => !e.isHidden).reduce((s, e) => s + e.amountMinor, 0))}</span>
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="outline" onClick={() => setCalcOpen((v) => !v)}>
-            <Calculator className="h-3.5 w-3.5" /> Calculator
-          </Button>
-          <a href={`/api/trips/${detail.trip.id}/export/csv`} className="inline-flex h-9 items-center gap-1.5 rounded-2xl border border-line px-3.5 text-xs font-semibold transition hover:bg-surface-3">
-            <Download className="h-3.5 w-3.5" /> CSV
-          </a>
           {canAdd && (
             <>
-              <Button size="sm" variant="soft" onClick={onQuick}><Zap className="h-3.5 w-3.5" /> Quick Contri</Button>
-              <Button size="sm" onClick={onAdd}><Plus className="h-4 w-4" /> Add expense</Button>
+              <Button size="sm" variant="outline" onClick={onQuick}><Zap className="h-3.5 w-3.5" aria-hidden /> Quick Contri</Button>
+              <Button size="sm" onClick={onAdd}><Plus className="h-4 w-4" aria-hidden /> Add expense</Button>
             </>
           )}
         </div>
@@ -166,35 +160,47 @@ export function ExpensesTab({
 
       {calcOpen && <ExpenseCalculator onClose={() => setCalcOpen(false)} />}
 
-      <Card className="space-y-3 p-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search expenses, notes or categories" className="pl-10" aria-label="Search expenses" />
+      <div className="rounded-xl border border-line bg-surface-2 p-2.5">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search bills, notes or categories" className="h-10 pl-9" aria-label="Search expenses" />
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:w-auto">
+            <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category" className="h-10 py-0 lg:w-[160px]">
+              <option value="all">All categories</option>
+              {(categoriesInTrip.length ? categoriesInTrip : DEFAULT_CATEGORIES.map((c) => c.name)).map((c) => {
+                const def = DEFAULT_CATEGORIES.find((d) => d.name === c);
+                return <option key={c} value={c}>{def?.name ?? c}</option>;
+              })}
+            </Select>
+            <Select value={memberFilter} onChange={(e) => setMemberFilter(e.target.value)} aria-label="Filter by member" className="h-10 py-0 lg:w-[140px]">
+              <option value="all">All members</option>
+              {detail.members.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
+            </Select>
+            <Select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort expenses" className="col-span-2 h-10 py-0 sm:col-span-1 lg:w-[150px]">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="highest">Highest amount</option>
+              <option value="lowest">Lowest amount</option>
+            </Select>
+          </div>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Filter by category">
-            <option value="all">All categories</option>
-            {(categoriesInTrip.length ? categoriesInTrip : DEFAULT_CATEGORIES.map((c) => c.name)).map((c) => {
-              const def = DEFAULT_CATEGORIES.find((d) => d.name === c);
-              return <option key={c} value={c}>{def?.emoji ?? "📦"} {c}</option>;
-            })}
-          </Select>
-          <Select value={memberFilter} onChange={(e) => setMemberFilter(e.target.value)} aria-label="Filter by member">
-            <option value="all">All members</option>
-            {detail.members.map((m) => <option key={m.id} value={m.id}>{m.displayName}</option>)}
-          </Select>
-          <Select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort expenses">
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="highest">Highest amount</option>
-            <option value="lowest">Lowest amount</option>
-          </Select>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line/70 px-1 pt-2">
+          <label className="flex min-h-8 cursor-pointer items-center gap-2 text-[13px]">
+            <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} className="h-4 w-4 accent-[var(--brand-forest)]" />
+            Only bills that involve me
+          </label>
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={() => setCalcOpen((v) => !v)} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-muted transition-colors hover:bg-surface-3 hover:text-fg">
+              <Calculator className="h-3.5 w-3.5" aria-hidden /> Calculator
+            </button>
+            <a href={`/api/trips/${detail.trip.id}/export/csv`} className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-muted transition-colors hover:bg-surface-3 hover:text-fg">
+              <Download className="h-3.5 w-3.5" aria-hidden /> Export CSV
+            </a>
+          </div>
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={onlyMine} onChange={(e) => setOnlyMine(e.target.checked)} className="h-4 w-4 accent-[#C6FF3D]" />
-          Only expenses involving me
-        </label>
-      </Card>
+      </div>
 
       {filtered.length === 0 ? (
         detail.expenses.length === 0 ? (
@@ -208,81 +214,86 @@ export function ExpensesTab({
           <EmptyState emoji="🔎" title="We looked everywhere. Even under the hotel bed." hint="Try a different search, category or member." />
         )
       ) : (
-        <div className="space-y-6">
-          {grouped.map(([day, list]) => (
-            <section key={day}>
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">{formatDayLabel(day)} · {fmt(list.filter((e) => !e.isHidden).reduce((s, e) => s + e.amountMinor, 0))}</h3>
-              <div className="space-y-2.5">
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface-2">
+          {grouped.map(([day, list], gi) => (
+            <section key={day} aria-label={formatDayLabel(day)} className={gi > 0 ? "border-t border-line" : ""}>
+              <div className="flex items-center justify-between gap-3 bg-surface px-4 py-2 sm:px-5">
+                <h3 className="text-[12px] font-medium text-muted">{formatDayLabel(day)}</h3>
+                <span className="num text-[12px] text-muted">{fmt(list.filter((e) => !e.isHidden).reduce((s, e) => s + e.amountMinor, 0))}</span>
+              </div>
+              <ul className="divide-y divide-line border-t border-line">
                 {list.map((e) => {
                   const share = myShare(e);
                   const impact = e.isPrivate || e.isHidden ? 0 : myPaid(e) - share;
                   const hidden = Boolean(e.isHidden);
                   return (
-                    <div
-                      key={e.id}
-                      onClick={() => setSelected(e)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(ev) => {
-                        if (ev.key === "Enter" || ev.key === " ") {
-                          ev.preventDefault();
-                          setSelected(e);
-                        }
-                      }}
-                      className={`flex w-full cursor-pointer items-center gap-3 rounded-[22px] border border-line bg-surface-2 p-3.5 text-left transition hover:-translate-y-0.5 hover:bg-surface-2/70 sm:gap-4 sm:p-4 ${hidden ? "opacity-45" : ""}`}
-                    >
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface-3 text-xl sm:h-12 sm:w-12 sm:text-2xl" aria-hidden>{e.categoryEmoji}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-1.5">
-                          <span className={`truncate font-semibold ${hidden ? "line-through" : ""}`}>{e.title}</span>
-                          {e.isPrivate && <Badge tone="purple">Private</Badge>}
-                          {hidden && <Badge tone="amber">Hidden</Badge>}
-                          {e.receiptName && <FileText className="h-3.5 w-3.5 text-brand-lime" aria-label="Receipt attached" />}
+                    <li key={e.id}>
+                      <div
+                        onClick={() => setSelected(e)}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`Open ${e.title}, ${fmt(e.amountMinor)}`}
+                        onKeyDown={(ev) => {
+                          if (ev.key === "Enter" || ev.key === " ") {
+                            ev.preventDefault();
+                            setSelected(e);
+                          }
+                        }}
+                        className={`flex w-full cursor-pointer items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-3/40 sm:items-center sm:gap-4 sm:px-5 ${hidden ? "opacity-55" : ""}`}
+                      >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-lg" aria-hidden>{e.categoryEmoji}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-1.5">
+                            <span className={`truncate text-[14px] font-medium ${hidden ? "line-through" : ""}`}>{e.title}</span>
+                            {e.isPrivate && <Badge tone="purple">Private</Badge>}
+                            {hidden && <Badge tone="amber">Hidden</Badge>}
+                            {e.receiptName && <FileText className="h-3.5 w-3.5 shrink-0 text-muted" aria-label="Receipt attached" />}
+                          </span>
+                          <span className="mt-0.5 block truncate text-[12px] text-muted">
+                            Paid by {e.payers.map((p) => (p.memberId === me ? "you" : nameOf(p.memberId))).join(" + ")} · {e.splits.length} {e.splits.length === 1 ? "person" : "people"} · {new Date(e.date).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}
+                          </span>
+                          <span className="mt-1.5 hidden items-center gap-1.5 sm:flex">
+                            <AvatarStack members={e.splits.map((s) => { const m = memberOf(s.memberId); return { id: s.memberId, displayName: m?.displayName ?? "?", avatarColor: m?.avatarColor ?? "#164B36", emoji: m?.emoji }; })} size="xs" max={5} />
+                            <span className="text-[11px] text-muted">{METHOD_LABEL[e.splitMethod] ?? e.splitMethod}</span>
+                          </span>
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-muted">
-                          Paid by {e.payers.map((p) => (p.memberId === me ? "you" : nameOf(p.memberId))).join(" + ")} · {new Date(e.date).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}
-                        </span>
-                        <span className="mt-1.5 flex items-center gap-2">
-                          <AvatarStack members={e.splits.map((s) => { const m = memberOf(s.memberId); return { id: s.memberId, displayName: m?.displayName ?? "?", avatarColor: m?.avatarColor ?? "#8B5CF6", emoji: m?.emoji }; })} size="xs" max={5} />
-                          <span className="text-[11px] text-muted">{e.splits.length} {e.splits.length === 1 ? "person" : "people"}</span>
-                        </span>
-                      </span>
-                      <span className="flex shrink-0 items-center gap-2 text-right">
-                        <span>
-                          <span className={`block font-display text-base font-bold tabular-nums sm:text-lg ${hidden ? "line-through" : ""}`}>{fmt(e.amountMinor)}</span>
-                          {hidden ? (
-                            <span className="mt-0.5 block text-[11px] text-muted">Excluded from totals</span>
-                          ) : !e.isPrivate ? (
-                            <>
-                              <span className="mt-0.5 block text-[11px] text-muted">Your share {fmt(share)}</span>
-                              <span className={`mt-0.5 block text-[11px] font-semibold ${impact > 0 ? "text-brand-lime" : impact < 0 ? "text-brand-coral" : "text-muted"}`}>
-                                {impact > 0 ? `You get ${fmt(impact)}` : impact < 0 ? `You owe ${fmt(-impact)}` : "No balance change"}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="mt-0.5 block text-[11px] text-muted">Only visible to you</span>
+                        <span className="flex shrink-0 items-start gap-1.5 text-right sm:items-center sm:gap-2">
+                          <span>
+                            <span className={`num block font-display text-[15px] font-semibold sm:text-[17px] ${hidden ? "line-through" : ""}`}>{fmt(e.amountMinor)}</span>
+                            {hidden ? (
+                              <span className="mt-0.5 block text-[11px] text-muted">Excluded from totals</span>
+                            ) : !e.isPrivate ? (
+                              <>
+                                <span className="mt-0.5 block text-[11px] text-muted">Your share <span className="num">{fmt(share)}</span></span>
+                                <span className={`mt-0.5 block text-[11px] font-medium ${impact > 0 ? "text-brand-green" : impact < 0 ? "text-brand-coral" : "text-muted"}`}>
+                                  {impact > 0 ? `You get ${fmt(impact)}` : impact < 0 ? `You owe ${fmt(-impact)}` : "No balance change"}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="mt-0.5 block text-[11px] text-muted">Only visible to you</span>
+                            )}
+                          </span>
+                          {detail.role !== "viewer" && (
+                            <button
+                              type="button"
+                              onClick={(ev) => {
+                                ev.stopPropagation();
+                                toggleHide(e);
+                              }}
+                              disabled={busy}
+                              title={hidden ? "Unhide expense" : "Hide expense"}
+                              aria-label={hidden ? `Unhide ${e.title}` : `Hide ${e.title}`}
+                              className="grid h-9 w-9 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-3 hover:text-fg"
+                            >
+                              {hidden ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                            </button>
                           )}
                         </span>
-                        {detail.role !== "viewer" && (
-                          <button
-                            type="button"
-                            onClick={(ev) => {
-                              ev.stopPropagation();
-                              toggleHide(e);
-                            }}
-                            disabled={busy}
-                            title={hidden ? "Unhide expense" : "Hide expense"}
-                            aria-label={hidden ? `Unhide ${e.title}` : `Hide ${e.title}`}
-                            className="grid h-8 w-8 place-items-center rounded-xl border border-line bg-surface-3/70 text-muted transition hover:text-fg"
-                          >
-                            {hidden ? <Eye className="h-3.5 w-3.5 text-brand-lime" /> : <EyeOff className="h-3.5 w-3.5" />}
-                          </button>
-                        )}
-                      </span>
-                    </div>
+                      </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </section>
           ))}
         </div>
@@ -297,9 +308,9 @@ export function ExpensesTab({
       >
         {selected && (
           <div className="space-y-5">
-            <div className="flex items-center justify-between rounded-2xl bg-surface-3/60 px-4 py-3">
-              <span className="text-sm text-muted">Total amount</span>
-              <span className="font-display text-2xl font-bold tabular-nums">{fmt(selected.amountMinor)}</span>
+            <div className="flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-3">
+              <span className="text-[13px] text-muted">Total amount</span>
+              <span className="num font-display text-2xl font-semibold">{fmt(selected.amountMinor)}</span>
             </div>
 
             <div>
@@ -360,7 +371,7 @@ export function ExpensesTab({
               </div>
             )}
             {selected.receiptName && (
-              <p className="flex items-center gap-2 text-xs text-brand-lime"><FileText className="h-4 w-4" /> Receipt attached: {selected.receiptName}</p>
+              <p className="flex items-center gap-2 text-[12px] text-muted"><FileText className="h-4 w-4" /> Receipt attached: {selected.receiptName}</p>
             )}
             {selected.version > 1 && (
               <p className="text-xs text-muted">Edited {selected.version - 1} time{selected.version > 2 ? "s" : ""}. Last update {new Date(selected.updatedAt).toLocaleString("en-IN")}.</p>
@@ -526,8 +537,8 @@ function ExpenseCalculator({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      <div className="my-3 flex h-20 items-end justify-end overflow-hidden rounded-2xl bg-surface-3/80 px-4 py-3">
-        <span className="truncate font-display text-3xl font-bold tabular-nums">{expr}</span>
+      <div className="my-3 flex h-20 items-end justify-end overflow-hidden rounded-xl border border-line bg-surface px-4 py-3">
+        <span className="num truncate font-display text-3xl font-semibold">{expr}</span>
       </div>
 
       <div className="grid flex-1 grid-cols-4 gap-2">
@@ -544,9 +555,9 @@ function ExpenseCalculator({ onClose }: { onClose: () => void }) {
                 isZero ? "col-span-2" : ""
               } ${
                 isEq
-                  ? "bg-brand-lime text-ink hover:brightness-105"
+                  ? "bg-brand-forest text-paper hover:brightness-110"
                   : isOp
-                    ? "bg-brand-purple/25 text-brand-purple hover:bg-brand-purple/35"
+                    ? "bg-surface-3 text-brand-forest hover:brightness-95"
                     : b === "C" || b === "⌫" || b === "%"
                       ? "bg-surface-3 text-muted hover:text-fg"
                       : "bg-surface-3/60 text-fg hover:bg-surface-3"

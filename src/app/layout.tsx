@@ -1,22 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider, ToastProvider } from "@/components/providers";
 
-const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk", display: "swap" });
-const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+const body = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Contri — Good trips. Bad decisions. Clear accounts.", template: "%s · Contri" },
-  description: "Split bills, track expenses and settle up with your squad without the awkward WhatsApp conversations.",
+  title: { default: "Contri — Trips end. Friendships shouldn't.", template: "%s · Contri" },
+  description:
+    "Contri keeps the awkward money part out of group trips. Log what you paid, split it any way, and see exactly who pays whom — with the fewest payments.",
   applicationName: "Contri",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Contri" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Contri" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#101014",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F7F6F2" },
+    { media: "(prefers-color-scheme: dark)", color: "#10140F" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -24,11 +29,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} dark`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('contri-theme')==='light')document.documentElement.classList.add('light')}catch(e){}`,
+            __html: `try{if(localStorage.getItem('contri-theme')==='light')document.documentElement.classList.remove('dark');else document.documentElement.classList.add('dark')}catch(e){}`,
           }}
         />
       </head>

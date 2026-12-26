@@ -24,7 +24,7 @@ const GAMES: { id: GameId; title: string; emoji: string; subtitle: string }[] = 
   { id: "emoji", title: "Emoji Destination", emoji: "🌍", subtitle: "Guess the place from emoji clues." },
 ];
 
-const WIN_COLORS = ["#C6FF3D", "#8B5CF6", "#FF8FD8", "#4B8BFF", "#FF647C"];
+const WIN_COLORS = ["#164B36", "#D4F568", "#A4552F", "#2A6478", "#B08A3E"];
 
 function burst() {
   confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 }, colors: WIN_COLORS });
@@ -283,7 +283,7 @@ function SpinSquad({ detail, onWin }: GameProps) {
             })}
           </div>
           <label className="mt-3 flex items-center gap-2 text-xs text-muted">
-            <input type="checkbox" checked={removeWinners} onChange={(e) => setRemoveWinners(e.target.checked)} className="h-4 w-4 accent-[#C6FF3D]" />
+            <input type="checkbox" checked={removeWinners} onChange={(e) => setRemoveWinners(e.target.checked)} className="h-4 w-4 accent-[var(--brand-forest)]" />
             Remove the winner before the next spin
           </label>
         </Card>

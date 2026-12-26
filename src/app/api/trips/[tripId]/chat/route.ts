@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { getTripAccess } from "@/lib/services/trip.service";
 import { newId, nowIso, readDb, withDb } from "@/lib/store";
 import { isSupabaseEnabled } from "@/lib/supabase/config";
-import { sendPushToUsers } from "@/lib/push";
+import { saveInAppNotifications, sendPushToUsers } from "@/lib/push";
 import { tripUserIds } from "@/lib/services/activity.service";
 import type { ChatMessageRecord, ChatPollOption, ChatReactionSummary } from "@/types";
 import { z } from "zod";
@@ -312,15 +312,12 @@ export async function POST(req: Request, ctx: Ctx) {
           .filter((m) => String(m.id) !== myMemberId && m.user_id)
           .map((m) => String(m.user_id));
         if (recipientIds.length > 0) {
-          await sendPushToUsers(
-            recipientIds,
-            {
-              title: `💬 ${senderName} in ${tripInfo?.name ?? "Trip Chat"}`,
-              body: decoded.content.slice(0, 110),
-              url: `/trips/${tripId}?tab=chat`,
-            },
-            "tripUpdates",
-          ).catch(() => {});
+          const title = `💬 ${senderName} in ${tripInfo?.name ?? "Trip Chat"}`;
+          const body = decoded.content.slice(0, 110);
+          await Promise.all([
+            sendPushToUsers(recipientIds, { title, body, url: `/trips/${tripId}?tab=chat` }, "tripUpdates"),
+            saveInAppNotifications(recipientIds, { title, message: body, emoji: "💬", tripId }),
+          ]).catch(() => {});
         }
         return ok({ id, tripId, authorMemberId: myMemberId, ...decoded, replyToId: input.replyToId ?? null, reactions: [], createdAt }, undefined, undefined, 201);
       }
@@ -445,15 +442,12 @@ export async function POST(req: Request, ctx: Ctx) {
     if (input.action === "message" && result && typeof result === "object" && "_pushRecipients" in result) {
       const r = result as { _pushRecipients: (string | null)[]; _tripName: string; _senderName: string; content: string };
       if (r._pushRecipients.length > 0) {
-        await sendPushToUsers(
-          r._pushRecipients,
-          {
-            title: `💬 ${r._senderName} in ${r._tripName}`,
-            body: r.content.slice(0, 110),
-            url: `/trips/${tripId}?tab=chat`,
-          },
-          "tripUpdates",
-        ).catch(() => {});
+        const title = `💬 ${r._senderName} in ${r._tripName}`;
+        const body = r.content.slice(0, 110);
+        await Promise.all([
+          sendPushToUsers(r._pushRecipients, { title, body, url: `/trips/${tripId}?tab=chat` }, "tripUpdates"),
+          saveInAppNotifications(r._pushRecipients, { title, message: body, emoji: "💬", tripId }),
+        ]).catch(() => {});
       }
     }
 

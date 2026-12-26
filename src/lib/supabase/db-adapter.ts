@@ -96,7 +96,7 @@ export async function ensureSupabaseProfile(
     username = `${baseUsername.slice(0, 14)}_${authUser.id.slice(0, 5)}`.toLowerCase();
   }
 
-  const colors = ["#8B5CF6", "#FF8FD8", "#4B8BFF", "#FF647C", "#C6FF3D", "#22D3EE"];
+  const colors = ["#164B36", "#A4552F", "#2A6478", "#B08A3E", "#7A3B52", "#3F6B57"];
   const colorIdx = authUser.id.charCodeAt(0) % colors.length;
 
   const insertPayload = {

@@ -5,9 +5,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import {
-  Bell, Gamepad2, Home, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, ScanLine, Sun, Trophy, User, Wallet, Zap,
+  Bell, Gamepad2, Home, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, ReceiptText, Sun, Ticket, Trophy, User, Wallet, Zap,
 } from "lucide-react";
 import { Avatar, Button, Modal } from "@/components/ui/primitives";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { useToast, useTheme } from "@/components/providers";
 import { apiPost, errorMessage } from "@/lib/client/api";
 import { clearFetchCache } from "@/hooks/useApi";
@@ -22,21 +23,34 @@ interface ShellUser {
   isDemo: boolean;
 }
 
-const SIDEBAR_LINKS = [
-  { href: "/dashboard", label: "Dashboard", icon: Home },
-  { href: "/achievements", label: "Achievements", icon: Trophy },
-  { href: "/fun-zone", label: "Fun Zone", icon: Gamepad2 },
-  { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/profile", label: "Profile", icon: User },
+const TRIP_LINK = { href: "/dashboard", label: "Trips", icon: Ticket };
+
+const SIDEBAR_GROUPS = [
+  {
+    label: "Trips",
+    links: [{ href: "/dashboard", label: "Dashboard", icon: Home }],
+  },
+  {
+    label: "In the group",
+    links: [
+      { href: "/fun-zone", label: "Fun Zone", icon: Gamepad2 },
+      { href: "/achievements", label: "Achievements", icon: Trophy },
+      { href: "/notifications", label: "Notifications", icon: Bell },
+    ],
+  },
+  {
+    label: "You",
+    links: [{ href: "/profile", label: "Profile", icon: User }],
+  },
 ];
 
 const QUICK_ACTIONS = [
-  { label: "Add Expense", emoji: "💸", href: "/dashboard?action=add-expense", icon: Wallet },
-  { label: "Quick Contri", emoji: "⚡", href: "/dashboard?action=quick", icon: Zap },
-  { label: "Create Trip", emoji: "🧳", href: "/trips/new", icon: Plus },
-  { label: "Record Payment", emoji: "🤝", href: "/dashboard?action=settle", icon: ReceiptText },
-  { label: "Scan Receipt", emoji: "📸", href: "/dashboard?action=scan", icon: ScanLine },
-  { label: "Add Member", emoji: "🫂", href: "/dashboard?action=member", icon: User },
+  { label: "Add expense", href: "/dashboard?action=add-expense", icon: Wallet },
+  { label: "Quick Contri", href: "/dashboard?action=quick", icon: Zap },
+  { label: "New trip", href: "/trips/new", icon: Plus },
+  { label: "Record payment", href: "/dashboard?action=settle", icon: ReceiptText },
+  { label: "Add member", href: "/dashboard?action=member", icon: User },
+  { label: "Scan a receipt", href: "/dashboard?action=scan", icon: ReceiptText },
 ];
 
 export function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
@@ -57,11 +71,10 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         if (localStorage.getItem("contri-ny-2027") === "seen") return;
       } catch { /* ignore */ }
       setNewYearOpen(true);
-      confetti({ particleCount: 150, spread: 90, origin: { y: 0.55 }, colors: ["#C6FF3D", "#8B5CF6", "#FF8FD8", "#4B8BFF"] });
+      confetti({ particleCount: 140, spread: 90, origin: { y: 0.55 }, colors: ["#D4F568", "#164B36", "#B08A3E"] });
     };
     checkNewYear();
 
-    // Schedule trigger right at 00:00:00 on 01/01/2027 if user already has the app open
     const target = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
     const diff = target - Date.now();
     if (diff > 0 && diff < 24 * 60 * 60 * 1000) {
@@ -90,99 +103,147 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
 
   return (
     <div className="min-h-dvh bg-surface">
-      {/* ---------- Desktop sidebar ---------- */}
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-brand-forest focus:px-4 focus:py-2 focus:text-paper"
+      >
+        Skip to content
+      </a>
+
+      {/* ---------- Desktop navigation rail ---------- */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-line bg-surface-2/80 backdrop-blur transition-all duration-200 lg:flex",
-          collapsed ? "w-[76px]" : "w-64",
+          "fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-line bg-surface-2 transition-[width] duration-200 lg:flex",
+          collapsed ? "w-[72px]" : "w-[236px]",
         )}
-        aria-label="Sidebar navigation"
+        aria-label="Main navigation"
       >
-        <div className="flex items-center justify-between px-4 py-5">
-          <Link href="/dashboard" className="flex items-center gap-2.5 font-display text-xl font-bold">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-brand-lime text-ink -rotate-6">C</span>
-            {!collapsed && <span>Contri</span>}
+        <div className={cn("flex items-center px-4 py-5", collapsed ? "justify-center px-2" : "justify-between")}>
+          <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="Contri dashboard">
+            <BrandMark size="md" />
+            {!collapsed && <span className="font-display text-xl font-semibold tracking-tight">Contri</span>}
           </Link>
           {!collapsed && (
-            <button onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" className="rounded-lg p-1.5 text-muted hover:bg-surface-3 hover:text-fg">
+            <button
+              onClick={() => setCollapsed(true)}
+              aria-label="Collapse sidebar"
+              className="rounded-lg p-1.5 text-muted hover:bg-surface-3 hover:text-fg"
+            >
               <PanelLeftClose className="h-4 w-4" />
             </button>
           )}
         </div>
         {collapsed && (
-          <button onClick={() => setCollapsed(false)} aria-label="Expand sidebar" className="mx-auto mb-2 rounded-lg p-1.5 text-muted hover:bg-surface-3 hover:text-fg">
+          <button
+            onClick={() => setCollapsed(false)}
+            aria-label="Expand sidebar"
+            className="mx-auto mb-2 rounded-lg p-1.5 text-muted hover:bg-surface-3 hover:text-fg"
+          >
             <PanelLeftOpen className="h-4 w-4" />
           </button>
         )}
 
-        <nav className="flex flex-1 flex-col gap-1 px-3">
-          {SIDEBAR_LINKS.map((l) => {
-            const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                title={l.label}
-                className={cn(
-                  "flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold transition",
-                  active ? "bg-brand-lime text-ink" : "text-muted hover:bg-surface-3 hover:text-fg",
-                  collapsed && "justify-center px-0",
-                )}
-              >
-                <l.icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
-                {!collapsed && <span>{l.label}</span>}
-              </Link>
-            );
-          })}
-          <Link href="/trips/new" className={cn("mt-4", collapsed && "mx-auto")}>
-            <Button className={cn("w-full", collapsed && "w-11 px-0")} aria-label="Create a new trip">
-              <Plus className="h-4 w-4" /> {!collapsed && "New Trip"}
+        <div className="px-3">
+          <Link href="/trips/new" className={cn("block", collapsed && "flex justify-center")}>
+            <Button className={cn("w-full", collapsed && "w-10 px-0")} aria-label="Create a new trip">
+              <Plus className="h-4 w-4" aria-hidden /> {!collapsed && "New trip"}
             </Button>
           </Link>
+        </div>
+
+        <nav className="mt-5 flex flex-1 flex-col gap-5 overflow-y-auto px-3 pb-4">
+          {SIDEBAR_GROUPS.map((group) => (
+            <div key={group.label}>
+              {!collapsed && <p className="mb-1.5 px-3 text-[11px] font-medium text-muted">{group.label}</p>}
+              <div className="flex flex-col gap-0.5">
+                {group.links.map((l) => {
+                  const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+                  return (
+                    <Link
+                      key={l.href}
+                      href={l.href}
+                      title={l.label}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex h-10 items-center gap-2.5 rounded-[10px] px-3 text-sm font-medium transition-colors duration-150",
+                        active ? "bg-brand-forest text-paper" : "text-muted hover:bg-surface-3 hover:text-fg",
+                        collapsed && "justify-center px-0",
+                      )}
+                    >
+                      <l.icon className="h-[17px] w-[17px] shrink-0" aria-hidden />
+                      {!collapsed && <span>{l.label}</span>}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         <div className="border-t border-line p-3">
           {user.isDemo && !collapsed && (
-            <p className="mb-2 rounded-xl bg-brand-amber/10 px-3 py-2 text-[11px] font-semibold text-amber-300">Demo mode · simulated data</p>
+            <p className="mb-2 rounded-lg bg-[color-mix(in_srgb,var(--warning)_12%,transparent)] px-3 py-2 text-[11px] font-medium text-amber-300">
+              Demo mode · simulated data
+            </p>
           )}
-          <div className={cn("flex items-center gap-3 rounded-2xl px-2 py-2", collapsed && "justify-center px-0")}>
-            <Avatar name={user.fullName} color={user.avatarColor} emoji={user.favoriteEmoji} size="sm" />
+          <div className={cn("flex items-center gap-2.5", collapsed && "flex-col")}>
+            <Link href="/profile" className="shrink-0 rounded-full" aria-label="Your profile">
+              <Avatar name={user.fullName} color={user.avatarColor} emoji={user.favoriteEmoji} size="sm" />
+            </Link>
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{user.fullName}</p>
-                <p className="truncate text-xs text-muted">@{user.username}</p>
+                <p className="truncate text-[13px] font-medium">{user.fullName}</p>
+                <p className="truncate text-[11px] text-muted">@{user.username}</p>
               </div>
             )}
-            {!collapsed && (
-              <button onClick={logout} aria-label="Log out" title="Log out" className="rounded-lg p-1.5 text-muted hover:bg-surface-3 hover:text-brand-coral">
-                <LogOut className="h-4 w-4" />
-              </button>
-            )}
+            <button
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={theme === "dark" ? "Light theme" : "Dark theme"}
+              className="rounded-lg p-1.5 text-muted hover:bg-surface-3 hover:text-fg"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              onClick={logout}
+              aria-label="Log out"
+              title="Log out"
+              className={cn("rounded-lg p-1.5 text-muted hover:bg-surface-3 hover:text-brand-coral", collapsed && "hidden")}
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </aside>
 
       {/* ---------- Mobile top bar ---------- */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-surface/85 px-4 py-3 backdrop-blur lg:hidden">
-        <Link href="/dashboard" className="flex items-center gap-2 font-display text-lg font-bold">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-lime text-ink -rotate-6">C</span>
-          Contri
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] px-4 py-2.5 backdrop-blur-md lg:hidden">
+        <Link href="/dashboard" className="flex items-center gap-2" aria-label="Contri dashboard">
+          <BrandMark size="sm" />
+          <span className="font-display text-lg font-semibold tracking-tight">Contri</span>
         </Link>
-        <div className="flex items-center gap-1">
-          <button onClick={toggleTheme} aria-label="Toggle colour theme" className="rounded-xl p-2 text-muted hover:bg-surface-3 hover:text-fg">
+        <div className="flex items-center gap-0.5">
+          <button
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+            className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-surface-3 hover:text-fg"
+          >
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <Link href="/profile" aria-label="Your profile" className="rounded-xl p-1">
+          <Link href="/notifications" aria-label="Notifications" className="grid h-10 w-10 place-items-center rounded-lg text-muted hover:bg-surface-3 hover:text-fg">
+            <Bell className="h-4 w-4" />
+          </Link>
+          <Link href="/profile" aria-label="Your profile" className="grid h-10 w-10 place-items-center rounded-lg">
             <Avatar name={user.fullName} color={user.avatarColor} emoji={user.favoriteEmoji} size="sm" />
           </Link>
         </div>
       </header>
 
       {/* ---------- Content ---------- */}
-      <div className={cn("overflow-x-hidden transition-all duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-64")}>
-        <main className="mx-auto w-full max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:pb-12 lg:pt-8">
+      <div className={cn("transition-[padding] duration-200", collapsed ? "lg:pl-[72px]" : "lg:pl-[236px]")}>
+        <main id="content" className="mx-auto w-full max-w-6xl px-4 pb-32 pt-5 sm:px-6 lg:pb-14 lg:pt-9">
           {user.isDemo && (
-            <p className="mb-4 rounded-2xl border border-brand-amber/30 bg-brand-amber/10 px-4 py-2.5 text-xs font-semibold text-amber-300 lg:hidden">
+            <p className="mb-4 rounded-xl border border-line bg-surface-2 px-3.5 py-2 text-[12px] font-medium text-amber-300 lg:hidden">
               Demo mode · simulated data and payments
             </p>
           )}
@@ -190,48 +251,60 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         </main>
       </div>
 
-      {/* ---------- Floating bottom navigation (mobile) ---------- */}
+      {/* ---------- Mobile bottom navigation ---------- */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(env(safe-area-inset-bottom),12px)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[color-mix(in_srgb,var(--surface-2)_94%,transparent)] px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-md lg:hidden"
       >
-        <div className="mx-auto flex max-w-md items-end justify-between rounded-[26px] border border-line glass px-3 py-2 shadow-soft">
-          <BottomLink href="/dashboard" label="Home" icon={Home} active={pathname === "/dashboard"} />
-          <BottomLink href="/dashboard#trips" label="Trips" icon={ReceiptText} active={false} />
+        <div className="mx-auto flex max-w-md items-end justify-between">
+          <BottomLink href="/dashboard" label="Trips" icon={TRIP_LINK.icon} active={pathname === "/dashboard"} />
+          <BottomLink href="/fun-zone" label="Fun" icon={Gamepad2} active={pathname.startsWith("/fun-zone")} />
           <button
             onClick={() => setMenuOpen(true)}
-            aria-label="Add: open quick actions"
-            className="-mt-7 grid h-16 w-16 place-items-center rounded-full bg-brand-lime text-ink shadow-[0_14px_34px_-10px_rgba(198,255,61,0.8)] transition active:scale-90"
+            aria-label="Open quick actions"
+            className="-mt-6 grid h-14 w-14 place-items-center rounded-full bg-brand-forest text-brand-lime shadow-pop transition active:scale-95"
           >
-            <Plus className="h-7 w-7" strokeWidth={2.6} />
+            <Plus className="h-6 w-6" strokeWidth={2.2} />
           </button>
-          <BottomLink href="/fun-zone" label="Fun Zone" icon={Gamepad2} active={pathname.startsWith("/fun-zone")} />
-          <BottomLink href="/profile" label="Me" icon={User} active={pathname.startsWith("/profile")} />
+          <BottomLink href="/achievements" label="Awards" icon={Trophy} active={pathname.startsWith("/achievements")} />
+          <BottomLink href="/profile" label="You" icon={User} active={pathname.startsWith("/profile")} />
         </div>
       </nav>
 
-      <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title="Quick actions" subtitle="What are we doing?" maxWidth="max-w-md">
-        <div className="grid grid-cols-2 gap-3">
+      <Modal open={menuOpen} onClose={() => setMenuOpen(false)} title="Quick actions" subtitle="Start something new." maxWidth="max-w-md">
+        <div className="grid grid-cols-2 gap-2.5">
           {QUICK_ACTIONS.map((a) => (
             <Link
               key={a.label}
               href={a.href}
               onClick={() => setMenuOpen(false)}
-              className="flex flex-col gap-2 rounded-2xl border border-line bg-surface-3/60 p-4 transition hover:-translate-y-0.5 hover:bg-surface-3"
+              className="flex min-h-[76px] flex-col justify-between gap-3 rounded-xl border border-line bg-surface-2 p-3.5 transition-colors hover:bg-surface-3"
             >
-              <span className="text-2xl" aria-hidden>{a.emoji}</span>
-              <span className="text-sm font-bold">{a.label}</span>
+              <a.icon className="h-[18px] w-[18px] text-brand-forest" aria-hidden />
+              <span className="text-[13px] font-medium">{a.label}</span>
             </Link>
           ))}
         </div>
-        <p className="mt-4 text-xs text-muted">Adding an expense outside a trip? We will open your most recent active trip so you can pick it.</p>
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-3.5">
+          <Link href="/notifications" onClick={() => setMenuOpen(false)} className="text-[13px] font-medium text-muted hover:text-fg">
+            Notifications
+          </Link>
+          <button
+            onClick={() => { setMenuOpen(false); logout(); }}
+            className="flex items-center gap-1.5 text-[13px] font-medium text-muted hover:text-brand-coral"
+          >
+            <LogOut className="h-3.5 w-3.5" aria-hidden /> Log out
+          </button>
+        </div>
+        <p className="mt-3 text-[12px] leading-relaxed text-muted">
+          Adding an expense opens your most recent trip. Open a trip first to pick a different one.
+        </p>
       </Modal>
 
-      <Modal open={newYearOpen} onClose={dismissNewYear} title="Happy New Year 2027! 🎉" subtitle="Wishing you and your squad unforgettable trips and zero awkward math." maxWidth="max-w-md">
-        <div className="space-y-4 text-center">
-          <p className="text-5xl" aria-hidden>🎆</p>
-          <p className="text-sm text-muted">
-            Your <span className="font-semibold text-fg">2027 Travel Calendar</span> is now unlocked on the Dashboard — track every trip day out of 365!
+      <Modal open={newYearOpen} onClose={dismissNewYear} title="Happy New Year 2027" subtitle="Wishing you and your squad unforgettable trips and zero awkward math." maxWidth="max-w-md">
+        <div className="space-y-4">
+          <p className="text-sm leading-relaxed text-muted">
+            Your <span className="font-medium text-fg">2027 Travel Calendar</span> is now unlocked on the dashboard — track every trip day out of 365.
           </p>
           <Button className="w-full" onClick={dismissNewYear}>Let&apos;s plan 2027</Button>
         </div>
@@ -242,8 +315,15 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
 
 function BottomLink({ href, label, icon: Icon, active }: { href: string; label: string; icon: typeof Home; active: boolean }) {
   return (
-    <Link href={href} className={cn("flex w-16 flex-col items-center gap-1 rounded-2xl py-1.5 text-[10px] font-bold transition", active ? "text-brand-lime" : "text-muted hover:text-fg")}>
-      <Icon className="h-5 w-5" aria-hidden />
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex h-14 w-16 flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-medium transition-colors",
+        active ? "text-brand-forest" : "text-muted hover:text-fg",
+      )}
+    >
+      <Icon className="h-[19px] w-[19px]" aria-hidden />
       {label}
     </Link>
   );

@@ -105,7 +105,7 @@ export function createUserRecord(
   db: DbShape,
   input: { email: string; fullName: string; username: string; password?: string | null; isDemo?: boolean; favoriteEmoji?: string },
 ): UserRecord {
-  const colors = ["#8B5CF6", "#FF8FD8", "#4B8BFF", "#FF647C", "#C6FF3D", "#22D3EE"];
+  const colors = ["#164B36", "#A4552F", "#2A6478", "#B08A3E", "#7A3B52", "#3F6B57"];
   const user: UserRecord = {
     id: newId(),
     email: input.email.toLowerCase(),

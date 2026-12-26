@@ -38,7 +38,7 @@ export function ProfileClient() {
   const [bio, setBio] = useState("");
   const [favoriteEmoji, setFavoriteEmoji] = useState("😎");
   const [defaultCurrency, setDefaultCurrency] = useState("INR");
-  const [avatarColor, setAvatarColor] = useState("#8B5CF6");
+  const [avatarColor, setAvatarColor] = useState("#164B36");
   const [upiId, setUpiId] = useState("");
   const [upiQr, setUpiQr] = useState<string | null>(null);
   const upiFileRef = useRef<HTMLInputElement | null>(null);
@@ -157,7 +157,7 @@ export function ProfileClient() {
     <div className="space-y-6">
       {/* Header */}
       <Card className="relative overflow-hidden">
-        <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-r from-brand-purple/50 via-brand-blue/35 to-brand-pink/40" />
+        <div aria-hidden className="absolute inset-x-0 top-0 h-24 bg-brand-forest" />
         <div className="relative pt-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <Avatar name={user.fullName} color={avatarColor} emoji={favoriteEmoji} size="xl" />

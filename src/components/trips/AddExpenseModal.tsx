@@ -341,7 +341,7 @@ export function AddExpenseModal({
       } else {
         await apiPost<ExpenseRecord>(`/api/trips/${trip.id}/expenses`, body);
         toast("Damage recorded successfully 💸");
-        if (!payload.isPrivate) confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#C6FF3D", "#8B5CF6", "#FF8FD8", "#4B8BFF"] });
+        if (!payload.isPrivate) confetti({ particleCount: 70, spread: 70, origin: { y: 0.7 }, colors: ["#D4F568", "#164B36", "#B08A3E", "#F7F6F2"] });
       }
       idempotencyKey.current = crypto.randomUUID();
       onSaved();
@@ -371,7 +371,7 @@ export function AddExpenseModal({
         onChange={(v) => setMode(v)}
         options={[
           { value: "form", label: "Expense form" },
-          { value: "quick", label: "Quick Contri ⚡" },
+          { value: "quick", label: "Quick Contri" },
         ]}
       />
 
@@ -397,7 +397,7 @@ export function AddExpenseModal({
             </Button>
           </div>
           <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">Try an example</p>
+            <p className="mb-2 text-[12px] font-medium text-muted">Try an example</p>
             <div className="flex flex-wrap gap-2">
               {QUICK_CONTRI_EXAMPLES.slice(0, 6).map((ex) => (
                 <button key={ex} type="button" onClick={() => pickExample(ex)} className="rounded-xl border border-line bg-surface-3/60 px-3 py-1.5 text-left text-xs transition hover:bg-surface-3">
@@ -416,10 +416,10 @@ export function AddExpenseModal({
         <div className="space-y-5">
           {/* Amount hero */}
           {method !== "itemwise" ? (
-            <div className="rounded-[22px] border border-line bg-gradient-to-br from-brand-purple/15 to-transparent p-4">
+            <div className="rounded-xl border border-line bg-surface p-4">
               <Label htmlFor="expense-amount">{method === "personal" ? "Personal amount" : "Amount"} ({currency})</Label>
               <div className="flex items-center gap-2">
-                <span className="font-display text-3xl font-bold text-muted">₹</span>
+                <span className="font-display text-3xl font-semibold text-muted">₹</span>
                 <input
                   id="expense-amount"
                   value={amount}
@@ -427,16 +427,16 @@ export function AddExpenseModal({
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder="0"
-                  className="w-full bg-transparent font-display text-4xl font-bold tabular-nums outline-none placeholder:text-muted/40 sm:text-5xl"
+                  className="num w-full bg-transparent font-display text-[2.75rem] font-semibold leading-none tracking-tight outline-none placeholder:text-muted/40 sm:text-6xl"
                   aria-label="Expense amount"
                 />
               </div>
               <p className="mt-1 text-xs text-muted">{amountMinor > 0 ? formatMoney(amountMinor, currency) : "Tap the number and use your numeric keyboard."}</p>
             </div>
           ) : (
-            <div className="rounded-[22px] border border-line bg-brand-lime/10 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Item-wise total</p>
-              <p className="mt-1 font-display text-3xl font-bold tabular-nums text-brand-lime">{formatMoney(Math.max(amountMinor, 0), currency)}</p>
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <p className="eyebrow">Item-wise total</p>
+              <p className="num mt-1 font-display text-3xl font-semibold">{formatMoney(Math.max(amountMinor, 0), currency)}</p>
               <p className="mt-1 text-xs text-muted">Items {formatMoney(itemsTotal, currency)} {netAdj >= 0 ? "+" : "−"} adjustments {formatMoney(Math.abs(netAdj), currency)}</p>
             </div>
           )}
@@ -490,7 +490,7 @@ export function AddExpenseModal({
                   type="button"
                   onClick={() => setMethod(m.value)}
                   aria-pressed={method === m.value}
-                  className={`rounded-xl px-3 py-2 text-xs font-bold transition ${method === m.value ? "bg-brand-purple text-white" : "bg-surface-3 text-muted hover:text-fg"}`}
+                  className={`rounded-xl px-3 py-2 text-xs font-bold transition ${method === m.value ? "bg-brand-forest text-paper" : "bg-surface-3 text-muted hover:text-fg"}`}
                 >
                   {m.label}
                 </button>
@@ -628,7 +628,7 @@ export function AddExpenseModal({
                           type="button"
                           onClick={() => toggleParticipant(m.id)}
                           aria-pressed={on}
-                          className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-semibold transition ${on ? "border-brand-purple bg-brand-purple/15 text-fg" : "border-line bg-surface-3/40 text-muted hover:bg-surface-3"}`}
+                          className={`flex items-center gap-2 rounded-2xl border px-3 py-2 text-sm font-semibold transition ${on ? "border-brand-forest bg-[color-mix(in_srgb,var(--lime)_22%,var(--surface-2))] text-fg" : "border-line bg-surface-3/40 text-muted hover:bg-surface-3"}`}
                         >
                           <Avatar name={m.displayName} color={m.avatarColor} emoji={m.emoji} size="xs" />
                           {m.displayName}

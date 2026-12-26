@@ -1,7 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#101014"/>
-  <circle cx="256" cy="256" r="176" fill="#8B5CF6"/>
-  <circle cx="256" cy="256" r="132" fill="#101014"/>
-  <path d="M336 190a104 104 0 1 0 0 132" fill="none" stroke="#C6FF3D" stroke-width="52" stroke-linecap="round"/>
-  <circle cx="386" cy="150" r="30" fill="#FF8FD8"/>
+  <rect width="512" height="512" rx="116" fill="#164B36"/>
+  <!-- Subtle globe meridian & equator arcs -->
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#D4F568" stroke-width="10" opacity="0.2"/>
+  <ellipse cx="256" cy="256" rx="84" ry="168" fill="none" stroke="#D4F568" stroke-width="8" opacity="0.2"/>
+  <line x1="92" y1="256" x2="420" y2="256" stroke="#D4F568" stroke-width="8" opacity="0.2"/>
+  <!-- Bold C monogram -->
+  <path d="M338 176a114 114 0 1 0 0 160" fill="none" stroke="#D4F568" stroke-width="50" stroke-linecap="round"/>
+  <!-- Compass needle / north pointer -->
+  <polygon points="366,120 390,174 366,162 342,174" fill="#D4F568"/>
+  <polygon points="366,204 382,174 366,162 350,174" fill="#A4552F"/>
 </svg>

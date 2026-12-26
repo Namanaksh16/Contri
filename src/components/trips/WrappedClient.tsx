@@ -16,13 +16,13 @@ import type { TripDetail } from "@/types/api";
 type WrappedMode = "private" | "group" | "social";
 
 const BACKGROUNDS = [
-  "linear-gradient(160deg,#101014 0%,#2b1a5e 55%,#8B5CF6 100%)",
-  "linear-gradient(160deg,#101014 0%,#0e3b52 55%,#4B8BFF 100%)",
-  "linear-gradient(160deg,#101014 0%,#5c2140 55%,#FF647C 100%)",
-  "linear-gradient(160deg,#101014 0%,#4d5c10 55%,#C6FF3D 100%)",
-  "linear-gradient(160deg,#101014 0%,#5c46a8 55%,#FF8FD8 100%)",
-  "linear-gradient(160deg,#101014 0%,#7a4a0c 55%,#FFB020 100%)",
-  "linear-gradient(160deg,#101014 0%,#1f2a5e 55%,#8B5CF6 100%)",
+  "linear-gradient(160deg,#10140F 0%,#164B36 60%,#2A817A 100%)",
+  "linear-gradient(160deg,#10140F 0%,#132B36 60%,#2A6478 100%)",
+  "linear-gradient(160deg,#10140F 0%,#4A1F18 60%,#A4552F 100%)",
+  "linear-gradient(160deg,#10140F 0%,#3C3A12 60%,#8A6A2F 100%)",
+  "linear-gradient(160deg,#10140F 0%,#3A1E2B 60%,#7A3B52 100%)",
+  "linear-gradient(160deg,#10140F 0%,#3A2A17 60%,#9A6A2F 100%)",
+  "linear-gradient(160deg,#10140F 0%,#173A2E 60%,#3F6B57 100%)",
 ];
 
 export function WrappedClient() {
@@ -346,10 +346,10 @@ export function WrappedClient() {
     const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
     grad.addColorStop(0, "#101014");
     grad.addColorStop(0.6, "#2b1a5e");
-    grad.addColorStop(1, "#8B5CF6");
+    grad.addColorStop(1, "#164B36");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1920);
-    ctx.fillStyle = "#C6FF3D";
+    ctx.fillStyle = "#D4F568";
     ctx.fillRect(80, 80, 120, 12);
     ctx.fillStyle = "#F8F8FA";
     ctx.textAlign = "center";
@@ -371,7 +371,7 @@ export function WrappedClient() {
     ctx.fillText("The memories are priceless. ❤️", 540, 1040);
     if (stats.budget && mode !== "social") {
       ctx.font = "600 36px sans-serif";
-      ctx.fillStyle = "#C6FF3D";
+      ctx.fillStyle = "#D4F568";
       ctx.fillText(stats.budget.under ? `Under budget by ${formatMoney(Math.abs(stats.budget.diffMinor), stats.currency)}` : `Over budget by ${formatMoney(Math.abs(stats.budget.diffMinor), stats.currency)}`, 540, 1180);
     }
     ctx.fillStyle = "rgba(248,248,250,0.7)";

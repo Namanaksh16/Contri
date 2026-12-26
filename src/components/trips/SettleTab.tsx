@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
-import { BellRing, Check, Download, ExternalLink, PartyPopper, Share2, Smartphone, X } from "lucide-react";
+import { ArrowRight, BellRing, Check, CheckCircle2, CreditCard, Download, ExternalLink, PartyPopper, Share2, Smartphone, X } from "lucide-react";
 import { Avatar, Badge, Button, Card, Input, Label, Modal, Select, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiPost, errorMessage } from "@/lib/client/api";
@@ -164,10 +164,10 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
     try {
       const res = await apiPost<TripDetail>(`/api/settlements/${s.id}/confirm`);
       if (res.data.plan.transfers.length === 0) {
-        confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 }, colors: ["#C6FF3D", "#8B5CF6", "#FF8FD8", "#4B8BFF", "#FF647C"] });
-        toast("Payment confirmed. Everyone is settled up! 🎉");
+        confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 }, colors: ["#D4F568", "#164B36", "#B08A3E", "#F7F6F2"] });
+        toast("Payment confirmed. Everyone's square.");
       } else {
-        toast("Payment confirmed. One less awkward conversation!");
+        toast("Payment confirmed. One less awkward conversation.");
       }
       onChanged();
     } catch (err) {
@@ -227,111 +227,138 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
     <div className="space-y-6">
       {/* Celebration */}
       {fullySettled ? (
-        <Card className="relative overflow-hidden border-brand-lime/40 bg-gradient-to-br from-brand-lime/15 via-surface-2 to-brand-purple/15 text-center">
-          <span className="text-6xl" aria-hidden>🎉</span>
-          <h2 className="mt-3 font-display text-3xl font-black tracking-tight sm:text-5xl">NO MORE DEBTS! 🎉</h2>
-          <p className="mt-2 font-display text-lg font-bold text-brand-lime">Friendship restored successfully.</p>
-          <p className="mt-1 text-sm text-muted">Everyone is officially financially free.</p>
-          <div className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-2.5">
+        <Card className="relative overflow-hidden border-brand-forest bg-brand-forest p-6 text-paper sm:p-9">
+          <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="mono text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/65">Settle up · {trip.name}</p>
+              <h2 className="mt-2 font-display text-[2.2rem] font-semibold leading-[1.02] tracking-tight sm:text-[2.9rem]">
+                Everyone&apos;s square.
+              </h2>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-paper/75">
+                Every confirmed balance is zero. Total trip damage: <span className="num font-medium text-paper">{fmt(detail.totalExpensesMinor)}</span>.
+              </p>
+            </div>
+            <span className="stamp-in inline-flex shrink-0 items-center gap-2 rounded-lg border-2 border-brand-lime px-3.5 py-2 mono text-[12px] font-semibold uppercase tracking-[0.12em] text-brand-lime" aria-hidden>
+              <CheckCircle2 className="h-4 w-4" /> Settled
+            </span>
+          </div>
+          <div className="mt-7 flex flex-wrap gap-2 border-t border-paper/20 pt-5">
             <a href={`/api/trips/${trip.id}/export/csv`}>
-              <Button size="sm" variant="soft"><Download className="h-4 w-4" /> Download Final Report</Button>
+              <Button size="sm" variant="soft" className="bg-paper/10 text-paper hover:bg-paper/20"><Download className="h-4 w-4" aria-hidden /> Final report</Button>
             </a>
             <a
               target="_blank"
               rel="noreferrer"
-              href={`https://wa.me/?text=${encodeURIComponent(`🎉 ${trip.name} is fully settled! Total damage: ${fmt(detail.totalExpensesMinor)}. Nobody owes anybody. Contri — Good trips. Bad decisions. Clear accounts.`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`${trip.name} is fully settled. Total: ${fmt(detail.totalExpensesMinor)}. Nobody owes anybody. Contri — Good trips. Bad decisions. Clear accounts.`)}`}
             >
-              <Button size="sm" variant="soft"><Share2 className="h-4 w-4" /> Share Settlement Summary</Button>
+              <Button size="sm" variant="soft" className="bg-paper/10 text-paper hover:bg-paper/20"><Share2 className="h-4 w-4" aria-hidden /> Share summary</Button>
             </a>
-            <Link href={`/trips/${trip.id}/wrapped`}><Button size="sm" variant="soft">✨ View Trip Wrapped</Button></Link>
-            <Link href="/trips/new"><Button size="sm"><PartyPopper className="h-4 w-4" /> Start Another Trip</Button></Link>
+            <Link href={`/trips/${trip.id}/wrapped`}><Button size="sm" variant="soft" className="bg-paper/10 text-paper hover:bg-paper/20">View Trip Wrapped</Button></Link>
+            <Link href="/trips/new"><Button size="sm" variant="accent"><PartyPopper className="h-4 w-4" aria-hidden /> Start another trip</Button></Link>
           </div>
         </Card>
       ) : (
         <div>
           {pending.length > 0 && (
-            <Card className="mb-4 border-brand-amber/30 bg-brand-amber/5">
-              <p className="flex items-center gap-2 text-sm font-semibold text-amber-300">
-                <BellRing className="h-4 w-4" /> {pending.length} payment{pending.length === 1 ? "" : "s"} awaiting confirmation ({fmt(pending.reduce((s, x) => s + x.amountMinor, 0))})
-              </p>
-              <p className="mt-1 text-xs text-muted">Pending payments do not reduce balances. The suggested payments below still show the full confirmed amount.</p>
-            </Card>
+            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-line bg-surface-2 px-4 py-3">
+              <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-brand-amber" aria-hidden />
+              <div>
+                <p className="text-[13px] font-medium text-brand-amber">
+                  {pending.length} payment{pending.length === 1 ? "" : "s"} waiting for confirmation · <span className="num">{fmt(pending.reduce((s, x) => s + x.amountMinor, 0))}</span>
+                </p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-muted">Pending payments do not reduce balances. The plan below still shows the full confirmed amount.</p>
+              </div>
+            </div>
           )}
           {detail.plan.transfers.length === 0 ? (
             <Card className="text-center text-sm text-muted">No payments needed yet. Add an expense to see who pays whom.</Card>
           ) : (
             <>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-2xl font-bold">Who pays whom</h2>
-                  <p className="mt-0.5 text-sm text-muted">
+                  <p className="eyebrow">Settle up</p>
+                  <h2 className="mt-1.5 font-display text-2xl font-semibold">Who pays whom</h2>
+                  <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-muted">
                     {detail.plan.savedCount > 0 ? (
-                      <>&ldquo;{detail.plan.beforeCount} payments reduced to {detail.plan.afterCount}.&rdquo; We just saved you {detail.plan.savedCount} awkward conversation{detail.plan.savedCount === 1 ? "" : "s"}.</>
+                      <>{detail.plan.beforeCount} possible payments reduced to {detail.plan.afterCount}. That saves you {detail.plan.savedCount} awkward conversation{detail.plan.savedCount === 1 ? "" : "s"}.</>
                     ) : (
-                      <>{detail.plan.afterCount} payment{detail.plan.afterCount === 1 ? "" : "s"} to settle everything.</>
+                      <>{detail.plan.afterCount} payment{detail.plan.afterCount === 1 ? "" : "s"} settle everything.</>
                     )}
                   </p>
                 </div>
-                <Badge tone="purple">{detail.plan.algorithm === "exact" ? "Exact search" : "Greedy netting"}</Badge>
+                <Badge tone="neutral">{detail.plan.algorithm === "exact" ? "Exact search" : "Greedy netting"}</Badge>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                {detail.plan.transfers.map((t) => {
-                  const from = memberOf(t.fromMemberId);
-                  const to = memberOf(t.toMemberId);
-                  const mine = t.fromMemberId === me || t.toMemberId === me;
-                  const pendingForThis = pending.filter((s) => s.fromMemberId === t.fromMemberId && s.toMemberId === t.toMemberId).reduce((s, x) => s + x.amountMinor, 0);
-                  const iAmSender = t.fromMemberId === me;
-                  const canRecord = iAmSender || (isManager && from?.userId === null);
-                  return (
-                    <Card key={`${t.fromMemberId}-${t.toMemberId}`} className={mine ? "border-brand-purple/40" : ""}>
-                      <div className="flex items-center justify-center gap-3 sm:gap-5">
-                        <div className="flex flex-col items-center gap-1.5 text-center">
-                          <Avatar name={from?.displayName ?? "?"} color={from?.avatarColor} emoji={from?.emoji} size="lg" />
-                          <span className="max-w-24 truncate text-sm font-semibold">{from?.displayName}{t.fromMemberId === me ? " (you)" : ""}</span>
+              <Card className="overflow-hidden p-0">
+                <ul className="divide-y divide-line">
+                  {detail.plan.transfers.map((t) => {
+                    const from = memberOf(t.fromMemberId);
+                    const to = memberOf(t.toMemberId);
+                    const mine = t.fromMemberId === me || t.toMemberId === me;
+                    const pendingForThis = pending.filter((s) => s.fromMemberId === t.fromMemberId && s.toMemberId === t.toMemberId).reduce((s, x) => s + x.amountMinor, 0);
+                    const iAmSender = t.fromMemberId === me;
+                    const canRecord = iAmSender || (isManager && from?.userId === null);
+                    return (
+                      <li key={`${t.fromMemberId}-${t.toMemberId}`} className={mine ? "bg-[color-mix(in_srgb,var(--lime)_10%,transparent)]" : ""}>
+                        <div className="flex flex-col gap-3 px-4 py-4 sm:px-5">
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <Avatar name={from?.displayName ?? "?"} color={from?.avatarColor} emoji={from?.emoji} size="sm" />
+                              <div className="min-w-0">
+                                <p className="truncate text-[13px] font-medium">{from?.displayName}{t.fromMemberId === me ? " (you)" : ""}</p>
+                                <p className="text-[11px] text-muted">sends</p>
+                              </div>
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+                            <div className="flex min-w-0 items-center gap-2">
+                              <Avatar name={to?.displayName ?? "?"} color={to?.avatarColor} emoji={to?.emoji} size="sm" />
+                              <div className="min-w-0">
+                                <p className="truncate text-[13px] font-medium">{to?.displayName}{t.toMemberId === me ? " (you)" : ""}</p>
+                                <p className="text-[11px] text-muted">receives</p>
+                              </div>
+                            </div>
+                            <div className="ml-auto text-right">
+                              <p className="num font-display text-[1.35rem] font-semibold leading-none">{fmt(t.amountMinor)}</p>
+                              {mine && <p className="mt-1 text-[11px] font-medium text-brand-forest">Includes you</p>}
+                            </div>
+                          </div>
+                          {pendingForThis > 0 && (
+                            <p className="rounded-lg border border-line bg-surface px-3 py-2 text-[12px] text-brand-amber">
+                              <span className="num font-medium">{fmt(pendingForThis)}</span> recorded and waiting for {to?.displayName} to confirm.
+                            </p>
+                          )}
+                          <div className="flex flex-wrap gap-2">
+                            <Button size="sm" onClick={() => openUpi(t)} disabled={pendingForThis >= t.amountMinor}>
+                              <Smartphone className="h-3.5 w-3.5" aria-hidden /> Pay via UPI
+                            </Button>
+                            <Button size="sm" variant="outline" onClick={() => openPay(t)} disabled={!canRecord}>
+                              Record payment
+                            </Button>
+                            <RemindButton
+                              disabled={pendingForThis <= 0}
+                              onOpen={() => {
+                                const s = pending.find((x) => x.fromMemberId === t.fromMemberId && x.toMemberId === t.toMemberId);
+                                if (s) {
+                                  setRemindTarget(s);
+                                  setPersonality("friendly");
+                                  setCustomMessage("");
+                                  setRemindPreview(null);
+                                  setRemindLink(null);
+                                } else toast("Record the payment first, then send a reminder to the receiver.", "info");
+                              }}
+                            />
+                          </div>
+                          {!canRecord && iAmSender === false && (
+                            <p className="text-[12px] leading-relaxed text-muted">Only {from?.displayName} or a trip manager can record this payment. You can still pay via UPI and ask them to record it.</p>
+                          )}
                         </div>
-                        <div className="flex flex-col items-center">
-                          <span className="text-xs font-bold uppercase tracking-wider text-muted">pays</span>
-                          <span className="font-display text-2xl font-bold tabular-nums text-brand-coral sm:text-3xl">{fmt(t.amountMinor)}</span>
-                          <span className="text-xs text-muted">to</span>
-                        </div>
-                        <div className="flex flex-col items-center gap-1.5 text-center">
-                          <Avatar name={to?.displayName ?? "?"} color={to?.avatarColor} emoji={to?.emoji} size="lg" />
-                          <span className="max-w-24 truncate text-sm font-semibold">{to?.displayName}{t.toMemberId === me ? " (you)" : ""}</span>
-                        </div>
-                      </div>
-                      {pendingForThis > 0 && (
-                        <p className="mt-3 rounded-xl bg-brand-amber/10 px-3 py-2 text-center text-xs font-medium text-amber-300">
-                          {fmt(pendingForThis)} recorded and awaiting confirmation.
-                        </p>
-                      )}
-                      <div className="mt-4 flex flex-wrap justify-center gap-2">
-                        <Button size="sm" onClick={() => openUpi(t)} disabled={pendingForThis >= t.amountMinor}>
-                          <Smartphone className="h-3.5 w-3.5" /> Pay via UPI
-                        </Button>
-                        <Button size="sm" variant="soft" onClick={() => openPay(t)} disabled={!canRecord}>
-                          Record Payment
-                        </Button>
-                        <RemindButton
-                          disabled={pendingForThis <= 0}
-                          onOpen={() => {
-                            const s = pending.find((x) => x.fromMemberId === t.fromMemberId && x.toMemberId === t.toMemberId);
-                            if (s) {
-                              setRemindTarget(s);
-                              setPersonality("friendly");
-                              setCustomMessage("");
-                              setRemindPreview(null);
-                              setRemindLink(null);
-                            } else toast("Record the payment first, then send a reminder to the receiver.", "info");
-                          }}
-                        />
-                      </div>
-                      {!canRecord && iAmSender === false && (
-                        <p className="mt-2 text-center text-[11px] text-muted">Only {from?.displayName} or a trip manager can record this payment. You can still pay via UPI and ask them to record it.</p>
-                      )}
-                    </Card>
-                  );
-                })}
-              </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="border-t border-line bg-surface px-4 py-3 text-[12px] leading-relaxed text-muted sm:px-5">
+                  Contri tracks who owes whom. It does not hold or move money. Payments happen in your own UPI app or in cash, then the receiver confirms here.
+                </p>
+              </Card>
             </>
           )}
         </div>
@@ -339,21 +366,26 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
 
       {/* Confirm requests that involve me */}
       {myPendingToMe.length > 0 && (
-        <Card className="border-brand-lime/30">
-          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-brand-lime">Confirm payments you received</p>
-          <ul className="space-y-3">
+        <Card className="border-brand-forest/30 p-0">
+          <div className="border-b border-line px-4 py-3 sm:px-5">
+            <p className="text-[13px] font-medium">Waiting for your confirmation</p>
+            <p className="mt-0.5 text-[12px] text-muted">Someone recorded a payment to you. Confirm it only after you receive the money.</p>
+          </div>
+          <ul className="divide-y divide-line">
             {myPendingToMe.map((s) => (
-              <li key={s.id} className="flex flex-col gap-3 rounded-2xl bg-surface-3/60 p-4 sm:flex-row sm:items-center">
+              <li key={s.id} className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5">
                 <div className="flex flex-1 items-center gap-3">
                   <Avatar name={nameOf(s.fromMemberId)} color={memberOf(s.fromMemberId)?.avatarColor} emoji={memberOf(s.fromMemberId)?.emoji} size="sm" />
-                  <div>
-                    <p className="text-sm font-semibold">{nameOf(s.fromMemberId)} says they paid you {fmt(s.amountMinor)}</p>
-                    <p className="text-xs text-muted">{PAYMENT_METHODS.find((m) => m.id === s.method)?.label ?? s.method} · {timeAgo(s.createdAt)}{s.reference ? ` · ref ${s.reference}` : ""}</p>
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-medium">
+                      {nameOf(s.fromMemberId)} says they paid you <span className="num">{fmt(s.amountMinor)}</span>
+                    </p>
+                    <p className="text-[12px] text-muted">{PAYMENT_METHODS.find((m) => m.id === s.method)?.label ?? s.method} · {timeAgo(s.createdAt)}{s.reference ? ` · ref ${s.reference}` : ""}</p>
                   </div>
                 </div>
                 <div className="flex gap-2">
-                  <Button size="sm" onClick={() => confirmPayment(s)} loading={busy}><Check className="h-3.5 w-3.5" /> Confirm received</Button>
-                  <Button size="sm" variant="outline" className="text-brand-coral" onClick={() => setRejectTarget(s)}><X className="h-3.5 w-3.5" /> Reject</Button>
+                  <Button size="sm" onClick={() => confirmPayment(s)} loading={busy}><Check className="h-3.5 w-3.5" aria-hidden /> Confirm received</Button>
+                  <Button size="sm" variant="outline" className="text-brand-coral" onClick={() => setRejectTarget(s)}><X className="h-3.5 w-3.5" aria-hidden /> Reject</Button>
                 </div>
               </li>
             ))}
@@ -363,9 +395,9 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
 
       {/* Payment history */}
       <div>
-        <h3 className="mb-3 font-display text-xl font-bold">Payment history</h3>
+        <h3 className="mb-3 font-display text-xl font-semibold">Payment history</h3>
         {history.length === 0 ? (
-          <Card className="text-sm text-muted">No payments recorded yet.</Card>
+          <Card className="text-[13px] text-muted">No payments recorded yet.</Card>
         ) : (
           <Card className="divide-y divide-line p-0">
             {history.map((s) => {
@@ -373,19 +405,21 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
               const canConfirm = s.status === "pending" && (s.toMemberId === me || (isManager && receiver?.userId === null));
               const canCancel = s.status === "pending" && (s.fromMemberId === me || isManager);
               return (
-                <div key={s.id} className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center">
+                <div key={s.id} className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:px-5">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="text-lg" aria-hidden>{PAYMENT_METHODS.find((m) => m.id === s.method)?.emoji ?? "💸"}</span>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-muted" aria-hidden><CreditCard className="h-4 w-4" /></span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{nameOf(s.fromMemberId)} → {nameOf(s.toMemberId)}</p>
-                      <p className="truncate text-xs text-muted">
+                      <p className="truncate text-[13px] font-medium">
+                        {nameOf(s.fromMemberId)} <span className="text-muted">pays</span> {nameOf(s.toMemberId)}
+                      </p>
+                      <p className="truncate text-[12px] text-muted">
                         {PAYMENT_METHODS.find((m) => m.id === s.method)?.label ?? s.method} · {new Date(s.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
                         {s.reference ? ` · ${s.reference}` : ""}
                       </p>
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                    <span className="font-display font-bold tabular-nums">{fmt(s.amountMinor)}</span>
+                    <span className="num mr-1 font-display text-[15px] font-semibold">{fmt(s.amountMinor)}</span>
                     <Badge tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Badge>
                     {canConfirm && <Button size="sm" onClick={() => confirmPayment(s)} loading={busy}>Confirm</Button>}
                     {canCancel && <Button size="sm" variant="outline" onClick={() => cancelPayment(s)} loading={busy}>Cancel</Button>}
@@ -408,13 +442,13 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
         <div className="space-y-4">
           <div>
             <Label htmlFor="pay-amount">Amount ({currency})</Label>
-            <Input id="pay-amount" value={payAmount} onChange={(e) => setPayAmount(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" className="text-2xl font-bold tabular-nums" />
+            <Input id="pay-amount" value={payAmount} onChange={(e) => setPayAmount(e.target.value.replace(/[^\d.]/g, ""))} inputMode="decimal" className="num h-12 font-display text-2xl font-semibold" />
             <p className="mt-1 text-xs text-muted">Partial payments are fine. The rest stays outstanding.</p>
           </div>
           <div>
             <Label htmlFor="pay-method">Payment method</Label>
             <Select id="pay-method" value={payMethod} onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}>
-              {PAYMENT_METHODS.map((m) => <option key={m.id} value={m.id}>{m.emoji} {m.label}</option>)}
+              {PAYMENT_METHODS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
             </Select>
           </div>
           <div>
@@ -439,11 +473,11 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
       <Modal open={Boolean(upiTarget)} onClose={() => setUpiTarget(null)} title="Pay via UPI" subtitle="Check the recipient and amount before opening your UPI app." maxWidth="max-w-md">
         {upiTarget && (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-surface-3/60 p-4 text-center">
-              <p className="text-xs font-bold uppercase tracking-wider text-muted">Recipient</p>
-              <p className="mt-1 font-display text-xl font-bold">{nameOf(upiTarget.toMemberId)}</p>
-              <p className="mt-2 font-display text-3xl font-bold tabular-nums text-brand-coral">{fmt(upiTarget.amountMinor)}</p>
-              <p className="mt-1 text-xs text-muted">For {trip.name} · {nameOf(upiTarget.fromMemberId)} → {nameOf(upiTarget.toMemberId)}</p>
+            <div className="rounded-xl border border-line bg-surface p-4 text-center">
+              <p className="eyebrow">Paying to</p>
+              <p className="mt-1 font-display text-xl font-semibold">{nameOf(upiTarget.toMemberId)}</p>
+              <p className="num mt-2 font-display text-3xl font-semibold text-fg">{fmt(upiTarget.amountMinor)}</p>
+              <p className="mt-1 text-[12px] text-muted">For {trip.name} · {nameOf(upiTarget.fromMemberId)} pays {nameOf(upiTarget.toMemberId)}</p>
             </div>
             <div>
               <Label htmlFor="upi-id">Recipient UPI ID</Label>
@@ -462,7 +496,7 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
               </div>
             )}
             {upiOpened && (
-              <p className="rounded-xl bg-brand-amber/10 px-3 py-2 text-xs text-amber-300">
+              <p className="rounded-xl border border-line bg-surface-3/60 px-3.5 py-2.5 text-[12px] leading-relaxed text-brand-amber">
                 Your UPI app was opened. Contri cannot see if the payment worked. After paying, tap &ldquo;I&apos;ve paid — record it&rdquo; so the receiver can confirm.
               </p>
             )}

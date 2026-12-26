@@ -112,8 +112,8 @@ export default function TripWizardPage() {
         members: members.map((m) => ({ displayName: m.displayName, emoji: m.emoji, nickname: m.nickname })),
       });
       setCreated(res.data);
-      confetti({ particleCount: 180, spread: 90, origin: { y: 0.65 }, colors: ["#C6FF3D", "#8B5CF6", "#FF8FD8", "#4B8BFF", "#FF647C"] });
-      setTimeout(() => confetti({ particleCount: 100, spread: 120, origin: { y: 0.4 }, colors: ["#C6FF3D", "#FF8FD8"] }), 350);
+      confetti({ particleCount: 140, spread: 90, origin: { y: 0.65 }, colors: ["#D4F568", "#164B36", "#B08A3E", "#F7F6F2"] });
+      setTimeout(() => confetti({ particleCount: 80, spread: 110, origin: { y: 0.4 }, colors: ["#D4F568", "#164B36"] }), 350);
     } catch (err) {
       setError(errorMessage(err));
       if (err instanceof ApiClientError && err.fields) setError(err.message);
@@ -305,7 +305,7 @@ export default function TripWizardPage() {
               <div className="space-y-4">
                 <p className="text-sm text-muted">Add friends by name. They do not need an account. You (the owner) are already included.</p>
                 <div className="flex items-center gap-3 rounded-2xl bg-surface-3/60 px-3.5 py-2.5">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-purple font-display text-sm font-bold text-white">You</span>
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-forest font-display text-sm font-semibold text-paper">You</span>
                   <div>
                     <p className="text-sm font-semibold">You</p>
                     <p className="text-xs text-muted">Trip owner · {EMOJI_SUGGESTIONS[0]}</p>

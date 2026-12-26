@@ -1,42 +1,111 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Contri design system — "Travel journal meets social fintech"
+   Light is the primary theme. Dark is a designed low-light companion.
+   Token names stay compatible with the existing utility classes.
+------------------------------------------------------------------ */
 @theme inline {
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #101014;
-  --color-paper: #F8F8FA;
-  --color-brand-purple: #8B5CF6;
-  --color-brand-lime: #C6FF3D;
-  --color-brand-pink: #FF8FD8;
-  --color-brand-blue: #4B8BFF;
-  --color-brand-coral: #FF647C;
-  --color-brand-amber: #FFB020;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand ramps mapped onto semantic variables so light/dark stay in sync */
+  --color-ink: #191b19;
+  --color-paper: #f7f6f2;
+  --color-brand-forest: var(--forest);
+  --color-brand-lime: var(--lime);
+  --color-brand-purple: var(--brand-deep);
+  --color-brand-pink: var(--accent-clay);
+  --color-brand-blue: var(--brand-sky);
+  --color-brand-coral: var(--negative);
+  --color-brand-amber: var(--warning);
+  --color-brand-green: var(--positive);
+
+  /* Existing tone helpers used by badges keep working in both themes */
+  --color-violet-300: var(--brand-deep);
+  --color-violet-200: var(--brand-deep);
+  --color-sky-300: var(--brand-sky);
+  --color-sky-200: var(--brand-sky);
+  --color-pink-300: var(--accent-clay);
+  --color-pink-200: var(--accent-clay);
+  --color-amber-300: var(--warning);
+
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
   --color-line: var(--line);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
+
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1rem;
 }
 
 :root {
-  color-scheme: dark;
-  --surface: #101014;
-  --surface-2: #18181f;
-  --surface-3: #22222c;
-  --line: rgba(248, 248, 250, 0.09);
-  --fg: #f8f8fa;
-  --muted: #a3a3b2;
+  color-scheme: light;
+
+  /* Neutral canvas */
+  --surface: #f7f6f2;      /* page canvas */
+  --surface-2: #ffffff;    /* primary surface */
+  --surface-3: #edece7;    /* secondary surface / inputs */
+  --line: #dfe2da;
+  --fg: #191b19;
+  --muted: #656a63;
+
+  /* Brand */
+  --forest: #164b36;
+  --forest-soft: #1f5c43;
+  --lime: #d4f568;
+  --lime-text: #2f5a1c;
+  --brand-deep: #1d5a45;
+  --brand-sky: #2a6478;
+  --accent-clay: #a4552f;
+  --warning: #8a5a12;
+
+  /* Financial semantics — always paired with a sign, word or icon */
+  --positive: #168453;
+  --negative: #c6523c;
+  --positive-soft: rgba(22, 132, 83, 0.09);
+  --negative-soft: rgba(198, 82, 60, 0.09);
+
+  /* Paper and ink accents */
+  --paper: #f7f6f2;
+  --ink: #191b19;
+  --shadow-color: 25 27 25;
+  --ring: #164b36;
+  --focus: #164b36;
 }
 
-:root.light {
-  color-scheme: light;
-  --surface: #f8f8fa;
-  --surface-2: #ffffff;
-  --surface-3: #eef0f5;
-  --line: rgba(16, 16, 20, 0.1);
-  --fg: #101014;
-  --muted: #5c5c6b;
+html.dark {
+  color-scheme: dark;
+  --surface: #10140f;
+  --surface-2: #171c17;
+  --surface-3: #212822;
+  --line: #2c352d;
+  --fg: #f1f3ec;
+  --muted: #9aa398;
+
+  --forest: #2f7a5b;
+  --forest-soft: #3c9270;
+  --lime: #d4f568;
+  --lime-text: #d4f568;
+  --brand-deep: #8cc3ac;
+  --brand-sky: #86bfd2;
+  --accent-clay: #e5a17d;
+  --warning: #e6b45a;
+
+  --positive: #5fc99a;
+  --negative: #ee8a76;
+  --positive-soft: rgba(95, 201, 154, 0.1);
+  --negative-soft: rgba(238, 138, 118, 0.1);
+
+  --paper: #f7f6f2;
+  --ink: #0c0f0c;
+  --shadow-color: 0 0 0;
+  --ring: #d4f568;
+  --focus: #d4f568;
 }
 
 * {
@@ -45,67 +114,162 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--surface);
   color: var(--fg);
   font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  font-weight: 600;
 }
 
 ::selection {
-  background: #c6ff3d;
-  color: #101014;
+  background: var(--lime);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid #c6ff3d;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
+/* ---- Token overrides for legacy utility usage ----
+   `bg-brand-lime` is the signature lime. `text-brand-lime` needs contrast
+   on light surfaces, so it uses a deep leaf tone in light mode. */
+.text-brand-lime { color: var(--lime-text); }
+.hover\:text-brand-lime:hover { color: var(--lime-text); }
+/* Money-on-dark-overlay contexts keep the bright lime */
+.text-paper .text-brand-lime,
+.bg-ink .text-brand-lime { color: #d4f568; }
+
+.bg-surface { background-color: var(--surface); }
+.bg-surface-2 { background-color: var(--surface-2); }
+.bg-surface-3 { background-color: var(--surface-3); }
+.text-muted { color: var(--muted); }
+.text-fg { color: var(--fg); }
+
+/* ---- Surface & depth conventions ---- */
 .glass {
-  background: color-mix(in srgb, var(--surface-2) 72%, transparent);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  scrollbar-width: none;
-}
-
-.text-gradient {
-  background: linear-gradient(100deg, #c6ff3d 0%, #4b8bff 50%, #ff8fd8 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.bg-gradient-brand {
-  background: linear-gradient(135deg, #8b5cf6 0%, #4b8bff 50%, #ff8fd8 100%);
-}
-
-.bg-gradient-lime {
-  background: linear-gradient(135deg, #c6ff3d 0%, #4b8bff 100%);
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .shadow-soft {
-  box-shadow: 0 18px 50px -24px rgba(16, 16, 20, 0.55);
+  box-shadow: 0 1px 0 rgb(var(--shadow-color) / 0.04), 0 12px 32px -22px rgb(var(--shadow-color) / 0.45);
+}
+.shadow-pop {
+  box-shadow: 0 24px 64px -28px rgb(var(--shadow-color) / 0.55), 0 2px 6px -2px rgb(var(--shadow-color) / 0.15);
 }
 
-.safe-bottom {
-  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+/* Harmonise spacing rhythm & legacy arbitrary radii into the radius scale */
+.rounded-\[22px\],
+.rounded-\[24px\],
+.rounded-\[26px\],
+.rounded-\[28px\],
+.rounded-\[32px\] { border-radius: 16px; }
+.rounded-\[34px\] { border-radius: 20px; }
+
+/* ---- Signature motifs ---- */
+
+/* Perforated ticket edge, used on boarding-pass style blocks */
+.ticket {
+  position: relative;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
 }
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.ticket::before { left: -10px; border-left-color: transparent; }
+.ticket::after { right: -10px; border-right-color: transparent; }
+
+/* Dotted route rule */
+.route-line {
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1.2px);
+  background-size: 8px 2px;
+  background-repeat: repeat-x;
+  height: 2px;
+}
+
+/* Passport stamp */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1.5px solid currentColor;
+  border-radius: 8px;
+  padding: 0.25rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+/* Paper grain: very fine, light mode only, near-invisible */
+.grain {
+  position: relative;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.dark .grain::after { opacity: 0.06; }
+
+/* Money & data numerals */
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Micro label — used sparingly, never for body copy */
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Legacy helpers kept for compatibility but toned to brand */
+.text-gradient { color: var(--fg); }
+.bg-gradient-brand { background: var(--forest); }
+.bg-gradient-lime { background: var(--lime); }
+
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
 
 .grid-bento {
   display: grid;
@@ -113,29 +277,31 @@ h1, h2, h3, h4, .font-display {
   grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
-/* Secret achievement holographic shimmer */
-@keyframes holo {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+/* ---- Forms ---- */
+.input-base {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  padding: 0.6875rem 0.875rem;
+  color: var(--fg);
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
-.holo {
-  background: linear-gradient(120deg, #ff8fd8, #4b8bff, #c6ff3d, #8b5cf6, #ff8fd8);
-  background-size: 300% 300%;
-  animation: holo 5s ease infinite;
+.input-base::placeholder { color: var(--muted); opacity: 0.85; }
+.input-base:hover { border-color: color-mix(in srgb, var(--fg) 28%, var(--line)); }
+.input-base:focus {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 22%, transparent);
+  background: var(--surface-2);
 }
+.input-base:disabled { opacity: 0.55; cursor: not-allowed; }
+.input-base[aria-invalid="true"] { border-color: var(--negative); }
+select.input-base option { background: var(--surface-2); color: var(--fg); }
 
-@keyframes floaty {
-  0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
-  50% { transform: translateY(-10px) rotate(var(--rot, 0deg)); }
-}
-.floaty {
-  animation: floaty 5s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
-}
+/* ---- Motion ---- */
+@keyframes shimmer { 100% { transform: translateX(100%); } }
 .skeleton {
   position: relative;
   overflow: hidden;
@@ -146,43 +312,36 @@ h1, h2, h3, h4, .font-display {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
-  animation: shimmer 1.4s infinite;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 7%, transparent), transparent);
+  animation: shimmer 1.5s infinite;
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-.marquee {
-  animation: marquee 22s linear infinite;
+.rise { animation: rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes stampIn {
+  0% { opacity: 0; transform: scale(1.4) rotate(-8deg); }
+  70% { opacity: 1; transform: scale(0.96) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+.stamp-in { animation: stampIn 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Restrained foil finish for secret achievements */
+@keyframes holo {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+.holo {
+  background: linear-gradient(110deg, #164b36, #d4f568, #b7a15a, #164b36);
+  background-size: 260% 260%;
+  animation: holo 7s ease-in-out infinite alternate;
 }
 
-.input-base {
-  width: 100%;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--surface-3);
-  padding: 0.75rem 1rem;
-  color: var(--fg);
-  font-size: 0.95rem;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.input-base::placeholder {
-  color: var(--muted);
-}
-.input-base:focus {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.25);
-}
-.input-base:disabled {
-  opacity: 0.6;
-}
-select.input-base option {
-  background: var(--surface-2);
-  color: var(--fg);
-}
+.floaty { animation: none; }
+.marquee { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -191,7 +350,5 @@ select.input-base option {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .floaty, .marquee, .holo {
-    animation: none !important;
-  }
+  .holo, .floaty, .marquee, .rise, .stamp-in { animation: none !important; }
 }

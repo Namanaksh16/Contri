@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { BellOff, CheckCheck } from "lucide-react";
-import { Badge, Button, Card, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { BellOff, CheckCheck, RefreshCw } from "lucide-react";
+import { Badge, Button, Card, EmptyState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { useFetch } from "@/hooks/useApi";
 import { apiPost, errorMessage } from "@/lib/client/api";
@@ -23,6 +23,7 @@ export default function NotificationsPage() {
   const { toast } = useToast();
   const { data, loading, error, reload } = useFetch<{ notifications: NotificationItem[]; unread: number }>("/api/notifications");
   const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState<"all" | "unread">("all");
 
   async function markAll() {
     setBusy(true);
@@ -43,10 +44,24 @@ export default function NotificationsPage() {
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-muted">Inbox</p>
           <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">Notifications</h1>
+          <p className="mt-1 text-xs text-muted">Missed or swiped-away push notifications are saved here too.</p>
         </div>
-        {data && data.unread > 0 && (
-          <Button size="sm" variant="soft" onClick={markAll} loading={busy}><CheckCheck className="h-4 w-4" /> Mark all read ({data.unread})</Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            value={filter}
+            onChange={(v) => setFilter(v as "all" | "unread")}
+            options={[
+              { value: "all", label: "All" },
+              { value: "unread", label: `Unread${data ? ` (${data.unread})` : ""}` },
+            ]}
+          />
+          <Button size="sm" variant="outline" onClick={reload} aria-label="Refresh notifications">
+            <RefreshCw className="h-3.5 w-3.5" />
+          </Button>
+          {data && data.unread > 0 && (
+            <Button size="sm" variant="soft" onClick={markAll} loading={busy}><CheckCheck className="h-4 w-4" /> Mark all read</Button>
+          )}
+        </div>
       </div>
 
       {loading ? (
@@ -57,7 +72,7 @@ export default function NotificationsPage() {
         <EmptyState emoji="🕊️" title="Nothing here. Enjoy the peace." hint="New expenses, payment confirmations and achievements will show up here." />
       ) : (
         <div className="space-y-2.5">
-          {data.notifications.map((n) => (
+          {(filter === "unread" ? data.notifications.filter((n) => !n.isRead) : data.notifications).map((n) => (
             <Card key={n.id} className={`flex items-start gap-3 p-4 ${n.isRead ? "opacity-70" : "border-brand-purple/40"}`}>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-surface-3 text-xl" aria-hidden>{n.emoji}</span>
               <div className="min-w-0 flex-1">

@@ -1,0 +1,1296 @@
+You are acting as a senior product designer, creative director,
+design systems engineer, UX researcher and expert frontend engineer.
+
+You have been hired to completely redesign and re-engineer the
+user-facing experience of Contri, an existing group travel and
+expense-splitting application.
+
+This is not a request for a superficial styling update.
+
+This is a complete product design transformation covering visual
+identity, UI, UX, information architecture, interaction design,
+responsive behaviour, typography, copywriting, accessibility,
+component architecture and frontend implementation.
+
+The end result must feel like a thoughtfully designed, funded,
+production-ready consumer startup with a dedicated design team.
+
+It must NOT look like an AI-generated website, a hackathon project,
+a generic SaaS dashboard, a component library demonstration or a
+template assembled from prebuilt UI blocks.
+
+You have creative freedom to completely rethink the frontend.
+
+Do not simply change colours, border radii and fonts.
+Challenge the existing layouts, hierarchy, navigation and interactions.
+
+IMPLEMENT THE REDESIGN IN THE ACTUAL CODEBASE.
+Do not stop at providing recommendations, mockups or a design plan.
+
+==================================================
+01. UNDERSTAND THE PRODUCT FIRST
+==================================================
+
+Before editing anything:
+
+- Explore the complete repository.
+- Read README.md and understand the product requirements.
+- Inspect package.json and the existing dependencies.
+- Map all application routes and user-facing screens.
+- Inspect src/app, src/components, layouts, global styles,
+  shared UI primitives and existing frontend state management.
+- Understand how the frontend communicates with the backend.
+- Understand the financial calculation engine.
+- Understand authentication and demo mode.
+- Run the application locally if the environment permits.
+- Inspect the existing interface in a browser at desktop and
+  mobile viewport sizes if browser access is available.
+- Identify visual inconsistencies, unnecessary complexity,
+  repetitive layouts and friction in important user journeys.
+- Create a route-by-route redesign checklist.
+
+Do not assume the existing frontend structure is optimal.
+
+Preserve functionality, but feel free to replace the entire
+presentation layer where necessary.
+
+Contri is not a corporate accounting application.
+
+It is a social financial product for groups of friends,
+college students, travellers, roommates and young adults who
+want to enjoy experiences together without awkward financial
+conversations.
+
+Its emotional promise is:
+
+"Enjoy the trip. We'll handle the awkward money part."
+
+The product should feel:
+- Human
+- Social
+- Effortlessly cool
+- Trustworthy
+- Financially clear
+- Youthful without being childish
+- Premium without being pretentious
+- Playful without sacrificing usability
+- Simple without feeling empty
+
+==================================================
+02. NON-NEGOTIABLE ENGINEERING CONSTRAINTS
+==================================================
+
+The project currently uses Next.js App Router, TypeScript
+and Tailwind CSS v4.
+
+Work within the existing architecture.
+
+Preserve all existing functionality, including:
+
+- Authentication and session handling
+- Demo mode and seeded demo trips
+- Trip creation
+- Trip editing and management
+- Guest members
+- Expense creation, editing, duplication and deletion
+- All six expense splitting methods
+- Multiple payers
+- Private and shared expenses
+- Quick Contri and Hinglish parsing
+- Server-side expense previews
+- Balances
+- Debt simplification
+- Settlement recording
+- Pending settlements
+- Settlement confirmation and rejection
+- Budgets
+- Analytics
+- Achievements
+- XP and levels
+- Games
+- Trip Wrapped
+- CSV exports
+- Printable reports
+- Existing PWA capabilities
+- All existing working features discovered during inspection
+
+Do not modify financial calculations to simplify the UI.
+
+Do not change the meaning of financial data.
+
+Do not replace real application data with hardcoded mock data.
+
+Do not break API contracts, authentication, database behaviour,
+existing routes or business logic.
+
+All monetary calculations must remain authoritative on the server.
+
+Preserve integer minor-unit money handling.
+
+Do not calculate balances independently in frontend components.
+
+Keep pending and confirmed settlements visually and logically
+distinct.
+
+Preserve existing privacy behaviour.
+
+Do not present unimplemented functionality as working.
+
+Verify marketing claims against the actual implementation.
+
+Do not invent payment processing, receipt uploads, integrations,
+social proof, testimonials, user counts or other capabilities.
+
+Avoid unnecessary framework migrations and dependency bloat.
+
+==================================================
+03. CREATIVE DIRECTION
+==================================================
+
+Design concept:
+
+MODERN TRAVEL EDITORIAL MEETS SOCIAL FINTECH.
+
+Imagine a product designed by a small, exceptional design team
+that deeply understands travel, friendships, financial clarity
+and consumer mobile applications.
+
+Draw inspiration from the following design principles:
+
+Airbnb:
+Warmth, visual storytelling, travel experiences and human imagery.
+
+Linear:
+Precision, hierarchy, spacing, restraint and interaction quality.
+
+Partiful:
+Youthful social personality and cultural relevance.
+
+CRED:
+Attention to detail, tactile interactions and premium execution.
+
+Spotify Wrapped:
+Expressive, personalised and shareable storytelling.
+
+Nothing:
+Distinctive identity and intentional typography.
+
+Splitwise:
+Immediate financial comprehension.
+
+Do not clone these products.
+Create an original identity for Contri.
+
+The interface should feel like a combination of a beautifully
+designed travel journal, a modern digital wallet and a social app.
+
+Establish a signature visual motif that belongs to Contri.
+
+Explore subtle visual references to:
+
+- Travel tickets
+- Boarding passes
+- Printed receipts
+- Passport stamps
+- Postcards
+- Folded maps
+- Travel photography
+- Hand-drawn route lines
+- Perforated paper
+- Journal annotations
+
+Select a small number of these motifs and use them consistently.
+
+Do not use every motif everywhere.
+
+The travel aesthetic should support the product rather than
+obstruct financial clarity.
+
+Make Contri recognisable even when its logo is hidden.
+
+==================================================
+04. ELIMINATE GENERIC AI-GENERATED DESIGN
+==================================================
+
+Avoid the following design patterns unless there is a genuinely
+strong product-specific reason:
+
+- Purple-to-blue gradients
+- Rainbow gradient text
+- Random glowing background blobs
+- Neon borders
+- Excessive glassmorphism
+- Decorative background dot grids
+- Random floating geometric shapes
+- Overused bento grids
+- Every section being a rounded rectangle
+- Cards inside cards inside cards
+- Identical cards for unrelated content
+- Excessive shadows
+- Excessive border radii
+- Pill-shaped everything
+- Random coloured icon containers
+- Emoji-based navigation
+- Sparkle icons everywhere
+- Unnecessary badges
+- Giant centred marketing headlines on every page
+- Excessive uppercase labels
+- Generic dashboard statistics cards
+- Generic SaaS landing page structures
+- Pointless scroll-triggered animations
+- Animated components that never stop moving
+- Decorative charts with no useful meaning
+- Fake notifications
+- Fake activity indicators
+- Fake testimonials and social proof
+- Excessive empty space masquerading as minimalism
+- Default component library aesthetics
+- Repetitive three-column feature sections
+- Indiscriminate use of gradients and shadows
+- Generic AI marketing copy
+- Decorative elements that exist only to fill space
+
+Do not compensate for a weak layout by adding more decoration.
+
+Every visual element must earn its place.
+
+Prefer strong typography, composition, contrast, alignment,
+rhythm and intentional whitespace over visual effects.
+
+If something can be removed without reducing clarity or personality,
+consider removing it.
+
+==================================================
+05. BUILD A REAL DESIGN SYSTEM
+==================================================
+
+Before redesigning individual pages, establish a coherent
+design system using CSS variables and reusable components.
+
+Suggested starting palette:
+
+Canvas:              #F7F6F2
+Primary surface:     #FFFFFF
+Secondary surface:   #EDEEE8
+Primary text:        #191B19
+Secondary text:      #656A63
+Brand forest:        #164B36
+Signature lime:      #D4F568
+Positive balance:    #168453
+Negative balance:    #C6523C
+Border:              #DFE2DA
+
+These are starting values, not rigid requirements.
+
+Refine them to achieve excellent contrast and visual harmony.
+
+Use a restrained colour distribution.
+
+Approximately:
+- 80% neutral surfaces
+- 15% brand colours
+- 5% expressive accents
+
+Use lime sparingly as a signature accent.
+
+Do not turn the entire interface green.
+
+Keep financial semantic colours separate from decorative colours.
+
+Never rely on colour alone to communicate whether someone
+owes or receives money.
+
+Design both light and dark themes intentionally.
+
+Make light mode the primary design direction.
+
+Dark mode should feel like a carefully designed low-light
+experience, not an automatic colour inversion.
+
+TYPOGRAPHY
+
+Explore:
+
+- Bricolage Grotesque for expressive display headings
+- Geist Sans for body text and UI
+- Tabular numerals for financial values
+- Geist Mono sparingly for receipt-style details
+
+Use next/font where appropriate.
+
+Establish a responsive typography scale.
+
+Create a clear distinction between:
+- Editorial headlines
+- Page titles
+- Section headings
+- Financial amounts
+- Body text
+- Metadata
+- Input labels
+- Supporting information
+
+Financial amounts must be exceptionally readable.
+
+Pay attention to Indian currency formatting, the rupee symbol,
+decimal alignment and long monetary values.
+
+SPACING
+
+Use a defined spacing scale based on 4px and 8px units.
+
+Create consistent alignment and optical balance.
+
+Use responsive page margins.
+
+Avoid excessive whitespace on functional application screens.
+
+BORDERS AND DEPTH
+
+Use a small, intentional radius scale.
+
+Prefer subtle borders, tonal differences and whitespace over
+heavy card shadows.
+
+Reserve elevation for genuinely elevated elements such as
+menus, dialogs and bottom sheets.
+
+ICONOGRAPHY
+
+Use a consistent professional icon family such as Phosphor.
+
+Maintain consistent icon weights and optical sizing.
+
+Do not use emojis as substitutes for interface icons.
+
+User-selected emojis and trip personality can remain where
+they are meaningful.
+
+COMPONENTS
+
+Create reusable, production-quality components for:
+
+- Buttons
+- Icon buttons
+- Input fields
+- Currency inputs
+- Search fields
+- Select controls
+- Segmented controls
+- Tabs
+- Checkboxes
+- Radio buttons
+- Toggles
+- Navigation
+- Avatars
+- Avatar groups
+- Trip previews
+- Expense rows
+- Balance rows
+- Settlement rows
+- Financial summaries
+- Budget indicators
+- Charts
+- Tooltips
+- Dropdowns
+- Dialogs
+- Bottom sheets
+- Toasts
+- Skeletons
+- Empty states
+- Error states
+- Confirmation states
+
+Every interactive component must have deliberate:
+
+- Default
+- Hover
+- Focus
+- Pressed
+- Disabled
+- Loading
+- Error
+- Success
+
+states where applicable.
+
+Do not simply install a UI library and leave its default styling.
+
+==================================================
+06. REDESIGN THE ENTIRE LANDING PAGE
+==================================================
+
+The landing page should feel like a memorable consumer product
+launch, not a generic SaaS marketing website.
+
+Use editorial composition, strong typography, purposeful
+asymmetry and an authentic demonstration of the product.
+
+The first viewport must immediately communicate:
+
+1. What Contri does.
+2. Why it is useful.
+3. How to experience it.
+
+Preserve the strongest existing brand copy where appropriate.
+
+Consider retaining:
+
+"Trips end.
+Friendships shouldn't."
+
+Supporting copy should be concise and natural.
+
+Primary action:
+Start a trip
+
+Secondary action:
+Try a demo
+
+Make the demonstration accessible without unnecessary friction.
+
+Create a signature hero visual.
+
+Instead of generic floating dashboard cards, explore a
+carefully art-directed composition involving an actual interactive
+trip expense receipt, a travel photograph or postcard, and a
+simplified settlement summary.
+
+The hero visual must communicate the actual product.
+
+For example:
+
+A Goa trip with five friends.
+A real list of expenses.
+Who paid.
+How much was spent.
+How the final transfers are simplified.
+
+Allow the visitor to interact with the demonstration.
+
+Use meaningful animation to show the transition from a messy
+group expense situation to a clear settlement plan.
+
+Do not create an animation that misrepresents the underlying
+financial logic.
+
+Use a coherent narrative for the rest of the page:
+
+- The problem of splitting group expenses
+- A realistic product demonstration
+- How adding expenses works
+- How settlement works
+- Quick Contri in Hinglish
+- A memorable Trip Wrapped preview
+- A concise FAQ
+- A strong final call to action
+
+Do not present every feature in an identical grid.
+
+Use different editorial layouts based on the content.
+
+Reduce repetitive copy and unnecessary sections.
+
+Use high-quality, appropriately licensed travel imagery or
+original custom illustrations where they genuinely improve
+the experience.
+
+Avoid generic stock photos of smiling people pointing at phones.
+
+Do not use broken image URLs or random placeholder images.
+
+The landing page should be visually compelling even as a
+static screenshot.
+
+==================================================
+07. AUTHENTICATION AND ONBOARDING
+==================================================
+
+Redesign sign-in, sign-up and password-related screens.
+
+These should feel calm, welcoming and trustworthy.
+
+Avoid the generic giant floating login card on a gradient
+background.
+
+Consider a restrained editorial split layout on desktop
+with an expressive travel visual and a focused form.
+
+On mobile, prioritise the form.
+
+Include:
+
+- Clear field labels
+- Password visibility controls
+- Inline validation
+- Meaningful errors
+- Accessible keyboard interactions
+- Obvious navigation
+- A clear demo entry point
+- Thoughtful loading states
+
+Keep unsupported authentication methods honest.
+
+Redesign the trip creation wizard.
+
+Make creating a trip feel like the beginning of a journey,
+not filling out an administrative form.
+
+Preserve existing functionality and steps while improving
+progress indication, form grouping, date selection, member
+entry, budget entry and review.
+
+Keep entered information intact when moving between steps.
+
+==================================================
+08. REDESIGN THE DASHBOARD
+==================================================
+
+The dashboard is one of the most important screens.
+
+Do not build a generic admin dashboard.
+
+A user opening Contri should immediately understand:
+
+- Which trips are active?
+- How much do I owe?
+- How much am I owed?
+- What requires my attention?
+- How do I add an expense?
+
+Design a personal financial overview that feels calm and human.
+
+Avoid the standard row of four identical KPI cards.
+
+Instead, consider an editorial financial summary with clear
+relationships between amounts.
+
+Use meaningful labels:
+
+"You'll receive"
+"You owe"
+"Waiting for confirmation"
+
+Do not mix pending payments with confirmed balances.
+
+Create distinctive trip previews inspired by travel postcards.
+
+Each trip preview should communicate relevant information:
+
+- Trip name
+- Destination
+- Dates
+- Participants
+- Current status
+- Personal financial position
+- Budget progress when applicable
+- Recent activity where useful
+
+Use tasteful imagery, illustration or art-directed colour
+treatments to distinguish trips.
+
+Trip previews must not look like generic project-management cards.
+
+Create a clear distinction between:
+
+- Active trips
+- Upcoming trips
+- Completed trips
+
+Make recent trips easy to resume.
+
+Design the empty dashboard for a brand-new user with the same
+care as a dashboard containing real data.
+
+Keep primary actions easy to reach without visual clutter.
+
+==================================================
+09. REDESIGN THE TRIP WORKSPACE
+==================================================
+
+The trip workspace should feel like a shared space belonging
+to a group of friends.
+
+Create a strong trip identity using:
+
+- Trip name
+- Destination
+- Cover artwork
+- Dates
+- Participant avatars
+- Financial summary
+- Trip status
+
+Do not allow decorative trip headers to consume excessive
+screen space.
+
+Rethink the navigation architecture.
+
+Preserve access to all existing sections:
+
+- Overview
+- Expenses
+- Balances
+- Settle Up
+- Members
+- Analytics
+- Games
+- Achievements
+- Wrapped
+- Settings and other existing sections
+
+Do not display every destination as an equally prominent tab.
+
+Prioritise common actions and use progressive disclosure for
+secondary features.
+
+Desktop:
+Explore an elegant persistent navigation rail or a compact
+contextual navigation structure.
+
+Mobile:
+Use thumb-friendly bottom navigation with the most frequent
+destinations and a clear way to access secondary features.
+
+Keep Add Expense immediately accessible.
+
+Ensure the user always knows:
+
+- Which trip they are viewing
+- Their financial position
+- Where to add an expense
+- How to return to their dashboard
+
+==================================================
+10. EXPENSE MANAGEMENT
+==================================================
+
+Redesign the expense list to feel like a modern financial
+transaction feed rather than a collection of cards.
+
+Use:
+
+- Date grouping
+- Clean rows
+- Consistent category icons
+- Payer information
+- Participant information where useful
+- Right-aligned financial amounts
+- Clear personal share
+- Subtle separators
+- Search
+- Filtering
+- Contextual actions
+
+Establish visual hierarchy between the expense total and
+the current user's financial responsibility.
+
+Avoid unnecessary borders and individual containers
+around every expense.
+
+ADD EXPENSE EXPERIENCE
+
+This is the most important interaction in the product.
+
+Make adding a simple expense extremely fast.
+
+An ideal user journey should feel natural enough to use
+while standing outside a restaurant or sitting in a cab.
+
+Consider an amount-first interface.
+
+- Large currency input
+- Immediate focus when appropriate
+- Expense description
+- Who paid
+- Who participated
+- Split method
+- Live preview
+- Clear save action
+
+Keep simple expenses simple.
+
+Reveal advanced functionality progressively.
+
+Preserve all six splitting methods, multiple payers,
+itemised expenses and privacy settings.
+
+Use a well-designed bottom sheet, dedicated mobile screen
+or contextual desktop dialog depending on the complexity.
+
+Do not cram complex item-wise splitting into a tiny dialog.
+
+Make it easy to understand:
+
+- Who paid
+- Who owes
+- How much each person owes
+- Whether the split is valid
+- Whether any amount remains unallocated
+
+Show server-provided validation and preview results clearly.
+
+Prevent accidental duplicate submissions.
+
+Preserve unsaved information when appropriate.
+
+==================================================
+11. QUICK CONTRI
+==================================================
+
+Treat Quick Contri as a signature product feature.
+
+It should feel like sending a message to a friend, not
+interacting with a generic AI chatbot.
+
+Example:
+
+"Rahul ne 2000 dinner ke diye"
+
+Show how the existing parser converts this into a structured,
+editable expense.
+
+Use a polished text-entry experience with a clear preview.
+
+Make extracted information easy to correct.
+
+Never save an expense without explicit confirmation.
+
+Avoid AI sparkle icons, fake thinking animations and
+unnecessary chatbot bubbles.
+
+The feature should feel practical, fast and native to Contri.
+
+==================================================
+12. BALANCES AND SETTLEMENT
+==================================================
+
+Financial clarity is more important than visual decoration.
+
+A user must understand who owes whom within seconds.
+
+Design a clear balance hierarchy.
+
+Example:
+
+Rahul pays Aryan
+₹1,250
+
+Use readable names, avatars, directional indicators and
+well-aligned amounts.
+
+Make it impossible to confuse sending money with receiving money.
+
+Clearly distinguish:
+
+- Money owed
+- Money receivable
+- Pending payments
+- Confirmed payments
+- Rejected payments
+- Fully settled balances
+
+Use text and icons alongside colour.
+
+Design the settlement plan as an understandable set of
+actions rather than a technical graph.
+
+If using a visualisation, ensure it provides additional
+understanding rather than replacing the readable list.
+
+Preserve the existing settlement algorithm and its limitations.
+
+Do not claim mathematically minimum transfers where the
+underlying algorithm does not guarantee it.
+
+Create a satisfying but restrained fully settled state.
+
+A small celebratory interaction is welcome when the group
+has genuinely settled all outstanding balances.
+
+Do not imply that Contri processes real payments unless
+that functionality actually exists.
+
+==================================================
+13. ANALYTICS AND BUDGETS
+==================================================
+
+Design analytics as useful storytelling.
+
+Avoid building a collection of unrelated dashboard charts.
+
+Prioritise questions such as:
+
+- Where did our money go?
+- What was the biggest category?
+- Who paid the most?
+- How much did I personally spend?
+- Are we within budget?
+- Which day was the most expensive?
+
+Use the most appropriate visualisation for each question.
+
+Consider:
+
+- Horizontal comparison bars
+- Directly labelled charts
+- Spending timelines
+- Simple category breakdowns
+- Budget progress
+- Meaningful financial summaries
+
+Avoid excessive chart colours.
+
+Avoid charts that require legends when direct labelling
+would be clearer.
+
+Use existing data and calculations only.
+
+Present insights in natural language.
+
+Make charts accessible and readable on mobile.
+
+==================================================
+14. TRIP WRAPPED, GAMES AND ACHIEVEMENTS
+==================================================
+
+These are the parts of Contri where the visual personality
+can become more expressive.
+
+TRIP WRAPPED
+
+Design a genuinely memorable personalised trip recap.
+
+It should feel like a digital souvenir that users want
+to share with friends.
+
+Explore:
+
+- Full-screen editorial slides
+- Bold financial typography
+- Travel photography
+- Postcard compositions
+- Ticket-inspired layouts
+- Custom award illustrations
+- Playful colour transitions
+- Meaningful motion
+- Personalised stories
+- Shareable compositions
+
+Use real trip data.
+
+Preserve printable and existing export functionality.
+
+Ensure the experience works without animation and on small screens.
+
+GAMES
+
+Make the games feel like a cohesive social entertainment
+space within Contri.
+
+Give individual games a recognisable visual identity while
+maintaining the broader design system.
+
+Do not turn the financial interface into a game.
+
+Clearly separate game points from real financial balances.
+
+ACHIEVEMENTS
+
+Create collectible, intentionally designed achievement badges.
+
+Explore travel stamps, patches and small custom SVG artwork.
+
+Avoid using generic emojis as the entire reward system.
+
+Locked, unlocked and newly earned achievements should have
+distinct and understandable states.
+
+==================================================
+15. COPYWRITING AND BRAND VOICE
+==================================================
+
+Rewrite weak interface and marketing copy.
+
+Contri should sound like a financially responsible friend
+who understands the group chat.
+
+Use:
+
+- Short sentences
+- Natural language
+- Occasional Indian cultural references
+- Restrained humour
+- Clear financial terminology
+- Contextual Hinglish where appropriate
+
+Do not force slang into every sentence.
+
+Avoid:
+
+- Corporate jargon
+- Forced Gen Z vocabulary
+- Excessive emojis
+- Generic AI-generated marketing phrases
+- Unnecessary exclamation marks
+- Overpromising
+- Humour in serious financial errors
+
+Examples of the intended tone:
+
+"Who's paying this time?"
+
+"Everyone's square."
+
+"Waiting for Rahul to confirm."
+
+"₹2,450 left in the trip budget."
+
+"One last thing before the memories take over."
+
+Use humour sparingly.
+
+Financial information must always remain precise.
+
+==================================================
+16. MOTION AND INTERACTION DESIGN
+==================================================
+
+Motion should communicate cause and effect.
+
+Use motion for:
+
+- Button feedback
+- Navigation transitions
+- Bottom sheet openings
+- Dropdowns
+- Expense creation
+- Successful confirmations
+- Changes in financial values
+- Tab transitions
+- Meaningful progress
+- Trip Wrapped storytelling
+
+Suggested timing:
+
+- Press feedback: 80–120ms
+- Hover transitions: 120–180ms
+- Standard UI transitions: 180–250ms
+- Larger transitions: 250–400ms
+
+Use natural easing and restrained spring physics.
+
+Prefer CSS transitions for simple interactions.
+
+Only introduce an animation dependency if justified.
+
+Avoid animating every component when a page loads.
+
+Avoid delayed access to important information.
+
+Respect prefers-reduced-motion.
+
+Do not sacrifice performance for decorative motion.
+
+==================================================
+17. MOBILE-FIRST PRODUCT EXPERIENCE
+==================================================
+
+This application will frequently be used on phones during trips.
+
+Mobile is not a smaller version of desktop.
+
+Design mobile layouts independently where appropriate.
+
+Support:
+
+- One-handed usage
+- Thumb-friendly navigation
+- Touch targets of approximately 44px or larger
+- Mobile keyboard behaviour
+- Numeric keyboards for money inputs
+- Safe-area insets
+- Sticky actions where appropriate
+- Accessible bottom sheets
+- No accidental horizontal overflow
+- Long trip names
+- Long participant names
+- Large amounts
+- Small phone screens
+- Landscape orientation where practical
+- PWA standalone mode
+
+Test representative viewport widths:
+
+320px
+375px
+390px
+430px
+768px
+1024px
+1280px
+1440px
+
+Do not simply hide features on mobile.
+
+Do not use overflow-x:hidden to conceal layout mistakes.
+
+==================================================
+18. ACCESSIBILITY AND QUALITY
+==================================================
+
+Target WCAG 2.2 AA accessibility.
+
+Ensure:
+
+- Adequate contrast
+- Semantic HTML
+- Accessible form labels
+- Keyboard navigation
+- Visible focus indicators
+- Correct dialog focus management
+- Screen reader support
+- Accessible error messages
+- Reduced-motion support
+- Appropriate currency announcements
+- Meaningful alternative text
+- Accessible chart summaries
+- No reliance on colour alone
+
+Design every relevant screen for:
+
+- Initial loading
+- Empty data
+- Partial data
+- Populated data
+- Error
+- Offline or network failure where applicable
+- Success
+- Disabled actions
+- Invalid input
+- Long content
+- Extreme but valid financial values
+
+Do not leave secondary screens visually unfinished.
+
+Settings, menus, confirmations, filters, dropdowns, dialogs
+and error states are all part of the product.
+
+==================================================
+19. PERFORMANCE AND CODE QUALITY
+==================================================
+
+Maintain production-quality frontend engineering.
+
+- Reuse components intelligently.
+- Eliminate duplicate styles.
+- Avoid unnecessary client components.
+- Preserve server rendering where appropriate.
+- Optimise images using appropriate Next.js capabilities.
+- Avoid excessive JavaScript.
+- Remove obsolete styling after migrating its usages.
+- Avoid excessive third-party dependencies.
+- Avoid hardcoded colours scattered across components.
+- Maintain strong TypeScript types.
+- Avoid unnecessary any types.
+- Do not introduce hydration mismatches.
+- Avoid layout shifts.
+- Keep navigation and interactions responsive.
+- Do not create one enormous component containing the entire UI.
+
+Build a maintainable design system that future features can use.
+
+Create a DESIGN.md documenting:
+
+- Brand direction
+- Colour tokens
+- Typography
+- Spacing
+- Component principles
+- Interaction behaviour
+- Responsive conventions
+- Iconography
+- Accessibility principles
+- Brand voice
+
+==================================================
+20. IMPLEMENTATION PROCESS
+==================================================
+
+Work in the following order:
+
+Phase 1:
+Audit the current application and map all user-facing routes,
+components, interactions and features.
+
+Phase 2:
+Define the creative direction and implement foundational design
+tokens, typography, shared components and iconography.
+
+Phase 3:
+Redesign the application shell, responsive navigation and
+shared layouts.
+
+Phase 4:
+Redesign the dashboard, trip workspace, expense creation,
+expense list, balances and settlement flows.
+
+Phase 5:
+Redesign onboarding, authentication and trip creation.
+
+Phase 6:
+Redesign analytics, games, achievements and Trip Wrapped.
+
+Phase 7:
+Redesign the landing page using the refined product identity
+and real application experience.
+
+Phase 8:
+Complete all remaining secondary screens, empty states,
+error states, dialogs and responsive refinements.
+
+Phase 9:
+Perform visual quality assurance and functional regression testing.
+
+Do not stop after completing the landing page.
+
+Do not consider the task finished until every existing
+user-facing route has been reviewed and redesigned where needed.
+
+Maintain a checklist of completed and remaining work.
+
+If the task exceeds one working context, record progress and
+remaining tasks in REDESIGN_PROGRESS.md so work can continue
+without losing the design direction.
+
+==================================================
+21. VISUAL QUALITY ASSURANCE
+==================================================
+
+After implementing the redesign, use browser-based inspection
+if available.
+
+Capture and review desktop and mobile screenshots of every
+major screen.
+
+Compare screenshots against the intended creative direction.
+
+Do not rely exclusively on reading the source code to judge
+visual quality.
+
+Use the existing demo scenarios to test different data states:
+
+- Active Goa trip
+- Fully settled Manali trip
+- Upcoming Jaipur trip
+- Friday dinner with complicated expense splits
+
+Inspect:
+
+- Alignment
+- Typography
+- Visual hierarchy
+- Colour balance
+- Mobile usability
+- Spacing consistency
+- Icon sizing
+- Button sizing
+- Empty states
+- Long text wrapping
+- Currency alignment
+- Navigation clarity
+- Dialog behaviour
+- Keyboard behaviour
+- Light and dark mode
+- Interaction feedback
+- Financial accuracy
+
+For each major screen, ask:
+
+1. Does this look designed specifically for Contri?
+2. Can the user identify the primary action immediately?
+3. Is the most important information visually dominant?
+4. Is there unnecessary visual noise?
+5. Does this resemble a generic AI-generated template?
+6. Is the interface understandable without instructions?
+7. Would a professional product designer be proud to publish it?
+8. Does it work as well on a phone as on desktop?
+9. Does every decorative element serve a purpose?
+10. Is anything visually unfinished?
+
+If a screen still looks generic, redesign it again.
+
+Do not accept the first implementation simply because it works.
+
+Perform at least two visual refinement passes after the initial
+implementation where browser access is available.
+
+==================================================
+22. FINAL VERIFICATION
+==================================================
+
+Run the existing project verification commands:
+
+npm run lint
+npm test
+npm run build
+
+Run the existing smoke tests with the required local server
+configuration where the environment permits.
+
+Fix regressions introduced by the redesign.
+
+Verify that all primary user journeys continue to work.
+
+Do not weaken or remove existing tests to make them pass.
+
+Do not claim a test or browser inspection was performed when
+it was not.
+
+At completion provide:
+
+1. A summary of the new creative direction.
+2. A list of redesigned routes and screens.
+3. A summary of the design system.
+4. Important UX improvements.
+5. A list of modified and newly created files.
+6. Dependencies added or removed and why.
+7. Build, lint and test results.
+8. Browser and responsive testing results.
+9. Screenshots if supported.
+10. Any remaining limitations.
+
+==================================================
+FINAL CREATIVE DIRECTIVE
+==================================================
+
+Do not design Contri as a website that happens to have
+expense-splitting functionality.
+
+Design Contri as a real product people will use during the
+most memorable trips of their lives.
+
+It should feel familiar enough to use immediately, distinctive
+enough to remember and polished enough to recommend.
+
+The financial experience should be calm and trustworthy.
+
+The travel experience should be warm and personal.
+
+The social experience should be fun and memorable.
+
+The interface should demonstrate taste through what has been
+removed as much as through what has been added.
+
+Prioritise exceptional execution over the number of visual effects.
+
+Make bold design decisions where appropriate.
+
+Be restrained everywhere else.
+
+Do not give me a generic redesign.
+Do not give me a recoloured version of the current application.
+Do not stop at a plan.
+
+Inspect the repository, make a plan, and then implement the
+complete transformation.

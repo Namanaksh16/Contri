@@ -42,6 +42,11 @@ export interface TripSummary {
   totalMinor: number;
   mySpendMinor: number;
   myBalanceMinor: number;
+  /** Pending payments I recorded and the receiver has not confirmed yet. */
+  myPendingOutMinor: number;
+  /** Pending payments others recorded for me, waiting for my confirmation. */
+  myPendingInMinor: number;
+  pendingCount: number;
   progress: number;
   expenseCount: number;
 }

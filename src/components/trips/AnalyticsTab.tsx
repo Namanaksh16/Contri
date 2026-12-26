@@ -15,8 +15,16 @@ type Period = "all" | "today" | "yesterday" | "7d";
 type Scope = "shared" | "personal";
 
 const CHART_TOOLTIP = {
-  contentStyle: { background: "#18181f", border: "1px solid rgba(248,248,250,0.12)", borderRadius: 14, fontSize: 12, color: "#f8f8fa" },
-  labelStyle: { color: "#a3a3b2", fontWeight: 600 },
+  contentStyle: {
+    background: "var(--surface-2)",
+    border: "1px solid var(--line)",
+    borderRadius: 14,
+    fontSize: 12,
+    color: "var(--fg)",
+    boxShadow: "0 12px 32px -12px rgba(0,0,0,0.35)",
+  },
+  itemStyle: { color: "var(--fg)", fontWeight: 600 },
+  labelStyle: { color: "var(--muted)", fontWeight: 600 },
 };
 
 function dayKey(offset: number): string {
@@ -205,15 +213,15 @@ export function AnalyticsTab({ detail, onGoTab, onAdd }: { detail: TripDetail; o
                 <AreaChart data={analytics.dailyStats.map((d) => ({ ...d, label: d.date.slice(5) }))} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="dailyFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.55} />
-                      <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#164B36" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#164B36" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" vertical={false} />
                   <XAxis dataKey="label" tick={{ fill: "#a3a3b2", fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis tickFormatter={(v: number) => `₹${Math.round(v / 100)}`} tick={{ fill: "#a3a3b2", fontSize: 11 }} axisLine={false} tickLine={false} width={56} />
                   <Tooltip {...CHART_TOOLTIP} formatter={(v: number) => [fmt(v), "Spent"]} labelFormatter={(l) => `Day ${l}`} />
-                  <ReferenceLine y={analytics.averageDailyMinor} stroke="#C6FF3D" strokeDasharray="5 5" />
+                  <ReferenceLine y={analytics.averageDailyMinor} stroke="#B08A3E" strokeDasharray="5 5" />
                   <Area type="monotone" dataKey="amountMinor" stroke="#A78BFA" strokeWidth={2.5} fill="url(#dailyFill)" />
                 </AreaChart>
               </ResponsiveContainer>
@@ -259,7 +267,7 @@ export function AnalyticsTab({ detail, onGoTab, onAdd }: { detail: TripDetail; o
                 <ReferenceLine y={0} stroke="rgba(148,163,184,0.4)" />
                 <Bar dataKey={`${memberMetric}Minor`} radius={[8, 8, 0, 0]} maxBarSize={44}>
                   {base.memberStats.map((m) => (
-                    <Cell key={m.memberId} fill={memberMetric === "net" ? (m.netMinor >= 0 ? "#C6FF3D" : "#FF647C") : m.color} />
+                    <Cell key={m.memberId} fill={memberMetric === "net" ? (m.netMinor >= 0 ? "#168453" : "#C6523C") : m.color} />
                   ))}
                 </Bar>
               </BarChart>

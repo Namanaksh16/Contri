@@ -3,14 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
 import {
-  Archive, ArchiveRestore, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Search, Trash2, TrendingDown, TrendingUp, Wallet,
+  Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, CheckCircle2, ChevronRight, Clock, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Search, Trash2,
 } from "lucide-react";
 import { InviteScannerModal } from "@/components/trips/InviteScannerModal";
 import { UpiSetupModal } from "@/components/auth/UpiSetupModal";
 import { TravelCalendarCard } from "@/components/trips/TravelCalendarCard";
-import { AvatarStack, Badge, Button, Card, ConfirmDialog, Counter, EmptyState, Input, Progress, Select, Skeleton } from "@/components/ui/primitives";
+import { AvatarStack, Badge, Button, Card, ConfirmDialog, EmptyState, Input, Progress, Segmented, Select, Skeleton } from "@/components/ui/primitives";
 import { useFetch } from "@/hooks/useApi";
 import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
 import { useToast } from "@/components/providers";
@@ -24,11 +23,13 @@ interface MeResponse {
   stats: { tripCount: number; activeTripCount: number; favoriteCategory: string | null };
 }
 
-const STATUS_TONE: Record<string, "lime" | "blue" | "purple" | "pink" | "neutral"> = {
-  active: "lime",
-  upcoming: "blue",
-  completed: "purple",
-  settled: "pink",
+type StatusFilter = "all" | "active" | "upcoming" | "completed" | "settled" | "archived";
+
+const STATUS_LABEL: Record<string, string> = {
+  active: "Active",
+  upcoming: "Upcoming",
+  completed: "Completed",
+  settled: "Settled",
 };
 
 export function DashboardClient() {
@@ -38,7 +39,7 @@ export function DashboardClient() {
   const me = useFetch<MeResponse>("/api/users/me");
   const trips = useFetch<TripSummary[]>("/api/trips");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<StatusFilter>("all");
   const [sort, setSort] = useState("recent");
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TripSummary | null>(null);
@@ -72,6 +73,13 @@ export function DashboardClient() {
     }
   }, [action, latestTrip, router]);
 
+  useEffect(() => {
+    if (!menuFor) return;
+    const close = () => setMenuFor(null);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [menuFor]);
+
   const filtered = useMemo(() => {
     let items = [...list];
     if (search.trim()) {
@@ -99,25 +107,29 @@ export function DashboardClient() {
     return items;
   }, [list, search, filter, sort]);
 
-  const totalsByCurrency = useMemo(() => {
-    const map: Record<string, { owe: number; receive: number; spending: number; pending: number }> = {};
+  const totals = useMemo(() => {
+    const map: Record<string, { owe: number; receive: number; spending: number; pendingIn: number; pendingOut: number; pendingCount: number }> = {};
     for (const t of list) {
       if (t.trip.isArchived) continue;
       const cur = t.trip.baseCurrency;
-      const bucket = map[cur] ?? { owe: 0, receive: 0, spending: 0, pending: 0 };
+      const bucket = map[cur] ?? { owe: 0, receive: 0, spending: 0, pendingIn: 0, pendingOut: 0, pendingCount: 0 };
       if (t.myBalanceMinor < 0) bucket.owe += -t.myBalanceMinor;
       if (t.myBalanceMinor > 0) bucket.receive += t.myBalanceMinor;
-      bucket.pending += Math.abs(t.myBalanceMinor);
       bucket.spending += t.mySpendMinor;
+      bucket.pendingIn += t.myPendingInMinor;
+      bucket.pendingOut += t.myPendingOutMinor;
+      bucket.pendingCount += t.pendingCount;
       map[cur] = bucket;
     }
     return map;
   }, [list]);
-  const currencies = Object.keys(totalsByCurrency);
+
+  const currencies = Object.keys(totals);
   const primaryCurrency = currencies.includes("INR") ? "INR" : currencies[0] ?? "INR";
-  const primary = totalsByCurrency[primaryCurrency] ?? { owe: 0, receive: 0, spending: 0, pending: 0 };
+  const primary = totals[primaryCurrency] ?? { owe: 0, receive: 0, spending: 0, pendingIn: 0, pendingOut: 0, pendingCount: 0 };
   const otherCurrencies = currencies.filter((c) => c !== primaryCurrency);
   const fmt = (m: number) => formatMoney(m, primaryCurrency);
+  const hasPending = primary.pendingIn > 0 || primary.pendingOut > 0;
 
   async function tripAction(tripId: string, actionName: "pin" | "archive" | "duplicate" | "delete") {
     setBusy(true);
@@ -166,111 +178,193 @@ export function DashboardClient() {
   const firstName = me.data?.user.fullName.split(" ")[0] ?? "there";
 
   return (
-    <div className="space-y-7">
-      {/* Greeting */}
-      <section className="relative overflow-hidden rounded-[28px] border border-line bg-gradient-to-br from-brand-purple/25 via-surface-2 to-brand-blue/15 p-5 sm:p-7">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-muted">Dashboard</p>
-            <h1 className="mt-1 font-display text-3xl font-bold sm:text-4xl">Yo {firstName} 👋</h1>
-            <p className="mt-1.5 text-sm text-muted sm:text-base">Ready for another financially questionable trip?</p>
-          </div>
-          <div className="flex gap-2">
-            {me.data?.user.isDemo && (
-              <Button variant="outline" size="sm" onClick={resetDemo} loading={busy}>Reset demo data</Button>
-            )}
-            <Button variant="soft" size="sm" onClick={() => setScanOpen(true)} aria-label="Scan invite QR">
-              <QrCode className="h-4 w-4" /> Scan Invite
-            </Button>
-            <Link href="/trips/new">
-              <Button size="sm"><Plus className="h-4 w-4" /> New Trip</Button>
-            </Link>
-          </div>
+    <div className="space-y-8">
+      {/* ---------- Greeting ---------- */}
+      <section className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="eyebrow">Overview</p>
+          <h1 className="mt-1.5 font-display text-[2rem] font-semibold leading-[1.05] tracking-tight sm:text-4xl">
+            Hey {firstName}.
+          </h1>
+          <p className="mt-1.5 text-sm text-muted">
+            {list.length === 0 ? "Your next trip starts here." : "Here is where your money stands before the next trip."}
+          </p>
+          {me.data && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Badge tone="neutral">Level {me.data.user.level.level} · {me.data.user.level.title}</Badge>
+              <Badge tone="neutral">{me.data.user.xp} XP</Badge>
+              {me.data.user.isDemo && <Badge tone="amber">Demo · simulated data</Badge>}
+            </div>
+          )}
         </div>
-        {me.data && (
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-            <Badge tone="purple">Level {me.data.user.level.level} · {me.data.user.level.title}</Badge>
-            <Badge tone="lime">{me.data.user.xp} XP</Badge>
-            {me.data.user.isDemo && <Badge tone="amber">Demo mode · simulated</Badge>}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {me.data?.user.isDemo && (
+            <Button variant="outline" size="sm" onClick={resetDemo} loading={busy}>Reset demo data</Button>
+          )}
+          <Button variant="outline" size="sm" onClick={() => setScanOpen(true)} aria-label="Scan an invite QR code">
+            <QrCode className="h-4 w-4" aria-hidden /> Scan invite
+          </Button>
+          <Link href="/trips/new">
+            <Button size="sm"><Plus className="h-4 w-4" aria-hidden /> New trip</Button>
+          </Link>
+        </div>
       </section>
 
-      {/* Summary cards */}
-      <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        <StatCard label="Total Trips" value={trips.loading ? null : String(list.length)} hint={`${list.filter((t) => !t.trip.isArchived).length} not archived`} icon={<Wallet className="h-4 w-4" />} tone="purple" />
-        <StatCard label="Active Trips" value={trips.loading ? null : String(list.filter((t) => !t.trip.isArchived && t.trip.status === "active").length)} hint="Happening right now" icon={<MapPin className="h-4 w-4" />} tone="blue" />
-        <StatCard label="Total Pending Amount" value={trips.loading ? null : fmt(primary.pending)} hint="Unsettled across active trips" icon={<MoreHorizontal className="h-4 w-4" />} tone="neutral" />
-        <StatCard label="Money You Owe" value={trips.loading ? null : fmt(primary.owe)} hint="Coral means you pay" icon={<TrendingDown className="h-4 w-4" />} tone="coral" valueClass="text-brand-coral" />
-        <StatCard label="Money You Will Receive" value={trips.loading ? null : fmt(primary.receive)} hint="Green means you receive" icon={<TrendingUp className="h-4 w-4" />} tone="lime" valueClass="text-brand-lime" />
-        <StatCard label="Total Personal Spending" value={trips.loading ? null : fmt(primary.spending)} hint="Your actual share, not the average" icon={<Wallet className="h-4 w-4" />} tone="pink" />
+      {/* ---------- Editorial financial summary ---------- */}
+      <section aria-label="Your money across trips" className="overflow-hidden rounded-2xl border border-line bg-surface-2">
+        <div className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="p-5 sm:p-6">
+            <p className="eyebrow">You&apos;ll receive</p>
+            <p className="num mt-2 font-display text-[2.1rem] font-semibold leading-none text-brand-green sm:text-[2.4rem]">
+              {trips.loading ? "—" : fmt(primary.receive)}
+            </p>
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
+              <ArrowDownLeft className="h-3.5 w-3.5 text-brand-green" aria-hidden />
+              Confirmed balance across trips
+            </p>
+          </div>
+          <div className="p-5 sm:p-6">
+            <p className="eyebrow">You owe</p>
+            <p className="num mt-2 font-display text-[2.1rem] font-semibold leading-none text-brand-coral sm:text-[2.4rem]">
+              {trips.loading ? "—" : fmt(primary.owe)}
+            </p>
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] text-muted">
+              <ArrowUpRight className="h-3.5 w-3.5 text-brand-coral" aria-hidden />
+              Confirmed balance across trips
+            </p>
+          </div>
+          <div className="p-5 sm:p-6">
+            <p className="eyebrow">Waiting for confirmation</p>
+            <p className={`num mt-2 font-display text-[2.1rem] font-semibold leading-none sm:text-[2.4rem] ${hasPending ? "" : "text-muted"}`}>
+              {trips.loading ? "—" : hasPending ? fmt(primary.pendingIn + primary.pendingOut) : fmt(0)}
+            </p>
+            <p className="mt-2 flex items-start gap-1.5 text-[13px] text-muted">
+              <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span>
+                {primary.pendingCount > 0 ? `${primary.pendingCount} pending payment${primary.pendingCount === 1 ? "" : "s"}. ` : "No pending payments. "}
+                Not counted until the receiver confirms.
+              </span>
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-5 py-3 sm:px-6">
+          <p className="text-[13px] text-muted">
+            Your personal spending across active trips: <span className="num font-medium text-fg">{trips.loading ? "—" : fmt(primary.spending)}</span>
+          </p>
+          {otherCurrencies.length > 0 && (
+            <p className="text-[12px] text-muted">
+              Other currencies stay separate: {otherCurrencies.map((c) => `${c} ${formatMoney(totals[c].owe + totals[c].receive, c)} open`).join(" · ")}
+            </p>
+          )}
+        </div>
       </section>
-      {otherCurrencies.length > 0 && (
-        <p className="-mt-3 text-xs text-muted">
-          Other currencies are shown separately and never added to {primaryCurrency}:{" "}
-          {otherCurrencies.map((c) => `${c} ${formatMoney(totalsByCurrency[c].pending, c)} pending`).join(" · ")}
-        </p>
-      )}
 
       <TravelCalendarCard trips={list} />
 
-      {/* Trips */}
+      {/* ---------- Trips ---------- */}
       <section id="trips" className="scroll-mt-24">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-2xl font-bold">Your trips</h2>
-            <p className="mt-0.5 text-sm text-muted">Pin the favourites. Archive the finished ones.</p>
+            <h2 className="font-display text-2xl font-semibold">Your trips</h2>
+            <p className="mt-0.5 text-sm text-muted">Active trips first. Old ones keep their history.</p>
           </div>
         </div>
 
-        <div className="mb-5 flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search trips or destinations"
-              className="pl-10"
-              aria-label="Search trips"
-            />
+        {!trips.loading && !trips.error && list.length > 0 && (
+          <div className="mb-5 flex flex-col gap-2.5 lg:flex-row lg:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search trips or destinations"
+                className="pl-9"
+                aria-label="Search trips"
+              />
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Segmented<StatusFilter>
+                value={filter}
+                onChange={setFilter}
+                className="min-w-0 max-w-full"
+                options={[
+                  { value: "all", label: "All" },
+                  { value: "active", label: "Active" },
+                  { value: "upcoming", label: "Upcoming" },
+                  { value: "completed", label: "Completed" },
+                  { value: "settled", label: "Settled" },
+                  { value: "archived", label: "Archived" },
+                ]}
+              />
+              <Select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort trips" className="hidden w-[172px] shrink-0 sm:block">
+                <option value="recent">Recently updated</option>
+                <option value="name">Name (A–Z)</option>
+                <option value="total">Highest total</option>
+                <option value="balance">Biggest balance</option>
+              </Select>
+            </div>
           </div>
-          <Select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter trips" className="sm:w-40">
-            <option value="all">All trips</option>
-            <option value="active">Active</option>
-            <option value="upcoming">Upcoming</option>
-            <option value="completed">Completed</option>
-            <option value="settled">Settled</option>
-            <option value="archived">Archived</option>
-          </Select>
-          <Select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort trips" className="sm:w-44">
-            <option value="recent">Recently updated</option>
-            <option value="name">Name (A–Z)</option>
-            <option value="total">Highest total</option>
-            <option value="balance">Biggest balance</option>
-          </Select>
-        </div>
+        )}
 
         {trips.loading ? (
           <div className="grid gap-4 md:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-64" />)}
+            {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-60" />)}
           </div>
         ) : trips.error ? (
-          <EmptyState emoji="📡" title="Could not load trips" hint={trips.error} action={<Button onClick={trips.reload}>Try again</Button>} />
+          <EmptyState emoji="📡" title="Could not load your trips" hint={trips.error} action={<Button onClick={trips.reload}>Try again</Button>} />
+        ) : list.length === 0 ? (
+          <div className="overflow-hidden rounded-2xl border border-line bg-surface-2">
+            <div className="p-6 sm:p-8">
+              <p className="eyebrow">Empty passport</p>
+              <h3 className="mt-2 max-w-md font-display text-2xl font-semibold leading-tight sm:text-3xl">
+                Start with one trip. Even a weekend one.
+              </h3>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
+                Add the people, log the first bill, and Contri will do the math. Friends without accounts can join as guests.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <Link href="/trips/new"><Button><Plus className="h-4 w-4" aria-hidden /> Create your first trip</Button></Link>
+                <Link href="/fun-zone"><Button variant="outline">Look around the Fun Zone</Button></Link>
+              </div>
+            </div>
+            <div className="grid gap-px border-t border-line bg-line sm:grid-cols-3">
+              {[
+                ["01", "Make a trip", "Name it, set the dates and a budget if you want one."],
+                ["02", "Log bills as they happen", "Type them in, or use Quick Contri in English or Hinglish."],
+                ["03", "Settle the plan", "See who pays whom. Confirm payments. Close the trip."],
+              ].map(([n, title, text]) => (
+                <div key={n} className="bg-surface px-5 py-4">
+                  <span className="mono text-[11px] text-muted">{n}</span>
+                  <p className="mt-1.5 text-sm font-medium">{title}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted">{text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         ) : filtered.length === 0 ? (
           <EmptyState
-            emoji="🛂"
-            title={search ? "We looked everywhere. Even under the hotel bed." : "Your passport is waiting for some action."}
-            hint={search ? "Try a different trip name or destination." : "Create your first trip and find out who conveniently “forgot” to pay."}
-            action={!search ? <Link href="/trips/new"><Button><Plus className="h-4 w-4" /> Create Your First Trip</Button></Link> : undefined}
+            emoji="🔎"
+            title={search ? `Nothing matches “${search}”` : `No ${filter} trips`}
+            hint={search ? "Try another trip name or destination." : "Pick another filter, or start a new trip."}
+            action={
+              !search ? (
+                <Button variant="outline" onClick={() => setFilter("all")}>Show all trips</Button>
+              ) : (
+                <Button variant="outline" onClick={() => setSearch("")}>Clear search</Button>
+              )
+            }
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {filtered.map((s) => (
-              <TripCard
+              <TripPostcard
                 key={s.trip.id}
                 summary={s}
                 menuOpen={menuFor === s.trip.id}
-                onToggleMenu={() => setMenuFor(menuFor === s.trip.id ? null : s.trip.id)}
+                onToggleMenu={(e) => {
+                  e.stopPropagation();
+                  setMenuFor(menuFor === s.trip.id ? null : s.trip.id);
+                }}
                 onAction={(a) => {
                   setMenuFor(null);
                   if (a === "delete") setDeleteTarget(s);
@@ -282,50 +376,54 @@ export function DashboardClient() {
         )}
       </section>
 
-      {/* Recent activity */}
-      <section>
-        <h2 className="font-display text-2xl font-bold">Recent activity</h2>
-        {latestTrip ? (
-          <p className="mt-0.5 text-sm text-muted">Latest updates from {latestTrip.trip.name}</p>
-        ) : null}
-        <Card className="mt-4">
-          {activityDetail.loading ? (
-            <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>
-          ) : activityDetail.data && activityDetail.data.activities.length > 0 ? (
-            <ul className="divide-y divide-line">
-              {activityDetail.data.activities.slice(0, 8).map((a) => {
-                const actor = activityDetail.data!.members.find((m) => m.id === a.actorMemberId);
-                return (
-                  <li key={a.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface-3 text-lg" aria-hidden>{a.emoji}</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm leading-snug">
-                        {actor && <span className="font-semibold">{actor.displayName} </span>}
-                        {a.text}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted">{timeAgo(a.createdAt)}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted">Nothing here. Enjoy the peace.</p>
-          )}
-        </Card>
-      </section>
+      {/* ---------- Recent activity ---------- */}
+      {latestTrip && (
+        <section>
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-2xl font-semibold">Recent activity</h2>
+            <Link href={`/trips/${latestTrip.trip.id}`} className="text-[13px] font-medium text-brand-forest hover:underline">
+              Open {latestTrip.trip.name}
+            </Link>
+          </div>
+          <Card className="p-4 sm:p-5">
+            {activityDetail.loading ? (
+              <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-9" />)}</div>
+            ) : activityDetail.data && activityDetail.data.activities.length > 0 ? (
+              <ul className="divide-y divide-line">
+                {activityDetail.data.activities.slice(0, 8).map((a) => {
+                  const actor = activityDetail.data!.members.find((m) => m.id === a.actorMemberId);
+                  return (
+                    <li key={a.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-surface-3 text-base" aria-hidden>{a.emoji}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm leading-snug">
+                          {actor && <span className="font-medium">{actor.displayName} </span>}
+                          {a.text}
+                        </p>
+                        <p className="mt-0.5 text-[12px] text-muted">{timeAgo(a.createdAt)}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">No activity yet. Add a bill and it will show up here.</p>
+            )}
+          </Card>
+        </section>
+      )}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={() => deleteTarget && tripAction(deleteTarget.trip.id, "delete")}
-        title={`Delete "${deleteTarget?.trip.name}"?`}
+        title={`Delete “${deleteTarget?.trip.name}”?`}
         message={
           <>
             This removes the trip, its expenses, payments and history for every member. This cannot be undone.
             {deleteTarget && deleteTarget.totalMinor > 0 && (
-              <span className="mt-2 block font-semibold text-brand-coral">
-                It currently holds {deleteTarget.expenseCount} expenses and {formatMoney(deleteTarget.myBalanceMinor, deleteTarget.trip.baseCurrency)} of your balance.
+              <span className="mt-2 block font-medium text-brand-coral">
+                It currently holds {deleteTarget.expenseCount} bills and {formatMoney(deleteTarget.myBalanceMinor, deleteTarget.trip.baseCurrency)} of your balance.
               </span>
             )}
           </>
@@ -335,11 +433,7 @@ export function DashboardClient() {
         loading={busy}
       />
 
-      <InviteScannerModal
-        open={scanOpen}
-        onClose={() => setScanOpen(false)}
-        onJoined={() => trips.reload()}
-      />
+      <InviteScannerModal open={scanOpen} onClose={() => setScanOpen(false)} onJoined={() => trips.reload()} />
 
       <UpiSetupModal
         open={upiOpen}
@@ -351,131 +445,140 @@ export function DashboardClient() {
   );
 }
 
-function StatCard({
-  label, value, hint, icon, tone, valueClass,
-}: {
-  label: string; value: string | null; hint: string; icon: React.ReactNode; tone: string; valueClass?: string;
-}) {
-  const toneMap: Record<string, string> = {
-    purple: "bg-brand-purple/20 text-violet-300",
-    blue: "bg-brand-blue/15 text-sky-300",
-    lime: "bg-brand-lime/15 text-brand-lime",
-    coral: "bg-brand-coral/15 text-brand-coral",
-    pink: "bg-brand-pink/15 text-pink-300",
-    neutral: "bg-surface-3 text-muted",
-  };
-  return (
-    <Card className="p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted sm:text-xs">{label}</p>
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${toneMap[tone]}`}>{icon}</span>
-      </div>
-      {value === null ? (
-        <Skeleton className="mt-3 h-8 w-24" />
-      ) : (
-        <p className={`mt-2 font-display text-xl font-bold tabular-nums sm:text-2xl ${valueClass ?? ""}`}>{value}</p>
-      )}
-      <p className="mt-1 text-[11px] text-muted sm:text-xs">{hint}</p>
-    </Card>
-  );
-}
-
-function TripCard({
-  summary, menuOpen, onToggleMenu, onAction,
+/* ------------------------------ Trip postcard ------------------------------ */
+function TripPostcard({
+  summary,
+  menuOpen,
+  onToggleMenu,
+  onAction,
 }: {
   summary: TripSummary;
   menuOpen: boolean;
-  onToggleMenu: () => void;
+  onToggleMenu: (e: React.MouseEvent) => void;
   onAction: (a: "pin" | "archive" | "duplicate" | "delete") => void;
 }) {
   const { trip } = summary;
   const bal = summary.myBalanceMinor;
   const currency = trip.baseCurrency;
+  const budgetPct = trip.budgetMinor > 0 ? Math.min(100, Math.round((summary.totalMinor / trip.budgetMinor) * 100)) : null;
+
   return (
-    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className={menuOpen ? "relative z-30" : ""}>
-      <Card className="relative p-0">
-        <Link href={`/trips/${trip.id}`} className="block overflow-hidden rounded-t-[24px]">
-          <div className="relative h-28 p-4 sm:h-32" style={{ background: coverGradient(trip.cover) }}>
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
-            <div className="relative flex h-full flex-col justify-between text-paper">
-              <div className="flex items-center gap-2">
-                <Badge tone={STATUS_TONE[trip.status] ?? "neutral"} className="bg-ink/50 text-paper backdrop-blur">
-                  {trip.status === "settled" ? "Settled" : trip.status.charAt(0).toUpperCase() + trip.status.slice(1)}
-                </Badge>
-                {trip.isPinned && <Badge tone="lime" className="bg-ink/50 text-brand-lime backdrop-blur"><Pin className="h-3 w-3" /> Pinned</Badge>}
-                {trip.isArchived && <Badge className="bg-ink/50 text-paper backdrop-blur">Archived</Badge>}
-              </div>
-              <div>
-                <h3 className="font-display text-xl font-bold leading-tight sm:text-2xl">{trip.emoji} {trip.name}</h3>
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-paper/85">
-                  <MapPin className="h-3 w-3" /> {trip.destination || "Somewhere fun"} · {formatDateRange(trip.startDate, trip.endDate)}
-                </p>
-              </div>
+    <article className={`relative overflow-hidden rounded-2xl border border-line bg-surface-2 ${menuOpen ? "z-30" : ""}`}>
+      <Link href={`/trips/${trip.id}`} className="block focus-visible:outline-offset-[-2px]">
+        <div className="relative h-[124px] p-4 sm:h-[136px]" style={{ background: coverGradient(trip.cover) }}>
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-ink/5" aria-hidden />
+          <div className="relative flex h-full flex-col justify-between text-paper">
+            <div className="flex items-center gap-1.5">
+              <span className="rounded-md border border-paper/20 bg-ink/35 px-2 py-0.5 text-[11px] font-medium backdrop-blur-sm">
+                {trip.isArchived ? "Archived" : STATUS_LABEL[trip.status] ?? trip.status}
+              </span>
+              {trip.isPinned && (
+                <span className="inline-flex items-center gap-1 rounded-md border border-paper/20 bg-ink/35 px-2 py-0.5 text-[11px] font-medium text-brand-lime backdrop-blur-sm">
+                  <Pin className="h-3 w-3" aria-hidden /> Pinned
+                </span>
+              )}
+              <span className="mono ml-auto text-[11px] text-paper/70">{trip.baseCurrency}</span>
             </div>
-          </div>
-        </Link>
-        <div className="space-y-3 p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3">
-            <AvatarStack members={summary.members} size="sm" />
-            <span className="text-xs font-semibold text-muted">{summary.memberCount} members</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-xl bg-surface-3/60 px-2 py-2">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Total</p>
-              <p className="mt-0.5 truncate font-display text-sm font-bold tabular-nums">{formatMoney(summary.totalMinor, currency)}</p>
-            </div>
-            <div className="rounded-xl bg-surface-3/60 px-2 py-2">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-muted">Your spending</p>
-              <p className="mt-0.5 truncate font-display text-sm font-bold tabular-nums">{formatMoney(summary.mySpendMinor, currency)}</p>
-            </div>
-            <div className="rounded-xl bg-surface-3/60 px-2 py-2">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-muted">{bal > 0 ? "You receive" : bal < 0 ? "You owe" : "Your balance"}</p>
-              <p className={`mt-0.5 truncate font-display text-sm font-bold tabular-nums ${bal > 0 ? "text-brand-lime" : bal < 0 ? "text-brand-coral" : "text-muted"}`}>
-                {bal === 0 ? "₹0" : formatMoney(Math.abs(bal), currency)}
+            <div className="min-w-0">
+              <h3 className="truncate font-display text-[22px] font-semibold leading-tight tracking-tight">
+                {trip.emoji} {trip.name}
+              </h3>
+              <p className="mt-0.5 flex items-center gap-1 truncate text-[12px] text-paper/80">
+                <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+                <span className="truncate">{trip.destination || "Somewhere fun"} · {formatDateRange(trip.startDate, trip.endDate)}</span>
               </p>
             </div>
           </div>
-          <div>
-            <div className="mb-1.5 flex items-center justify-between text-[11px] text-muted">
-              <span>Settlement progress</span>
-              <span className="font-semibold text-fg/80">{summary.progress}% settled</span>
-            </div>
-            <Progress value={summary.progress} tone={summary.progress === 100 ? "lime" : "purple"} />
+        </div>
+      </Link>
+
+      <div className="border-t border-dashed border-line px-4 pb-4 pt-3.5 sm:px-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AvatarStack members={summary.members} size="xs" max={5} />
+            <span className="text-[12px] text-muted">{summary.memberCount} members</span>
           </div>
-          <div className="flex items-center justify-between">
-            <Link href={`/trips/${trip.id}`}>
-              <Button size="sm" variant="soft">Open trip</Button>
-            </Link>
-            <div className="relative">
-              <button
-                onClick={onToggleMenu}
-                aria-label={`Quick actions for ${trip.name}`}
-                aria-expanded={menuOpen}
-                className="rounded-xl p-2 text-muted transition hover:bg-surface-3 hover:text-fg"
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </button>
-              {menuOpen && (
-                <div className="absolute bottom-10 right-0 z-30 w-48 overflow-hidden rounded-2xl border border-line bg-surface-2 p-1.5 shadow-2xl">
-                  <MenuBtn icon={<Pin className="h-4 w-4" />} label={trip.isPinned ? "Unpin trip" : "Pin favourite"} onClick={() => onAction("pin")} />
-                  <MenuBtn icon={trip.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />} label={trip.isArchived ? "Restore trip" : "Archive trip"} onClick={() => onAction("archive")} />
-                  <MenuBtn icon={<Copy className="h-4 w-4" />} label="Duplicate trip" onClick={() => onAction("duplicate")} />
-                  <MenuBtn icon={<Trash2 className="h-4 w-4" />} label="Delete trip" danger onClick={() => onAction("delete")} />
-                </div>
-              )}
-            </div>
+          <span className="text-[12px] text-muted">{summary.expenseCount} bills</span>
+        </div>
+
+        <div className="mt-3.5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow">
+              {bal > 0 ? "You'll receive" : bal < 0 ? "You owe" : "Your balance"}
+            </p>
+            <p
+              className={`num mt-1 flex items-center gap-1.5 font-display text-[1.65rem] font-semibold leading-none ${
+                bal > 0 ? "text-brand-green" : bal < 0 ? "text-brand-coral" : "text-muted"
+              }`}
+            >
+              {bal > 0 && <ArrowDownLeft className="h-4 w-4" aria-hidden />}
+              {bal < 0 && <ArrowUpRight className="h-4 w-4" aria-hidden />}
+              {bal === 0 && <CheckCircle2 className="h-4 w-4" aria-hidden />}
+              {bal === 0 ? "All square" : formatMoney(Math.abs(bal), currency)}
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="eyebrow">Trip total</p>
+            <p className="num mt-1 font-display text-lg font-semibold leading-none">{formatMoney(summary.totalMinor, currency)}</p>
+            <p className="num mt-1 text-[12px] text-muted">Your share {formatMoney(summary.mySpendMinor, currency)}</p>
           </div>
         </div>
-      </Card>
-    </motion.div>
+
+        <div className="mt-4">
+          {budgetPct !== null ? (
+            <>
+              <div className="mb-1.5 flex items-center justify-between text-[12px] text-muted">
+                <span>Trip budget</span>
+                <span className="num">{budgetPct}% of {formatMoney(trip.budgetMinor, currency)}</span>
+              </div>
+              <Progress value={budgetPct} tone={budgetPct >= 100 ? "coral" : "lime"} />
+            </>
+          ) : (
+            <>
+              <div className="mb-1.5 flex items-center justify-between text-[12px] text-muted">
+                <span>Settlement progress</span>
+                <span className="num">{summary.progress}% settled</span>
+              </div>
+              <Progress value={summary.progress} tone={summary.progress === 100 ? "green" : "forest"} />
+            </>
+          )}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+          <Link href={`/trips/${trip.id}`} className="inline-flex items-center gap-0.5 text-[13px] font-medium text-brand-forest hover:underline">
+            Open trip <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+          <div className="relative">
+            <button
+              onClick={onToggleMenu}
+              aria-label={`More actions for ${trip.name}`}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className="grid h-9 w-9 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-3 hover:text-fg"
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+            {menuOpen && (
+              <div role="menu" className="absolute bottom-11 right-0 z-30 w-48 rounded-xl border border-line bg-surface-2 p-1.5 shadow-pop">
+                <MenuBtn icon={<Pin className="h-4 w-4" />} label={trip.isPinned ? "Unpin trip" : "Pin trip"} onClick={() => onAction("pin")} />
+                <MenuBtn icon={trip.isArchived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />} label={trip.isArchived ? "Restore trip" : "Archive trip"} onClick={() => onAction("archive")} />
+                <MenuBtn icon={<Copy className="h-4 w-4" />} label="Duplicate trip" onClick={() => onAction("duplicate")} />
+                <MenuBtn icon={<Trash2 className="h-4 w-4" />} label="Delete trip" danger onClick={() => onAction("delete")} />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
 function MenuBtn({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
   return (
     <button
+      role="menuitem"
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium transition hover:bg-surface-3 ${danger ? "text-brand-coral" : "text-fg/85"}`}
+      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors hover:bg-surface-3 ${danger ? "text-brand-coral" : "text-fg/85"}`}
     >
       {icon}
       {label}

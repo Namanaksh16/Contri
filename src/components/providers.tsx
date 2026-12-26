@@ -31,25 +31,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div aria-live="polite" className="fixed inset-x-0 top-4 z-[120] flex flex-col items-center gap-2 px-4 pointer-events-none">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-[120] flex flex-col items-center gap-2 px-4 lg:bottom-6">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div
               key={t.id}
-              initial={{ opacity: 0, y: -16, scale: 0.96 }}
+              initial={{ opacity: 0, y: 12, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 420, damping: 30 }}
-              className="pointer-events-auto flex max-w-md items-start gap-3 rounded-2xl border border-line bg-surface-2/95 px-4 py-3 text-sm shadow-soft backdrop-blur"
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-auto flex max-w-md items-start gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm shadow-pop"
               role="status"
             >
-              {t.tone === "success" && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-lime" aria-hidden />}
+              {t.tone === "success" && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-green" aria-hidden />}
               {t.tone === "error" && <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-brand-coral" aria-hidden />}
               {t.tone === "info" && <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" aria-hidden />}
               <span className="leading-snug">{t.message}</span>
               <button
                 aria-label="Dismiss message"
-                className="ml-1 rounded-lg p-0.5 text-muted hover:text-fg"
+                className="ml-1 rounded p-0.5 text-muted hover:text-fg"
                 onClick={() => setToasts((list) => list.filter((x) => x.id !== t.id))}
               >
                 <X className="h-3.5 w-3.5" />
@@ -67,11 +67,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       const stored = localStorage.getItem("contri-theme");
       const root = document.documentElement;
-      if (stored === "light") {
-        root.classList.add("light");
-      } else {
-        root.classList.remove("light");
-      }
+      // Dark is the default theme. Light is opt-in.
+      if (stored === "light") root.classList.remove("dark");
+      else root.classList.add("dark");
     } catch {
       /* ignore */
     }
@@ -85,12 +83,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 export function useTheme() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   useEffect(() => {
-    setTheme(document.documentElement.classList.contains("light") ? "light" : "dark");
+    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
   }, []);
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === "dark" ? "light" : "dark";
-      document.documentElement.classList.toggle("light", next === "light");
+      document.documentElement.classList.toggle("dark", next === "dark");
       try {
         localStorage.setItem("contri-theme", next);
       } catch {
