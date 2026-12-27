@@ -1,12 +1,17 @@
 // Contri service worker: offline shell + cached static assets.
-const CACHE = "contri-v3";
-const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon.svg"];
-// Only these public pages may be cached. Authenticated pages are never stored.
+const CACHE = "contri-v4";
+const SHELL = ["/", "/dashboard", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon.svg"];
+// Pages cached network-first so the installed PWA works offline.
 const PUBLIC_PAGES = new Set(["/", "/login", "/signup", "/forgot-password"]);
+const APP_PAGE_PREFIXES = ["/dashboard", "/trips/", "/achievements", "/fun-zone", "/notifications", "/profile"];
 
 function isPublicPage(pathname) {
   const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname;
   return PUBLIC_PAGES.has(normalized);
+}
+
+function isAppPage(pathname) {
+  return APP_PAGE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix));
 }
 
 self.addEventListener("install", (event) => {
@@ -30,23 +35,35 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
-    if (isPublicPage(url.pathname)) {
-      // Public pages: network first, cache only successful responses.
+    if (isPublicPage(url.pathname) || isAppPage(url.pathname)) {
+      // Network-first: always fetch fresh data when online, fall back to cache when offline.
       event.respondWith(
         fetch(req)
           .then((res) => {
-            if (res.ok) {
+            if (res.ok && res.type === "basic") {
               const copy = res.clone();
               caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
             }
             return res;
           })
-          .catch(() => caches.match(req).then((hit) => hit || caches.match("/"))),
+          .catch(() =>
+            caches
+              .match(req)
+              .then((hit) => hit || caches.match("/dashboard") || caches.match("/"))
+              .then(
+                (fallback) =>
+                  fallback ||
+                  new Response("You are offline. Reconnect to load this page.", {
+                    status: 503,
+                    headers: { "Content-Type": "text/plain; charset=utf-8" },
+                  }),
+              ),
+          ),
       );
       return;
     }
 
-    // Authenticated or dynamic pages: network only, never cached or served from cache.
+    // Other dynamic routes: network only.
     event.respondWith(
       fetch(req).catch(
         () =>
@@ -72,6 +89,22 @@ self.addEventListener("fetch", (event) => {
         }),
     ),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "CLEAR_APP_CACHE") {
+    event.waitUntil(
+      caches.open(CACHE).then((cache) =>
+        cache.keys().then((requests) =>
+          Promise.all(
+            requests
+              .filter((r) => isAppPage(new URL(r.url).pathname))
+              .map((r) => cache.delete(r)),
+          ),
+        ),
+      ),
+    );
+  }
 });
 
 self.addEventListener("push", (event) => {

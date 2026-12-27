@@ -159,6 +159,9 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
     try {
       await apiPost("/api/auth/logout");
       clearFetchCache();
+      if (typeof navigator !== "undefined" && navigator.serviceWorker?.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "CLEAR_APP_CACHE" });
+      }
       router.push("/");
       router.refresh();
     } catch (err) {

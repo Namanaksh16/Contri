@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Calculator, Copy, Download, Eye, EyeOff, FileText, Pencil, Plus, Search, Trash2, X, Zap } from "lucide-react";
+import { Calculator, Copy, Download, Eye, EyeOff, FileText, Pencil, Plus, Search, Trash2, WifiOff, X, Zap } from "lucide-react";
 import { Avatar, AvatarStack, Badge, Button, ConfirmDialog, EmptyState, Input, Modal, Select, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiDelete, apiGet, apiPatch, apiPost, errorMessage } from "@/lib/client/api";
+import { getOfflineExpenses, type QueuedOfflineExpense } from "@/lib/client/offline-queue";
 import { formatMoney } from "@/lib/calculations/money";
 import { DEFAULT_CATEGORIES } from "@/lib/constants/categories";
 import { formatDayLabel } from "@/lib/utils";
@@ -61,6 +62,16 @@ export function ExpensesTab({
   const [selected, setSelected] = useState<ExpenseRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ExpenseRecord | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
+  const [offlineDrafts, setOfflineDrafts] = useState<QueuedOfflineExpense[]>([]);
+
+  useEffect(() => {
+    const syncQueue = () => {
+      setOfflineDrafts(getOfflineExpenses().filter((item) => item.tripId === detail.trip.id));
+    };
+    syncQueue();
+    window.addEventListener("contri-offline-queue-change", syncQueue);
+    return () => window.removeEventListener("contri-offline-queue-change", syncQueue);
+  }, [detail.trip.id]);
   const [busy, setBusy] = useState(false);
   const [audit, setAudit] = useState<AuditEntry[]>([]);
   const [disputes, setDisputes] = useState<DisputeEntry[]>([]);
@@ -308,6 +319,42 @@ export function ExpensesTab({
           </div>
         </div>
       </div>
+
+      {offlineDrafts.length > 0 && (
+        <div className="mb-3 overflow-hidden rounded-2xl border border-amber-500/30 bg-surface-2">
+          <div className="flex items-center justify-between gap-2 bg-amber-500/10 px-4 py-2 text-[12px] font-medium text-amber-300">
+            <span className="flex items-center gap-1.5">
+              <WifiOff className="h-3.5 w-3.5" aria-hidden />
+              Pending offline sync ({offlineDrafts.length})
+            </span>
+            <span>Will sync automatically when online</span>
+          </div>
+          <ul className="divide-y divide-line">
+            {offlineDrafts.map((item) => {
+              const body = item.body as { amountMinor?: number; categoryEmoji?: string; date?: string };
+              return (
+                <li key={item.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-lg" aria-hidden>
+                    {body.categoryEmoji ?? "🧾"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate text-[14px] font-medium">{item.title}</span>
+                      <Badge tone="amber">Pending sync</Badge>
+                    </div>
+                    <p className="mt-0.5 text-[12px] text-muted">
+                      Saved offline · {new Date(item.queuedAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}
+                    </p>
+                  </div>
+                  {typeof body.amountMinor === "number" && (
+                    <span className="num text-[14px] font-semibold">{fmt(body.amountMinor)}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         detail.expenses.length === 0 ? (
