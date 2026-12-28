@@ -234,6 +234,11 @@ export function AddExpenseModal({
   // Live preview (debounced)
   useEffect(() => {
     if (!open || !payload || mode !== "form") return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      setPreview(null);
+      setPreviewError(null);
+      return;
+    }
     if (payload.paidBy.length === 0) {
       setPreview(null);
       setPreviewError("Select who paid.");

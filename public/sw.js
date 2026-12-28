@@ -1,6 +1,6 @@
 // Contri service worker: offline shell + cached static assets.
-const CACHE = "contri-v4";
-const SHELL = ["/", "/dashboard", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon.svg"];
+const CACHE = "contri-v5";
+const SHELL = ["/", "/dashboard", "/trips/new", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon.svg"];
 // Pages cached network-first so the installed PWA works offline.
 const PUBLIC_PAGES = new Set(["/", "/login", "/signup", "/forgot-password"]);
 const APP_PAGE_PREFIXES = ["/dashboard", "/trips/", "/achievements", "/fun-zone", "/notifications", "/profile"];
@@ -37,7 +37,34 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") {
     if (isPublicPage(url.pathname) || isAppPage(url.pathname)) {
       // Network-first: always fetch fresh data when online, fall back to cache when offline.
-      event.respondWith(
+      // Handle Next.js App Router client-side RSC navigations (? _rsc=...) for app pages.
+  const isRsc = url.searchParams.has("_rsc") || req.headers.get("RSC") === "1";
+  if (isRsc && (isPublicPage(url.pathname) || isAppPage(url.pathname))) {
+    const rscKey = new Request(`${url.origin}${url.pathname}?__rsc=1`);
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(rscKey, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(rscKey).then(
+            (hit) =>
+              hit ||
+              new Response("Offline", {
+                status: 503,
+                headers: { "Content-Type": "text/plain; charset=utf-8" },
+              }),
+          ),
+        ),
+    );
+    return;
+  }
+
+  event.respondWith(
         fetch(req)
           .then((res) => {
             if (res.ok && res.type === "basic") {
@@ -64,7 +91,34 @@ self.addEventListener("fetch", (event) => {
     }
 
     // Other dynamic routes: network only.
+    // Handle Next.js App Router client-side RSC navigations (? _rsc=...) for app pages.
+  const isRsc = url.searchParams.has("_rsc") || req.headers.get("RSC") === "1";
+  if (isRsc && (isPublicPage(url.pathname) || isAppPage(url.pathname))) {
+    const rscKey = new Request(`${url.origin}${url.pathname}?__rsc=1`);
     event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(rscKey, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(rscKey).then(
+            (hit) =>
+              hit ||
+              new Response("Offline", {
+                status: 503,
+                headers: { "Content-Type": "text/plain; charset=utf-8" },
+              }),
+          ),
+        ),
+    );
+    return;
+  }
+
+  event.respondWith(
       fetch(req).catch(
         () =>
           new Response("You are offline. Reconnect to load this page.", {
@@ -72,6 +126,33 @@ self.addEventListener("fetch", (event) => {
             headers: { "Content-Type": "text/plain; charset=utf-8" },
           }),
       ),
+    );
+    return;
+  }
+
+  // Handle Next.js App Router client-side RSC navigations (? _rsc=...) for app pages.
+  const isRsc = url.searchParams.has("_rsc") || req.headers.get("RSC") === "1";
+  if (isRsc && (isPublicPage(url.pathname) || isAppPage(url.pathname))) {
+    const rscKey = new Request(`${url.origin}${url.pathname}?__rsc=1`);
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(rscKey, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(rscKey).then(
+            (hit) =>
+              hit ||
+              new Response("Offline", {
+                status: 503,
+                headers: { "Content-Type": "text/plain; charset=utf-8" },
+              }),
+          ),
+        ),
     );
     return;
   }

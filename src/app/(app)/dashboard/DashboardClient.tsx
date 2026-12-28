@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, CheckCircle2, ChevronRight, Clock, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Search, Trash2,
+  Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, CheckCircle2, ChevronRight, Clock, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Search, Trash2, WifiOff,
 } from "lucide-react";
 import { InviteScannerModal } from "@/components/trips/InviteScannerModal";
 import { UpiSetupModal } from "@/components/auth/UpiSetupModal";
@@ -12,6 +12,7 @@ import { TravelCalendarCard } from "@/components/trips/TravelCalendarCard";
 import { AvatarStack, Badge, Button, Card, ConfirmDialog, EmptyState, Input, Progress, Segmented, Select, Skeleton } from "@/components/ui/primitives";
 import { useFetch } from "@/hooks/useApi";
 import { apiDelete, apiPost, errorMessage } from "@/lib/client/api";
+import { getOfflineTrips, type QueuedOfflineTrip } from "@/lib/client/offline-queue";
 import { useToast } from "@/components/providers";
 import { formatMoney } from "@/lib/calculations/money";
 import { coverGradient } from "@/lib/constants/categories";
@@ -130,6 +131,22 @@ export function DashboardClient() {
   const otherCurrencies = currencies.filter((c) => c !== primaryCurrency);
   const fmt = (m: number) => formatMoney(m, primaryCurrency);
   const hasPending = primary.pendingIn > 0 || primary.pendingOut > 0;
+  const [offlineTrips, setOfflineTrips] = useState<QueuedOfflineTrip[]>([]);
+
+  useEffect(() => {
+    const syncOfflineTrips = () => setOfflineTrips(getOfflineTrips());
+    syncOfflineTrips();
+    window.addEventListener("contri-offline-queue-change", syncOfflineTrips);
+    return () => window.removeEventListener("contri-offline-queue-change", syncOfflineTrips);
+  }, []);
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+    router.prefetch("/trips/new");
+    for (const t of list.slice(0, 8)) {
+      router.prefetch(`/trips/${t.trip.id}`);
+    }
+  }, [list, router]);
 
   async function tripAction(tripId: string, actionName: "pin" | "archive" | "duplicate" | "delete") {
     setBusy(true);
@@ -317,6 +334,34 @@ export function DashboardClient() {
                 <option value="balance">Biggest balance</option>
               </Select>
             </div>
+          </div>
+        )}
+
+        {offlineTrips.length > 0 && (
+          <div className="mb-5 overflow-hidden rounded-2xl border border-amber-500/30 bg-surface-2">
+            <div className="flex items-center justify-between gap-2 bg-amber-500/10 px-4 py-2 text-[12px] font-medium text-amber-300">
+              <span className="flex items-center gap-1.5">
+                <WifiOff className="h-3.5 w-3.5" aria-hidden />
+                Pending offline trips ({offlineTrips.length})
+              </span>
+              <span>Will sync automatically when online</span>
+            </div>
+            <ul className="divide-y divide-line">
+              {offlineTrips.map((item) => (
+                <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-lg" aria-hidden>
+                      {item.emoji}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">{item.name}</p>
+                      <p className="truncate text-xs text-muted">{item.destination || "Saved offline"}</p>
+                    </div>
+                  </div>
+                  <Badge tone="amber">Pending sync</Badge>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

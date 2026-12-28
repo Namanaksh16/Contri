@@ -11,7 +11,7 @@ import { Avatar, Button, Modal } from "@/components/ui/primitives";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { useToast, useTheme } from "@/components/providers";
 import { apiPost, errorMessage } from "@/lib/client/api";
-import { flushOfflineExpenses, getLastSyncedAt, getOfflineExpenses } from "@/lib/client/offline-queue";
+import { flushOfflineExpenses, flushOfflineTrips, getLastSyncedAt, getOfflineExpenses, getOfflineTrips } from "@/lib/client/offline-queue";
 import { clearFetchCache } from "@/hooks/useApi";
 import { cn } from "@/lib/utils";
 
@@ -70,18 +70,20 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   useEffect(() => {
     const refreshQueueState = () => {
       setIsOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
-      setPendingSyncCount(getOfflineExpenses().length);
+      setPendingSyncCount(getOfflineExpenses().length + getOfflineTrips().length);
       setLastSyncedAt(getLastSyncedAt());
     };
 
     const runSync = async () => {
       if (typeof navigator !== "undefined" && !navigator.onLine) return;
-      if (getOfflineExpenses().length === 0) return;
+      if (getOfflineExpenses().length === 0 && getOfflineTrips().length === 0) return;
       setSyncingOffline(true);
       try {
-        const res = await flushOfflineExpenses();
-        if (res.synced > 0) {
-          toast(`Synced ${res.synced} offline expense${res.synced === 1 ? "" : "s"}.`, "success");
+        const tripRes = await flushOfflineTrips();
+        const expRes = await flushOfflineExpenses();
+        const totalSynced = tripRes.synced + expRes.synced;
+        if (totalSynced > 0) {
+          toast(`Synced ${totalSynced} offline item${totalSynced === 1 ? "" : "s"}.`, "success");
           router.refresh();
         }
       } finally {
@@ -113,16 +115,19 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
     if (syncingOffline) return;
     setSyncingOffline(true);
     try {
-      const res = await flushOfflineExpenses();
-      if (res.synced > 0) {
-        toast(`Synced ${res.synced} offline expense${res.synced === 1 ? "" : "s"}.`, "success");
+      const tripRes = await flushOfflineTrips();
+      const expRes = await flushOfflineExpenses();
+      const totalSynced = tripRes.synced + expRes.synced;
+      const totalRemaining = tripRes.remaining + expRes.remaining;
+      if (totalSynced > 0) {
+        toast(`Synced ${totalSynced} offline item${totalSynced === 1 ? "" : "s"}.`, "success");
         router.refresh();
-      } else if (res.remaining > 0) {
-        toast("Still unable to sync offline expenses. Check your connection.", "error");
+      } else if (totalRemaining > 0) {
+        toast("Still unable to sync offline items. Check your connection.", "error");
       }
     } finally {
       setSyncingOffline(false);
-      setPendingSyncCount(getOfflineExpenses().length);
+      setPendingSyncCount(getOfflineExpenses().length + getOfflineTrips().length);
       setLastSyncedAt(getLastSyncedAt());
     }
   }

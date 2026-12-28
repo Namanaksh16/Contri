@@ -9,6 +9,7 @@ import { Avatar, Button, Card, Input, Label, Select, Textarea, Toggle } from "@/
 import { EnableNotificationsCard } from "@/components/notifications/EnableNotificationsCard";
 import { useToast } from "@/components/providers";
 import { apiPost, errorMessage, ApiClientError } from "@/lib/client/api";
+import { enqueueOfflineTrip } from "@/lib/client/offline-queue";
 import { CURRENCIES, formatMoney, parseAmountToMinor } from "@/lib/calculations/money";
 import { AVATAR_EMOJIS, COVER_OPTIONS, DEFAULT_SETTINGS, FUN_NICKNAMES, MEMBER_COLORS, TRIP_TYPES, coverGradient } from "@/lib/constants/categories";
 import { tripDays } from "@/lib/calculations/budget-engine";
@@ -93,28 +94,51 @@ export default function TripWizardPage() {
   async function create() {
     setError(null);
     setSaving(true);
-    try {
-      const res = await apiPost<TripDetail>("/api/trips", {
-        name: name.trim(),
-        destination: destination.trim(),
-        description: description.trim(),
-        tripType,
-        emoji,
-        cover,
-        baseCurrency,
-        startDate: startDate || null,
-        endDate: durationMode === "single" ? (startDate || null) : (endDate || null),
-        budgetMinor,
-        plannedBudgetMinor: budgetMinor,
-        settings: meetupTime.trim()
-          ? { ...settings, pinnedPlan: meetupTime.trim() }
-          : settings,
-        members: members.map((m) => ({ displayName: m.displayName, emoji: m.emoji, nickname: m.nickname })),
+    const tripPayload = {
+      name: name.trim(),
+      destination: destination.trim(),
+      description: description.trim(),
+      tripType,
+      emoji,
+      cover,
+      baseCurrency,
+      startDate: startDate || null,
+      endDate: durationMode === "single" ? (startDate || null) : (endDate || null),
+      budgetMinor,
+      plannedBudgetMinor: budgetMinor,
+      settings: meetupTime.trim()
+        ? { ...settings, pinnedPlan: meetupTime.trim() }
+        : settings,
+      members: members.map((m) => ({ displayName: m.displayName, emoji: m.emoji, nickname: m.nickname })),
+    };
+    const saveOfflineAndRedirect = () => {
+      enqueueOfflineTrip({
+        name: tripPayload.name,
+        destination: tripPayload.destination,
+        emoji: tripPayload.emoji,
+        body: tripPayload,
       });
+      toast("Trip saved offline! It will sync automatically when back online.", "info");
+      router.push("/dashboard");
+    };
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      saveOfflineAndRedirect();
+      setSaving(false);
+      return;
+    }
+    try {
+      const res = await apiPost<TripDetail>("/api/trips", tripPayload);
       setCreated(res.data);
       confetti({ particleCount: 140, spread: 90, origin: { y: 0.65 }, colors: ["#D4F568", "#164B36", "#B08A3E", "#F7F6F2"] });
       setTimeout(() => confetti({ particleCount: 80, spread: 110, origin: { y: 0.4 }, colors: ["#D4F568", "#164B36"] }), 350);
     } catch (err) {
+      const isNetErr =
+        err instanceof TypeError ||
+        (typeof err === "object" && err !== null && "code" in err && (err as { code?: string }).code === "NETWORK_ERROR");
+      if (typeof navigator !== "undefined" && (!navigator.onLine || isNetErr)) {
+        saveOfflineAndRedirect();
+        return;
+      }
       setError(errorMessage(err));
       if (err instanceof ApiClientError && err.fields) setError(err.message);
     } finally {
