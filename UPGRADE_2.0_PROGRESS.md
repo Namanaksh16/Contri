@@ -49,7 +49,7 @@ This file tracks the work done against `Contri 2.0.txt` (12 phases). It is separ
 
 ### Tests
 - `tests/unit/phase4-5.test.ts` (15 tests): parser 2.0, WhatsApp import, duplicates, audit trail, balance explanation, payer suggestion, disputes, Ask Contri.
-- `npm run lint` passes; `npm test` passes (7 files, 73 tests); `npm run build` passes.
+- `npm run lint` passes; `npm test` passes (7 files, 74 tests); `npm run build` passes.
 
 ## Not done / next phases
 
@@ -63,6 +63,15 @@ This file tracks the work done against `Contri 2.0.txt` (12 phases). It is separ
 - **Phase 11**: 1-tap Trip Templates (`Weekend Goa`, `Mountain Road Trip`, `Flatmates Monthly`, `Dinner & Drinks`) implemented in `src/app/(app)/trips/new/TripWizard.tsx`. Trip Kitty, multi-currency trips, and recurring expenses remain pending.
 - **Phase 12**: browser E2E tests and screenshot checks across breakpoints/themes. Server-side and unit checks were run; browser QA was not done in this pass.
 - **Smoke test**: not re-run (it writes to the data store; `data/db.json` holds real user data).
+
+## Review fixes pass (after 7.8/10 review)
+- Landing hero and page title now use the same message: "Split expenses. Not friendships." Description names Hinglish and UPI. Hero stats are user-facing (Any way · Exact to the paisa · No sign-up to try).
+- Quick Contri playground moved directly after the hero, before the problem section. Navigation order still reaches How it works, Settle up and FAQ.
+- Copy fixes: "Nobody remembers who paid for the cab". The "fewest payments" claim is now used only where the exact search applies (≤10 non-zero balances); general text says "fewer payments".
+- Dashboard: quick action row (Add expense · Quick Contri · Settle up) sits with the money summary at the top. Money totals (receive, owe, pending) stay first.
+- `src/lib/supabase/db-adapter.ts`: item assignments now use `splitEqual` from the split engine. The remainder is shared, so item allocations always sum to the item amount (for example, ₹100 ÷ 3 gives ₹33.34 + ₹33.33 + ₹33.33).
+- README updated to match the code: test count, conditional Supabase adapter, known limits.
+- Not done: ESLint/formatter setup; splitting `src/app/page.tsx` into section components; query-level repositories and atomic SQL transactions; optimistic concurrency messages; realtime sync. These need separate work.
 
 ## Environment
 

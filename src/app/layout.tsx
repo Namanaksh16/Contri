@@ -8,9 +8,9 @@ const body = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swa
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Contri — Trips end. Friendships shouldn't.", template: "%s · Contri" },
+  title: { default: "Contri — Split expenses. Not friendships.", template: "%s · Contri" },
   description:
-    "Contri keeps the awkward money part out of group trips. Log what you paid, split it any way, and see exactly who pays whom — with the fewest payments.",
+    "Track shared expenses, split bills in Hinglish, and settle up with UPI. No spreadsheets. No awkward reminders.",
   applicationName: "Contri",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg?v=3", apple: "/icon-192.png" },

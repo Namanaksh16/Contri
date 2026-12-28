@@ -225,12 +225,12 @@ export default function LandingPage() {
             <div className="min-w-0">
               <p className="stamp border-brand-forest/60 text-brand-forest">Good trips. Bad decisions. Clear accounts.</p>
               <h1 className="mt-5 font-display text-[2.65rem] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-6xl lg:text-[4.15rem]">
-                Trips end.
+                Split expenses.
                 <br />
-                <span className="text-brand-forest">Memories shouldn&apos;t.</span>
+                <span className="text-brand-forest">Not friendships.</span>
               </h1>
               <p className="mt-6 max-w-md text-[15px] leading-relaxed text-muted sm:text-base">
-                Log what you paid. Split it any way. See exactly who pays whom — with the fewest payments. Contri keeps the awkward money part off the trip.
+                Track shared expenses, split bills in Hinglish, and settle up with UPI. No spreadsheets. No awkward reminders.
               </p>
               <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <Link href="/signup" className="sm:w-auto">
@@ -242,20 +242,20 @@ export default function LandingPage() {
                   Try a demo
                 </Button>
               </div>
-              <p className="mt-3.5 text-[13px] text-muted">No account needed for the demo. Your sandbox stays private.</p>
+              <p className="mt-3.5 text-[13px] text-muted">Free to try. No account needed for the demo.</p>
 
               <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-line pt-5">
                 <div>
                   <dt className="eyebrow">Splits</dt>
-                  <dd className="mt-1 font-display text-2xl font-semibold">6 ways</dd>
+                  <dd className="mt-1 font-display text-lg font-semibold leading-tight">Any way</dd>
                 </div>
                 <div>
-                  <dt className="eyebrow">Money math</dt>
-                  <dd className="mt-1 font-display text-2xl font-semibold">Server-side</dd>
+                  <dt className="eyebrow">Accuracy</dt>
+                  <dd className="mt-1 font-display text-lg font-semibold leading-tight">Exact to the paisa</dd>
                 </div>
                 <div>
-                  <dt className="eyebrow">Demo trips</dt>
-                  <dd className="mt-1 font-display text-2xl font-semibold">4 ready</dd>
+                  <dt className="eyebrow">Demo</dt>
+                  <dd className="mt-1 font-display text-lg font-semibold leading-tight">No sign-up to try</dd>
                 </div>
               </dl>
             </div>
@@ -321,7 +321,7 @@ export default function LandingPage() {
                         >
                           <p className="eyebrow">Step 1 · The mess</p>
                           <p className="mt-1.5 text-sm leading-relaxed">
-                            Five friends paid for different things. Nobody remember who paid for the cab.
+                            Five friends paid for different things. Nobody remembers who paid for the cab.
                           </p>
                         </motion.div>
                       )}
@@ -442,51 +442,6 @@ export default function LandingPage() {
                   ))}
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ---------------- The problem ---------------- */}
-        <section className="border-b border-line">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-            <div>
-              <p className="eyebrow">The group chat problem</p>
-              <h2 className="mt-3 max-w-md font-display text-3xl font-semibold leading-[1.08] sm:text-[2.5rem]">
-                The group chat is not an accountant.
-              </h2>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-                Somebody paid. Somebody forgot. Somebody&apos;s cousin covered the cab. After a week, the spreadsheet is stale and nobody wants to ask again.
-              </p>
-              <p className="mt-5 max-w-md border-l-2 border-brand-forest pl-4 text-[15px] leading-relaxed">
-                Contri logs each bill with who paid and who shared it. The server does the math. Everyone sees the same clear answer.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-surface-2 p-5 sm:p-6" aria-label="Illustration of a typical group chat">
-              <div className="flex items-center justify-between border-b border-line pb-3">
-                <p className="text-sm font-semibold">Goa squad</p>
-                <span className="mono text-[11px] text-muted">5 members · illustration</span>
-              </div>
-              <ul className="mt-4 space-y-3.5 text-[13px]">
-                {[
-                  ["Rahul", "Bro, how much do I owe you?"],
-                  ["Aryan", "Wait, who paid for the petrol?"],
-                  ["Priya", "Didn't I already pay?"],
-                  ["Ananya", "Someone make a sheet please."],
-                ].map(([name, text]) => (
-                  <li key={name} className="flex gap-3">
-                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-3 text-[10px] font-semibold text-fg/70" aria-hidden>
-                      {name.slice(0, 1)}
-                    </span>
-                    <div>
-                      <p className="text-[11px] font-semibold text-muted">{name}</p>
-                      <p className="mt-0.5 rounded-xl rounded-tl-sm bg-surface-3 px-3 py-2 leading-snug">{text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 border-t border-line pt-3 text-[13px] text-muted">
-                Contri replaces this whole thread with one shared ledger.
-              </p>
             </div>
           </div>
         </section>
@@ -638,6 +593,51 @@ export default function LandingPage() {
                 </ul>
                 <p className="mt-2 text-[12px] text-muted">Sample ledger: ₹2,400 across 4 friends. Exact search over this small group.</p>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- The problem ---------------- */}
+        <section className="border-b border-line">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div>
+              <p className="eyebrow">The group chat problem</p>
+              <h2 className="mt-3 max-w-md font-display text-3xl font-semibold leading-[1.08] sm:text-[2.5rem]">
+                The group chat is not an accountant.
+              </h2>
+              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted">
+                Somebody paid. Somebody forgot. Somebody&apos;s cousin covered the cab. After a week, the spreadsheet is stale and nobody wants to ask again.
+              </p>
+              <p className="mt-5 max-w-md border-l-2 border-brand-forest pl-4 text-[15px] leading-relaxed">
+                Contri logs each bill with who paid and who shared it. The server does the math. Everyone sees the same clear answer.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-line bg-surface-2 p-5 sm:p-6" aria-label="Illustration of a typical group chat">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <p className="text-sm font-semibold">Goa squad</p>
+                <span className="mono text-[11px] text-muted">5 members · illustration</span>
+              </div>
+              <ul className="mt-4 space-y-3.5 text-[13px]">
+                {[
+                  ["Rahul", "Bro, how much do I owe you?"],
+                  ["Aryan", "Wait, who paid for the petrol?"],
+                  ["Priya", "Didn't I already pay?"],
+                  ["Ananya", "Someone make a sheet please."],
+                ].map(([name, text]) => (
+                  <li key={name} className="flex gap-3">
+                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-surface-3 text-[10px] font-semibold text-fg/70" aria-hidden>
+                      {name.slice(0, 1)}
+                    </span>
+                    <div>
+                      <p className="text-[11px] font-semibold text-muted">{name}</p>
+                      <p className="mt-0.5 rounded-xl rounded-tl-sm bg-surface-3 px-3 py-2 leading-snug">{text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 border-t border-line pt-3 text-[13px] text-muted">
+                Contri replaces this whole thread with one shared ledger.
+              </p>
             </div>
           </div>
         </section>

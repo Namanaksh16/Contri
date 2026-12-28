@@ -259,6 +259,20 @@ export function DashboardClient() {
         </div>
       </section>
 
+      {latestTrip && (
+        <section aria-label="Quick actions" className="grid gap-2.5 sm:grid-cols-3">
+          <Link href={`/trips/${latestTrip.trip.id}?tab=expenses&add=1`} className="block">
+            <Button className="w-full"><Plus className="h-4 w-4" aria-hidden /> Add expense</Button>
+          </Link>
+          <Link href={`/trips/${latestTrip.trip.id}?tab=expenses&quick=1`} className="block">
+            <Button variant="outline" className="w-full">⚡ Quick Contri</Button>
+          </Link>
+          <Link href={`/trips/${latestTrip.trip.id}?tab=settle`} className="block">
+            <Button variant="outline" className="w-full">Settle up</Button>
+          </Link>
+        </section>
+      )}
+
       <TravelCalendarCard trips={list} />
 
       {/* ---------- Trips ---------- */}

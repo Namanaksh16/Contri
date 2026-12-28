@@ -119,9 +119,9 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <div className="relative z-10 max-w-md">
           <p className="mono text-[11px] font-semibold uppercase tracking-[0.14em] text-paper/65">Travel journal · Shared ledger</p>
           <p className="mt-5 font-display text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.03em] xl:text-[3.4rem]">
-            Trips end.
+            Split expenses.
             <br />
-            Friendships shouldn&apos;t.
+            Not friendships.
           </p>
           <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-paper/75">
             Enjoy the trip. We&apos;ll handle the awkward money part.

@@ -1,6 +1,6 @@
 # Contri — Good trips. Bad decisions. Clear accounts.
 
-A Gen Z group-expense splitter for trips: track who paid, split any way, see the fewest payments that settle everyone, then wrap the trip up with analytics, achievements and mini-games.
+A Gen Z group-expense splitter for trips: track who paid, split any way, see fewer payments that settle everyone, then wrap the trip up with analytics, achievements and mini-games.
 
 Built with **Next.js 15 (App Router) + TypeScript + Tailwind CSS v4**. Money is always stored and calculated as **integer minor units (paise)** — never floats.
 
@@ -21,8 +21,8 @@ Open the landing page and click **Try a Demo** — no account or keys needed.
 | --- | --- |
 | `npm run dev` | Dev server on `127.0.0.1:3000` |
 | `npm run build` / `npm start` | Production build and server |
-| `npm run lint` | TypeScript check (`tsc --noEmit`) |
-| `npm test` | Vitest unit tests (financial engine, 33 tests) |
+| `npm run lint` | TypeScript check (`tsc --noEmit`). ESLint is not set up yet. |
+| `npm test` | Vitest unit tests (74 tests) |
 | `npm run smoke` | End-to-end API smoke test — needs a **running** server on `127.0.0.1:3100` (`SMOKE_BASE` overrides). Start one with `npx next start -H 127.0.0.1 -p 3100`. |
 
 ## Data: local mode vs Supabase
@@ -31,7 +31,7 @@ The app currently runs in **local mode**: an in-process JSON store at `data/db.j
 
 The Supabase/Postgres schema for production is in [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql): tables (profiles, trips, trip_members, invitations, expenses, payers, splits, items, settlements, budgets, activities, notifications, comments, reactions, achievements, XP, games, wrapped, storage buckets…), cross-trip consistency triggers, derived views (`member_balances`, `category_spending`, `budget_utilization`…) and row-level security policies. Apply it with `supabase db push` once you link a project.
 
-`.env.example` lists the planned Supabase variables. Until those are wired in, the server-side store is the source of truth.
+`.env.example` lists the Supabase variables. The code includes a conditional Supabase adapter (`src/lib/supabase/db-adapter.ts`); without keys, the local JSON store is the source of truth.
 
 ## Demo mode
 
@@ -77,7 +77,7 @@ All financial math is authoritative on the server: API routes compute previews, 
 
 ```bash
 npx tsc --noEmit        # clean
-npx vitest run          # 33 unit tests pass (covers all 15 spec cases)
+npx vitest run          # 74 unit tests pass (covers all 15 spec cases)
 npx next build          # production build passes
 node scripts/smoke.mjs  # 51 runtime checks pass against a server on :3100
 ```
@@ -95,18 +95,19 @@ See [`UPGRADE_2.0_PROGRESS.md`](UPGRADE_2.0_PROGRESS.md) for the audit and the f
 - **Who should pay next?** — server-side hypothetical payer suggestion with projected balances.
 - **Quick Contri 2.0** — multiple payers with “each”, relative dates, selected participants, ambiguity warnings, confidence, pasted-chat import and voice transcript before parsing.
 - **Ask Contri** — deterministic trip Q&A in the Analytics tab. Every number comes from the saved records.
-- **Landing** — five-stage trip pass, working Quick Contri playground with editable sample participants, before/after debt simplification visual.
+- **Landing** — five-stage trip pass, working Quick Contri playground with editable sample participants placed right after the hero, before/after debt simplification visual.
 
-New tests: `tests/unit/phase4-5.test.ts`. README test counts above are from an earlier pass; the suite now has 73 tests.
+New tests: `tests/unit/phase4-5.test.ts`. README test counts above are from an earlier pass; the suite now has 74 tests.
 
 ## Not included / known limits
 
-- **Supabase is not connected at runtime.** The SQL migration is ready but unused; auth, RLS, Storage, Realtime and the Google OAuth button (shows an honest note) need your Supabase project keys.
+- **Supabase is not connected at runtime.** The adapter and SQL migration exist, but stay off without keys. Auth, RLS, Storage, Realtime and the Google OAuth button (shows an honest note) need your Supabase project keys.
 - **Forgot-password** is a screen only — no reset email is sent.
-- **No receipt OCR, photo upload, comments/reactions, email invitations or QR check-in.**
-- **Budgets** cover the trip budget; per-category and daily budget editing is not built.
+- **No receipt OCR or photo upload.** Receipts attach a file name only.
+- **Email invitations** are not implemented; trips join by invite code or QR.
 - **Mini-games** are local single-device / pass-and-play. They do not use realtime multiplayer rooms.
 - **UI was not reviewed in a browser** by automated visual tests; only API + build + the manual check during development.
+- **No ESLint or formatter config.** `npm run lint` only runs the TypeScript check.
 
 ## Project layout
 

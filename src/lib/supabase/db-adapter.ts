@@ -2,6 +2,7 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { createSupabaseAdminClient } from "./admin";
 import { emptyDb } from "@/lib/store";
+import { splitEqual } from "@/lib/calculations/split-engine";
 import { ACHIEVEMENTS } from "@/lib/achievements";
 import { DEFAULT_SETTINGS, levelForXp } from "@/lib/constants/categories";
 import type {
@@ -562,12 +563,13 @@ export async function persistSupabaseDiff(before: DbShape, after: DbShape): Prom
             .single();
           if (itemErr) throw new Error(`Failed to save expense item: ${itemErr.message}`);
           if (insertedItem && item.memberIds.length > 0) {
-            const perMember = Math.floor(item.amountMinor / item.memberIds.length);
+            // Reuse the split engine so the remainder is shared and the sum matches the item amount.
+            const allocations = splitEqual(item.amountMinor, [...new Set(item.memberIds)]);
             const { error: assignErr } = await admin.from("expense_item_assignments").insert(
-              item.memberIds.map((mid) => ({
+              allocations.map((a) => ({
                 expense_item_id: insertedItem.id,
-                trip_member_id: mid,
-                allocated_amount_minor: perMember,
+                trip_member_id: a.memberId,
+                allocated_amount_minor: a.amountMinor,
               })),
             );
             if (assignErr) throw new Error(`Failed to save item assignments: ${assignErr.message}`);

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
-import { ArrowRight, BellRing, Check, CheckCircle2, CreditCard, Download, ExternalLink, PartyPopper, Share2, Smartphone, X } from "lucide-react";
+import { ArrowRight, BellRing, Check, CheckCircle2, Copy, CreditCard, Download, ExternalLink, PartyPopper, Share2, Smartphone, X } from "lucide-react";
 import { Avatar, Badge, Button, Card, Input, Label, Modal, Select, Textarea } from "@/components/ui/primitives";
 import { useToast } from "@/components/providers";
 import { apiPost, errorMessage } from "@/lib/client/api";
@@ -223,6 +223,32 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
     }
   }
 
+  function buildHisabMessage(): string {
+    const lines = detail.plan.transfers.map(
+      (t) => `• ${nameOf(t.fromMemberId)} → ${nameOf(t.toMemberId)}: ${fmt(t.amountMinor)}`,
+    );
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const link = origin ? `\nSettle here: ${origin}/trips/${trip.id}?tab=settle` : "";
+    return [
+      `${trip.emoji} ${trip.name} — Final Hisab`,
+      `Total spent: ${fmt(detail.totalExpensesMinor)} · ${detail.members.length} friends`,
+      "",
+      ...lines,
+      "",
+      `Just ${detail.plan.transfers.length} payment${detail.plan.transfers.length === 1 ? "" : "s"} and we're done!${link}`,
+      "Settled with Contri 💚",
+    ].join("\n");
+  }
+
+  async function copyHisab() {
+    try {
+      await navigator.clipboard.writeText(buildHisabMessage());
+      toast("Final hisab copied for WhatsApp!");
+    } catch {
+      toast("Could not copy automatically. Use the WhatsApp button instead.", "error");
+    }
+  }
+
   return (
     <div className="space-y-6">
       {/* Celebration */}
@@ -286,7 +312,21 @@ export function SettleTab({ detail, onChanged }: { detail: TripDetail; onChanged
                     )}
                   </p>
                 </div>
-                <Badge tone="neutral">{detail.plan.algorithm === "exact" ? "Exact search" : "Greedy netting"}</Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={copyHisab}>
+                    <Copy className="h-3.5 w-3.5" aria-hidden /> Copy hisab
+                  </Button>
+                  <a
+                    target="_blank"
+                    rel="noreferrer"
+                    href={`https://wa.me/?text=${encodeURIComponent(buildHisabMessage())}`}
+                  >
+                    <Button size="sm" variant="soft">
+                      <Share2 className="h-3.5 w-3.5" aria-hidden /> WhatsApp
+                    </Button>
+                  </a>
+                  <Badge tone="neutral">{detail.plan.algorithm === "exact" ? "Exact search" : "Greedy netting"}</Badge>
+                </div>
               </div>
               <Card className="overflow-hidden p-0">
                 <ul className="divide-y divide-line">
