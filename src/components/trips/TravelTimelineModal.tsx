@@ -667,21 +667,31 @@ export function TravelTimelineModal({
 
     try {
       const stream = canvas.captureStream(30);
-      const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-        ? "video/webm;codecs=vp9"
-        : "video/webm";
-      const recorder = new MediaRecorder(stream, { mimeType });
+      const candidates = [
+        { mime: "video/mp4;codecs=avc1.42E01E", ext: "mp4" },
+        { mime: "video/mp4", ext: "mp4" },
+        { mime: "video/webm;codecs=vp8", ext: "webm" },
+        { mime: "video/webm", ext: "webm" },
+      ];
+      const chosen = candidates.find((c) => MediaRecorder.isTypeSupported(c.mime)) ?? {
+        mime: "video/webm",
+        ext: "webm",
+      };
+      const recorder = new MediaRecorder(stream, {
+        mimeType: chosen.mime,
+        videoBitsPerSecond: 3_000_000,
+      });
       const chunks: BlobPart[] = [];
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) chunks.push(e.data);
       };
       const done = new Promise<Blob>((resolve) => {
-        recorder.onstop = () => resolve(new Blob(chunks, { type: "video/webm" }));
+        recorder.onstop = () => resolve(new Blob(chunks, { type: chosen.mime }));
       });
 
-      recorder.start();
+      recorder.start(200);
       const start = performance.now();
-      const totalMs = Math.min(timeline.durationMs, 12000);
+      const totalMs = Math.min(timeline.durationMs, 10000);
 
       await new Promise<void>((resolve) => {
         const step = (now: number) => {
@@ -702,10 +712,12 @@ export function TravelTimelineModal({
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `contri-timeline-${activeName.toLowerCase().replace(/\s+/g, "-")}.webm`;
+      a.download = `contri-timeline-${activeName.toLowerCase().replace(/\s+/g, "-")}.${chosen.ext}`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
-      toast("Timeline video downloaded!");
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      toast(`Timeline video (.${chosen.ext}) downloaded!`);
     } catch {
       toast("Could not export video in this browser.", "error");
     } finally {
