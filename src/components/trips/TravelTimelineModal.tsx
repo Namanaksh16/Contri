@@ -192,6 +192,7 @@ export function TravelTimelineModal({
   const [selectedMember, setSelectedMember] = useState<string>("__me__");
   const [playing, setPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
+  const progressRef = useRef(0);
   const [exporting, setExporting] = useState(false);
 
   // Hydrate geocode cache from localStorage
@@ -624,32 +625,39 @@ export function TravelTimelineModal({
     [activeName, timeline, getTileImage],
   );
 
-  // Animation loop
+  // Animation loop (draws directly to canvas at 60fps, updates scrubber UI every ~120ms)
   useEffect(() => {
-    if (!open || timeline.stops.length === 0) return;
-    drawFrame(progress);
+    if (!open || exporting || timeline.stops.length === 0) return;
+    drawFrame(progressRef.current);
     if (!playing) return;
 
     let raf = 0;
     let lastTs = performance.now();
+    let lastUiTs = lastTs;
     const tick = (now: number) => {
       const dt = now - lastTs;
       lastTs = now;
-      setProgress((prev) => {
-        const next = Math.min(1, prev + dt / timeline.durationMs);
-        drawFrame(next);
-        if (next >= 1) setPlaying(false);
-        return next;
-      });
+      const next = Math.min(1, progressRef.current + dt / timeline.durationMs);
+      progressRef.current = next;
+      drawFrame(next);
+      if (now - lastUiTs > 120 || next >= 1) {
+        lastUiTs = now;
+        setProgress(next);
+      }
+      if (next >= 1) {
+        setPlaying(false);
+        return;
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [open, playing, timeline.stops.length, timeline.durationMs, drawFrame, progress, tileTick]);
+  }, [open, playing, exporting, timeline.stops.length, timeline.durationMs, drawFrame, tileTick]);
 
   // Reset when modal opens or member switches
   useEffect(() => {
     if (open) {
+      progressRef.current = 0;
       setProgress(0);
       setPlaying(true);
     }
@@ -663,9 +671,14 @@ export function TravelTimelineModal({
     }
     setExporting(true);
     setPlaying(false);
+    progressRef.current = 0;
     setProgress(0);
 
     try {
+      // Draw initial frame so tiles start loading, then give tiles a brief moment to settle
+      drawFrame(0);
+      await new Promise((r) => setTimeout(r, 350));
+
       const stream = canvas.captureStream(30);
       const candidates = [
         { mime: "video/mp4;codecs=avc1.42E01E", ext: "mp4" },
@@ -679,7 +692,7 @@ export function TravelTimelineModal({
       };
       const recorder = new MediaRecorder(stream, {
         mimeType: chosen.mime,
-        videoBitsPerSecond: 3_000_000,
+        videoBitsPerSecond: 4_000_000,
       });
       const chunks: BlobPart[] = [];
       recorder.ondataavailable = (e) => {
@@ -689,15 +702,15 @@ export function TravelTimelineModal({
         recorder.onstop = () => resolve(new Blob(chunks, { type: chosen.mime }));
       });
 
-      recorder.start(200);
+      recorder.start(250);
       const start = performance.now();
       const totalMs = Math.min(timeline.durationMs, 10000);
 
       await new Promise<void>((resolve) => {
         const step = (now: number) => {
           const p = Math.min(1, (now - start) / totalMs);
+          progressRef.current = p;
           drawFrame(p);
-          setProgress(p);
           if (p < 1) {
             requestAnimationFrame(step);
           } else {
@@ -707,6 +720,7 @@ export function TravelTimelineModal({
         requestAnimationFrame(step);
       });
 
+      setProgress(1);
       recorder.stop();
       const blob = await done;
       const url = URL.createObjectURL(blob);
@@ -817,6 +831,7 @@ export function TravelTimelineModal({
                 onChange={(e) => {
                   const val = Number(e.target.value) / 1000;
                   setPlaying(false);
+                  progressRef.current = val;
                   setProgress(val);
                   drawFrame(val);
                 }}
@@ -828,7 +843,10 @@ export function TravelTimelineModal({
                     size="sm"
                     variant="outline"
                     onClick={() => {
-                      if (progress >= 1) setProgress(0);
+                      if (progressRef.current >= 1) {
+                        progressRef.current = 0;
+                        setProgress(0);
+                      }
                       setPlaying((p) => !p);
                     }}
                   >
@@ -839,6 +857,7 @@ export function TravelTimelineModal({
                     size="sm"
                     variant="outline"
                     onClick={() => {
+                      progressRef.current = 0;
                       setProgress(0);
                       setPlaying(true);
                     }}
