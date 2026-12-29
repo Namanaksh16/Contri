@@ -4,9 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, CheckCircle2, ChevronRight, Clock, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Search, Trash2, WifiOff,
+  Archive, ArchiveRestore, ArrowDownLeft, ArrowUpRight, CheckCircle2, ChevronRight, Clock, Copy, MapPin, MoreHorizontal, Pin, Plus, QrCode, Route, Search, Trash2, WifiOff,
 } from "lucide-react";
 import { InviteScannerModal } from "@/components/trips/InviteScannerModal";
+import { TravelTimelineModal } from "@/components/trips/TravelTimelineModal";
 import { UpiSetupModal } from "@/components/auth/UpiSetupModal";
 import { TravelCalendarCard } from "@/components/trips/TravelCalendarCard";
 import { AvatarStack, Badge, Button, Card, ConfirmDialog, EmptyState, Input, Progress, Segmented, Select, Skeleton } from "@/components/ui/primitives";
@@ -45,6 +46,7 @@ export function DashboardClient() {
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TripSummary | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const [upiOpen, setUpiOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -218,6 +220,9 @@ export function DashboardClient() {
           {me.data?.user.isDemo && (
             <Button variant="outline" size="sm" onClick={resetDemo} loading={busy}>Reset demo data</Button>
           )}
+          <Button variant="outline" size="sm" onClick={() => setTimelineOpen(true)}>
+            <Route className="h-4 w-4" aria-hidden /> Show my timeline
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setScanOpen(true)} aria-label="Scan an invite QR code">
             <QrCode className="h-4 w-4" aria-hidden /> Scan invite
           </Button>
@@ -493,6 +498,13 @@ export function DashboardClient() {
       />
 
       <InviteScannerModal open={scanOpen} onClose={() => setScanOpen(false)} onJoined={() => trips.reload()} />
+
+      <TravelTimelineModal
+        open={timelineOpen}
+        onClose={() => setTimelineOpen(false)}
+        trips={list}
+        currentUserName={me.data?.user.fullName ?? "Traveller"}
+      />
 
       <UpiSetupModal
         open={upiOpen}
