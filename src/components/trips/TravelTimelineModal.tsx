@@ -342,7 +342,7 @@ export function TravelTimelineModal({
     img.onerror = () => {
       tileCacheRef.current.set(key, "error");
     };
-    img.src = `https://a.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${ty}.png`;
+    img.src = `https://tile.openstreetmap.org/${z}/${wrappedX}/${ty}.png`;
     return null;
   }, []);
 
@@ -419,6 +419,8 @@ export function TravelTimelineModal({
       const minTileY = Math.floor((camY - halfH) / TILE_SIZE) - 1;
       const maxTileY = Math.floor((camY + halfH) / TILE_SIZE) + 1;
 
+      ctx.save();
+      ctx.filter = "invert(92%) hue-rotate(180deg) brightness(92%) contrast(95%)";
       for (let tx = minTileX; tx <= maxTileX; tx += 1) {
         for (let ty = minTileY; ty <= maxTileY; ty += 1) {
           const img = getTileImage(z, tx, ty);
@@ -433,6 +435,7 @@ export function TravelTimelineModal({
           }
         }
       }
+      ctx.restore();
 
       // Subtle dark tint over map tiles so neon route & labels pop
       ctx.fillStyle = "rgba(7, 16, 13, 0.25)";
@@ -475,13 +478,10 @@ export function TravelTimelineModal({
         ctx.stroke();
       }
 
-      // Draw exact location pins
+      // Draw exact location pins (always visible on the map)
       const pulse = 0.5 + 0.5 * Math.sin(p * Math.PI * 16);
       for (let i = 0; i < n; i += 1) {
         const pt = pts[i];
-        const visited = p >= introEnd && (n === 1 || routeProgress >= i - 0.05);
-        if (!visited && p < routeEnd) continue;
-
         const isCurrent = i === activeIdx && p >= introEnd && p < routeEnd;
         if (isCurrent) {
           ctx.fillStyle = `rgba(212, 245, 104, ${0.2 + pulse * 0.22})`;
