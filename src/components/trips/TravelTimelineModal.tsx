@@ -57,7 +57,28 @@ const CITY_COORDS: Record<string, Coord> = {
   bali: { lat: -8.3405, lon: 115.092 },
 };
 
-function resolveCoord(destination: string, fallbackIndex: number): Coord {
+const GEO_CACHE_KEY = "contri-geo-cache";
+
+function readGeoCache(): Record<string, Coord> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(GEO_CACHE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, Coord>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeGeoCache(cache: Record<string, Coord>) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(cache));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function fallbackCoord(destination: string, fallbackIndex: number): Coord {
   const clean = destination.trim().toLowerCase();
   for (const [key, coord] of Object.entries(CITY_COORDS)) {
     if (clean.includes(key)) return coord;
@@ -88,6 +109,29 @@ function calcTripDays(start: string | null, end: string | null): number {
   const e = end ? new Date(end).getTime() : s;
   if (Number.isNaN(s) || Number.isNaN(e)) return 1;
   return Math.max(1, Math.round((e - s) / 86_400_000) + 1);
+}
+
+// Web Mercator projection: convert lat/lon into world pixels at a given tile zoom
+const TILE_SIZE = 256;
+function latLonToWorldPx(lat: number, lon: number, zoom: number): { x: number; y: number } {
+  const scale = Math.pow(2, zoom) * TILE_SIZE;
+  const clampedLat = Math.max(-85, Math.min(85, lat));
+  const latRad = (clampedLat * Math.PI) / 180;
+  const x = ((lon + 180) / 360) * scale;
+  const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * scale;
+  return { x, y };
+}
+
+function chooseTileZoom(coords: Coord[]): number {
+  if (coords.length <= 1) return 11;
+  const lats = coords.map((c) => c.lat);
+  const lons = coords.map((c) => c.lon);
+  const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lons) - Math.min(...lons));
+  if (span < 0.25) return 12;
+  if (span < 1.2) return 10;
+  if (span < 4) return 8;
+  if (span < 10) return 6;
+  return 5;
 }
 
 function easeInOutCubic(t: number): number {
@@ -124,10 +168,18 @@ export function TravelTimelineModal({
 }) {
   const { toast } = useToast();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tileCacheRef = useRef<Map<string, HTMLImageElement | "loading" | "error">>(new Map());
+  const [geoCache, setGeoCache] = useState<Record<string, Coord>>({});
+  const [tileTick, setTileTick] = useState(0);
   const [selectedMember, setSelectedMember] = useState<string>("__me__");
   const [playing, setPlaying] = useState(true);
-  const [progress, setProgress] = useState(0); // 0..1
+  const [progress, setProgress] = useState(0);
   const [exporting, setExporting] = useState(false);
+
+  // Hydrate geocode cache from localStorage
+  useEffect(() => {
+    setGeoCache(readGeoCache());
+  }, []);
 
   const memberOptions = useMemo(() => {
     const map = new Map<string, { name: string; emoji: string; color: string; count: number }>();
@@ -164,10 +216,59 @@ export function TravelTimelineModal({
     });
   }, [trips, selectedMember]);
 
+  // Geocode any unknown or uncached destinations via free OpenStreetMap Nominatim
+  useEffect(() => {
+    if (!open || memberTrips.length === 0) return;
+    if (typeof navigator !== "undefined" && !navigator.onLine) return;
+
+    let cancelled = false;
+    const missing = memberTrips
+      .map((t) => (t.trip.destination?.trim() || t.trip.name).trim())
+      .filter((label) => {
+        const key = label.toLowerCase();
+        return key.length > 1 && !geoCache[key];
+      });
+
+    if (missing.length === 0) return;
+
+    (async () => {
+      const updates: Record<string, Coord> = {};
+      for (const label of [...new Set(missing)].slice(0, 8)) {
+        if (cancelled) break;
+        const key = label.toLowerCase();
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(label)}`,
+            { headers: { Accept: "application/json" } },
+          );
+          if (!res.ok) continue;
+          const rows = (await res.json()) as { lat?: string; lon?: string }[];
+          if (rows[0]?.lat && rows[0]?.lon) {
+            updates[key] = { lat: Number(rows[0].lat), lon: Number(rows[0].lon) };
+          }
+        } catch {
+          // Ignore geocoding errors and use fallback
+        }
+      }
+      if (!cancelled && Object.keys(updates).length > 0) {
+        setGeoCache((prev) => {
+          const next = { ...prev, ...updates };
+          writeGeoCache(next);
+          return next;
+        });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, memberTrips, geoCache]);
+
   const timeline = useMemo(() => {
     const stops = memberTrips.map((t, idx) => {
-      const label = t.trip.destination?.trim() || t.trip.name;
-      const coord = resolveCoord(label, idx + 1);
+      const label = (t.trip.destination?.trim() || t.trip.name).trim();
+      const key = label.toLowerCase();
+      const coord = geoCache[key] ?? fallbackCoord(label, idx + 1);
       const days = calcTripDays(t.trip.startDate, t.trip.endDate);
       return { summary: t, label, coord, days };
     });
@@ -193,23 +294,57 @@ export function TravelTimelineModal({
     const totalGroupSpend = stops.reduce((s, st) => s + st.summary.totalMinor, 0);
     const currency = stops[0]?.summary.trip.baseCurrency ?? "INR";
 
-    // Project stops onto normalized map space (0..CANVAS_W, 0..CANVAS_H)
-    const lats = stops.map((s) => s.coord.lat);
-    const lons = stops.map((s) => s.coord.lon);
-    const minLat = Math.min(...lats, 10) - 2.5;
-    const maxLat = Math.max(...lats, 32) + 2.5;
-    const minLon = Math.min(...lons, 70) - 2.5;
-    const maxLon = Math.max(...lons, 88) + 2.5;
-
+    const tileZoom = chooseTileZoom(stops.map((s) => s.coord));
     const points = stops.map((s, i) => {
-      const x = 110 + ((s.coord.lon - minLon) / Math.max(1, maxLon - minLon)) * (CANVAS_W - 220);
-      const y = CANVAS_H - 220 - ((s.coord.lat - minLat) / Math.max(1, maxLat - minLat)) * (CANVAS_H - 460);
-      return { ...s, x, y, legKm: legDistances[i] ?? 0 };
+      const wp = latLonToWorldPx(s.coord.lat, s.coord.lon, tileZoom);
+      return { ...s, x: wp.x, y: wp.y, legKm: legDistances[i] ?? 0 };
     });
 
+    const centerX = points.length
+      ? points.reduce((acc, p) => acc + p.x, 0) / points.length
+      : latLonToWorldPx(19.076, 72.8777, tileZoom).x;
+    const centerY = points.length
+      ? points.reduce((acc, p) => acc + p.y, 0) / points.length
+      : latLonToWorldPx(19.076, 72.8777, tileZoom).y;
+
     const durationMs = Math.max(9000, 4000 + stops.length * 2400 + 3000);
-    return { stops, points, totalKm, totalDays, uniquePlaces, totalGroupSpend, currency, durationMs };
-  }, [memberTrips]);
+    return {
+      stops,
+      points,
+      tileZoom,
+      centerX,
+      centerY,
+      totalKm,
+      totalDays,
+      uniquePlaces,
+      totalGroupSpend,
+      currency,
+      durationMs,
+    };
+  }, [memberTrips, geoCache]);
+
+  const getTileImage = useCallback((z: number, tx: number, ty: number): HTMLImageElement | null => {
+    const maxTile = Math.pow(2, z);
+    const wrappedX = ((tx % maxTile) + maxTile) % maxTile;
+    if (ty < 0 || ty >= maxTile) return null;
+    const key = `${z}/${wrappedX}/${ty}`;
+    const cached = tileCacheRef.current.get(key);
+    if (cached === "loading" || cached === "error") return null;
+    if (cached) return cached;
+
+    tileCacheRef.current.set(key, "loading");
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      tileCacheRef.current.set(key, img);
+      setTileTick((t) => t + 1);
+    };
+    img.onerror = () => {
+      tileCacheRef.current.set(key, "error");
+    };
+    img.src = `https://a.basemaps.cartocdn.com/dark_all/${z}/${wrappedX}/${ty}.png`;
+    return null;
+  }, []);
 
   // Draw a single animation frame at progress p (0..1)
   const drawFrame = useCallback(
@@ -221,40 +356,34 @@ export function TravelTimelineModal({
 
       const pts = timeline.points;
       const n = pts.length;
+      const z = timeline.tileZoom;
 
-      // Background dark map gradient
-      const bg = ctx.createLinearGradient(0, 0, 0, CANVAS_H);
-      bg.addColorStop(0, "#07100D");
-      bg.addColorStop(1, "#0D1A15");
-      ctx.fillStyle = bg;
+      // Dark base background
+      ctx.fillStyle = "#08100D";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
       if (n === 0) return;
 
-      // Compute camera (pan + zoom) based on animation phase
-      // Phase A (0.00 -> 0.16): Intro zoom-out
-      // Phase B (0.16 -> 0.78): Fly from stop 0 -> stop n-1
-      // Phase C (0.78 -> 1.00): Zoom out to show full route & final stats
       const introEnd = 0.16;
       const routeEnd = 0.78;
 
-      let camX = CANVAS_W / 2;
-      let camY = CANVAS_H / 2;
-      let zoom = 1;
-      let routeProgress = 0; // 0..max(1, n-1)
+      let camX = timeline.centerX;
+      let camY = timeline.centerY;
+      let zoom = 1.05;
+      let routeProgress = 0;
       let activeIdx = 0;
 
       if (p < introEnd) {
         const t = easeInOutCubic(p / introEnd);
-        camX = lerp(CANVAS_W / 2, pts[0].x, t);
-        camY = lerp(CANVAS_H / 2, pts[0].y, t);
-        zoom = lerp(1.0, 1.55, t);
+        camX = lerp(timeline.centerX, pts[0].x, t);
+        camY = lerp(timeline.centerY, pts[0].y, t);
+        zoom = lerp(0.95, 1.45, t);
       } else if (p < routeEnd) {
         const t = (p - introEnd) / (routeEnd - introEnd);
         if (n === 1) {
           camX = pts[0].x;
           camY = pts[0].y;
-          zoom = 1.65;
+          zoom = 1.5;
           routeProgress = 1;
         } else {
           const segFloat = t * (n - 1);
@@ -262,56 +391,58 @@ export function TravelTimelineModal({
           const segT = easeInOutCubic(segFloat - idx);
           camX = lerp(pts[idx].x, pts[idx + 1].x, segT);
           camY = lerp(pts[idx].y, pts[idx + 1].y, segT);
-          zoom = 1.55 + Math.sin(segT * Math.PI) * 0.18;
+          zoom = 1.45 + Math.sin(segT * Math.PI) * 0.18;
           routeProgress = idx + segT;
           activeIdx = segT > 0.55 ? idx + 1 : idx;
         }
       } else {
         const t = easeInOutCubic((p - routeEnd) / (1 - routeEnd));
         const last = pts[n - 1];
-        camX = lerp(last.x, CANVAS_W / 2, t);
-        camY = lerp(last.y, CANVAS_H / 2, t);
-        zoom = lerp(1.55, 1.0, t);
+        camX = lerp(last.x, timeline.centerX, t);
+        camY = lerp(last.y, timeline.centerY, t);
+        zoom = lerp(1.45, 0.95, t);
         routeProgress = Math.max(1, n - 1);
         activeIdx = n - 1;
       }
 
-      // World transform (camera)
+      // World transform (camera centered on camX, camY)
       ctx.save();
       ctx.translate(CANVAS_W / 2, CANVAS_H / 2);
       ctx.scale(zoom, zoom);
       ctx.translate(-camX, -camY);
 
-      // Map coordinate grid
-      ctx.strokeStyle = "rgba(212, 245, 104, 0.06)";
-      ctx.lineWidth = 1;
-      for (let gx = -400; gx <= CANVAS_W + 400; gx += 60) {
-        ctx.beginPath();
-        ctx.moveTo(gx, -400);
-        ctx.lineTo(gx, CANVAS_H + 400);
-        ctx.stroke();
-      }
-      for (let gy = -400; gy <= CANVAS_H + 400; gy += 60) {
-        ctx.beginPath();
-        ctx.moveTo(-400, gy);
-        ctx.lineTo(CANVAS_W + 400, gy);
-        ctx.stroke();
+      // Visible world viewport bounds for real map tiles
+      const halfW = CANVAS_W / (2 * zoom);
+      const halfH = CANVAS_H / (2 * zoom);
+      const minTileX = Math.floor((camX - halfW) / TILE_SIZE) - 1;
+      const maxTileX = Math.floor((camX + halfW) / TILE_SIZE) + 1;
+      const minTileY = Math.floor((camY - halfH) / TILE_SIZE) - 1;
+      const maxTileY = Math.floor((camY + halfH) / TILE_SIZE) + 1;
+
+      for (let tx = minTileX; tx <= maxTileX; tx += 1) {
+        for (let ty = minTileY; ty <= maxTileY; ty += 1) {
+          const img = getTileImage(z, tx, ty);
+          const wx = tx * TILE_SIZE;
+          const wy = ty * TILE_SIZE;
+          if (img) {
+            ctx.drawImage(img, wx, wy, TILE_SIZE, TILE_SIZE);
+          } else {
+            ctx.strokeStyle = "rgba(212, 245, 104, 0.06)";
+            ctx.lineWidth = 1 / zoom;
+            ctx.strokeRect(wx, wy, TILE_SIZE, TILE_SIZE);
+          }
+        }
       }
 
-      // Subtle topographic rings
-      ctx.strokeStyle = "rgba(22, 75, 54, 0.25)";
-      for (let r = 120; r <= 600; r += 120) {
-        ctx.beginPath();
-        ctx.arc(CANVAS_W / 2, CANVAS_H / 2, r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+      // Subtle dark tint over map tiles so neon route & labels pop
+      ctx.fillStyle = "rgba(7, 16, 13, 0.25)";
+      ctx.fillRect(camX - halfW - 60, camY - halfH - 60, halfW * 2 + 120, halfH * 2 + 120);
 
       // Draw animated route path
       if (n > 1 && p >= introEnd) {
-        // Glow under-stroke
         ctx.save();
-        ctx.strokeStyle = "rgba(212, 245, 104, 0.25)";
-        ctx.lineWidth = 10;
+        ctx.strokeStyle = "rgba(212, 245, 104, 0.32)";
+        ctx.lineWidth = 10 / zoom;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.beginPath();
@@ -327,9 +458,8 @@ export function TravelTimelineModal({
         ctx.stroke();
         ctx.restore();
 
-        // Crisp neon lime route
         ctx.strokeStyle = "#D4F568";
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 4 / zoom;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.beginPath();
@@ -345,7 +475,7 @@ export function TravelTimelineModal({
         ctx.stroke();
       }
 
-      // Draw destination pins
+      // Draw exact location pins
       const pulse = 0.5 + 0.5 * Math.sin(p * Math.PI * 16);
       for (let i = 0; i < n; i += 1) {
         const pt = pts[i];
@@ -354,30 +484,42 @@ export function TravelTimelineModal({
 
         const isCurrent = i === activeIdx && p >= introEnd && p < routeEnd;
         if (isCurrent) {
-          ctx.fillStyle = `rgba(212, 245, 104, ${0.15 + pulse * 0.2})`;
+          ctx.fillStyle = `rgba(212, 245, 104, ${0.2 + pulse * 0.22})`;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 18 + pulse * 8, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, (18 + pulse * 8) / zoom, 0, Math.PI * 2);
           ctx.fill();
         }
 
         ctx.fillStyle = "#D4F568";
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isCurrent ? 8 : 6, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, (isCurrent ? 8 : 6) / zoom, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "#07100D";
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, 3 / zoom, 0, Math.PI * 2);
         ctx.fill();
 
-        // City label
+        // Pill label above pin
+        ctx.save();
+        ctx.translate(pt.x, pt.y - 16 / zoom);
+        ctx.scale(1 / zoom, 1 / zoom);
+        const text = `${pt.summary.trip.emoji} ${pt.label}`;
         ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+        const tw = ctx.measureText(text).width;
+        roundRect(ctx, -(tw / 2) - 8, -19, tw + 16, 24, 12);
+        ctx.fillStyle = "rgba(8, 16, 13, 0.85)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(212, 245, 104, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
         ctx.textAlign = "center";
         ctx.fillStyle = "#F5F4EE";
-        ctx.fillText(`${pt.summary.trip.emoji} ${pt.label}`, pt.x, pt.y - 16);
+        ctx.fillText(text, 0, -3);
+        ctx.restore();
       }
 
-      // Moving traveller dot along the active leg
+      // Moving traveller dot
       if (n > 1 && p >= introEnd && p < routeEnd) {
         const idx = Math.min(n - 2, Math.floor(routeProgress));
         const st = routeProgress - idx;
@@ -385,19 +527,18 @@ export function TravelTimelineModal({
         const my = lerp(pts[idx].y, pts[idx + 1].y, st);
         ctx.fillStyle = "#FFFFFF";
         ctx.beginPath();
-        ctx.arc(mx, my, 6, 0, Math.PI * 2);
+        ctx.arc(mx, my, 6 / zoom, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.restore();
 
-      // HUD Overlay (always crisp on screen)
-      // Top pill
+      // HUD Overlay
       ctx.save();
       roundRect(ctx, 28, 28, CANVAS_W - 56, 86, 20);
-      ctx.fillStyle = "rgba(10, 18, 15, 0.82)";
+      ctx.fillStyle = "rgba(10, 18, 15, 0.86)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -411,10 +552,10 @@ export function TravelTimelineModal({
       ctx.fillText(`${activeName}'s ${new Date().getFullYear()} Recap`, 48, 88);
       ctx.restore();
 
-      // Bottom Card (changes per phase)
+      // Bottom Card
       ctx.save();
       roundRect(ctx, 28, CANVAS_H - 188, CANVAS_W - 56, 158, 24);
-      ctx.fillStyle = "rgba(10, 18, 15, 0.88)";
+      ctx.fillStyle = "rgba(10, 18, 15, 0.9)";
       ctx.fill();
       ctx.strokeStyle = "rgba(212, 245, 104, 0.35)";
       ctx.lineWidth = 1.5;
@@ -462,7 +603,7 @@ export function TravelTimelineModal({
       }
       ctx.restore();
     },
-    [activeName, timeline],
+    [activeName, timeline, getTileImage],
   );
 
   // Animation loop
@@ -486,7 +627,7 @@ export function TravelTimelineModal({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [open, playing, timeline.stops.length, timeline.durationMs, drawFrame, progress]);
+  }, [open, playing, timeline.stops.length, timeline.durationMs, drawFrame, progress, tileTick]);
 
   // Reset when modal opens or member switches
   useEffect(() => {
@@ -573,7 +714,7 @@ export function TravelTimelineModal({
       open={open}
       onClose={onClose}
       title="Travel Timeline"
-      subtitle="Animated route recap for each squad member."
+      subtitle="Animated map route recap for each squad member."
       maxWidth="max-w-xl"
     >
       <div className="space-y-4">
