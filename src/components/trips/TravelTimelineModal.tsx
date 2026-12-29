@@ -13,10 +13,20 @@ interface Coord {
 }
 
 const CITY_COORDS: Record<string, Coord> = {
-  mumbai: { lat: 19.076, lon: 72.8777 },
+  "girgaon chowpatty": { lat: 18.9543, lon: 72.8152 },
   girgaon: { lat: 18.9543, lon: 72.8152 },
+  "marine drive": { lat: 18.9432, lon: 72.8235 },
+  colaba: { lat: 18.9067, lon: 72.8147 },
+  bandra: { lat: 19.0596, lon: 72.8295 },
+  juhu: { lat: 19.0988, lon: 72.8264 },
+  andheri: { lat: 19.1136, lon: 72.8697 },
+  dadar: { lat: 19.0178, lon: 72.8478 },
+  powai: { lat: 19.1176, lon: 72.906 },
+  mumbai: { lat: 19.076, lon: 72.8777 },
   pune: { lat: 18.5204, lon: 73.8567 },
   lonavala: { lat: 18.7557, lon: 73.4091 },
+  matheran: { lat: 18.9866, lon: 73.2679 },
+  karjat: { lat: 18.9107, lon: 73.3235 },
   alibaug: { lat: 18.6414, lon: 72.8722 },
   mahabaleshwar: { lat: 17.9307, lon: 73.6477 },
   goa: { lat: 15.2993, lon: 74.124 },
@@ -57,7 +67,16 @@ const CITY_COORDS: Record<string, Coord> = {
   bali: { lat: -8.3405, lon: 115.092 },
 };
 
-const GEO_CACHE_KEY = "contri-geo-cache";
+const GEO_CACHE_KEY = "contri-geo-cache-v2";
+
+function knownCityCoord(destination: string): Coord | null {
+  const clean = destination.trim().toLowerCase();
+  const sortedKeys = Object.keys(CITY_COORDS).sort((a, b) => b.length - a.length);
+  for (const key of sortedKeys) {
+    if (clean.includes(key)) return CITY_COORDS[key];
+  }
+  return null;
+}
 
 function readGeoCache(): Record<string, Coord> {
   if (typeof window === "undefined") return {};
@@ -79,10 +98,9 @@ function writeGeoCache(cache: Record<string, Coord>) {
 }
 
 function fallbackCoord(destination: string, fallbackIndex: number): Coord {
+  const known = knownCityCoord(destination);
+  if (known) return known;
   const clean = destination.trim().toLowerCase();
-  for (const [key, coord] of Object.entries(CITY_COORDS)) {
-    if (clean.includes(key)) return coord;
-  }
   let hash = 0;
   for (let i = 0; i < clean.length; i += 1) {
     hash = (hash * 31 + clean.charCodeAt(i)) % 10000;
@@ -226,7 +244,7 @@ export function TravelTimelineModal({
       .map((t) => (t.trip.destination?.trim() || t.trip.name).trim())
       .filter((label) => {
         const key = label.toLowerCase();
-        return key.length > 1 && !geoCache[key];
+        return key.length > 1 && !knownCityCoord(label) && !geoCache[key];
       });
 
     if (missing.length === 0) return;
@@ -238,7 +256,7 @@ export function TravelTimelineModal({
         const key = label.toLowerCase();
         try {
           const res = await fetch(
-            `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(label)}`,
+            `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(label)}`,
             { headers: { Accept: "application/json" } },
           );
           if (!res.ok) continue;
@@ -268,7 +286,7 @@ export function TravelTimelineModal({
     const stops = memberTrips.map((t, idx) => {
       const label = (t.trip.destination?.trim() || t.trip.name).trim();
       const key = label.toLowerCase();
-      const coord = geoCache[key] ?? fallbackCoord(label, idx + 1);
+      const coord = knownCityCoord(label) ?? geoCache[key] ?? fallbackCoord(label, idx + 1);
       const days = calcTripDays(t.trip.startDate, t.trip.endDate);
       return { summary: t, label, coord, days };
     });
@@ -307,7 +325,7 @@ export function TravelTimelineModal({
       ? points.reduce((acc, p) => acc + p.y, 0) / points.length
       : latLonToWorldPx(19.076, 72.8777, tileZoom).y;
 
-    const durationMs = Math.max(9000, 4000 + stops.length * 2400 + 3000);
+    const durationMs = Math.max(5500, 1800 + stops.length * 1100 + 1500);
     return {
       stops,
       points,
