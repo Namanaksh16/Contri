@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Sparkles, Users } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Sparkles, Users, X } from "lucide-react";
 import { Badge, Card } from "@/components/ui/primitives";
 import { formatMoney } from "@/lib/calculations/money";
 import { formatDateRange } from "@/lib/utils";
@@ -59,6 +59,7 @@ export function TravelCalendarCard({ trips }: { trips: TripSummary[] }) {
   const [displayYear, setDisplayYear] = useState(currentYear);
   const [month, setMonth] = useState(now.getMonth());
   const [hoveredIso, setHoveredIso] = useState<string | null>(null);
+  const [selectedIso, setSelectedIso] = useState<string | null>(null);
 
   const tripsByDate = useMemo(() => collectTripsByDate(trips, displayYear), [trips, displayYear]);
   const totalDaysInYear = daysInYear(displayYear);
@@ -183,6 +184,7 @@ export function TravelCalendarCard({ trips }: { trips: TripSummary[] }) {
           const dayTrips = tripsByDate.get(iso) ?? [];
           const hasTrip = dayTrips.length > 0;
           const isHovered = hoveredIso === iso;
+          const isSelected = selectedIso === iso;
           const col = idx % 7;
 
           if (!hasTrip) {
@@ -204,24 +206,27 @@ export function TravelCalendarCard({ trips }: { trips: TripSummary[] }) {
               onMouseEnter={() => setHoveredIso(iso)}
               onMouseLeave={() => setHoveredIso((cur) => (cur === iso ? null : cur))}
             >
-              <Link
-                href={`/trips/${dayTrips[0].trip.id}`}
-                onFocus={() => setHoveredIso(iso)}
-                onBlur={() => setHoveredIso((cur) => (cur === iso ? null : cur))}
+              <button
+                type="button"
+                onClick={() => setSelectedIso((cur) => (cur === iso ? null : iso))}
+                aria-expanded={isSelected}
+                aria-label={`${day} ${MONTH_NAMES[month]}: ${dayTrips.map((t) => t.trip.name).join(", ")}`}
                 className={`relative flex h-10 w-full flex-col items-center justify-center rounded-xl bg-brand-lime text-ink font-bold transition-transform duration-150 ${
-                  isHovered ? "z-30 scale-125 shadow-lg ring-2 ring-brand-forest" : "hover:z-30 hover:scale-125 hover:shadow-lg"
+                  isHovered || isSelected
+                    ? "z-30 scale-125 shadow-lg ring-2 ring-brand-forest"
+                    : "hover:z-30 hover:scale-125 hover:shadow-lg"
                 }`}
               >
                 <span className="text-[10px] leading-none">{day}</span>
                 <span className="mt-0.5 text-xs leading-none">
                   {dayTrips.slice(0, 2).map((t) => t.trip.emoji).join("")}
                 </span>
-              </Link>
+              </button>
 
               {isHovered && (
                 <div
                   role="tooltip"
-                  className={`absolute bottom-full z-40 mb-2.5 w-56 rounded-2xl border border-line bg-surface-2 p-3 text-left shadow-pop ${
+                  className={`pointer-events-none absolute bottom-full z-40 mb-2.5 hidden w-56 rounded-2xl border border-line bg-surface-2 p-3 text-left shadow-pop sm:block ${
                     col <= 1 ? "left-0" : col >= 5 ? "right-0" : "left-1/2 -translate-x-1/2"
                   }`}
                 >
@@ -259,6 +264,58 @@ export function TravelCalendarCard({ trips }: { trips: TripSummary[] }) {
           );
         })}
       </div>
+
+      {selectedIso && (tripsByDate.get(selectedIso)?.length ?? 0) > 0 && (
+        <div className="mt-4 rounded-2xl border border-brand-lime/35 bg-surface p-3.5">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-lime">
+              {new Date(`${selectedIso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSelectedIso(null)}
+              aria-label="Close trip info"
+              className="grid h-6 w-6 place-items-center rounded-lg text-muted hover:bg-surface-3 hover:text-fg"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="space-y-2.5">
+            {(tripsByDate.get(selectedIso) ?? []).map((t) => (
+              <div key={t.trip.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-sm font-bold text-fg">
+                    <span>{t.trip.emoji}</span>
+                    <span className="truncate">{t.trip.name}</span>
+                  </p>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+                    {t.trip.destination && (
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="h-3 w-3 text-brand-lime" aria-hidden />
+                        {t.trip.destination}
+                      </span>
+                    )}
+                    <span>{formatDateRange(t.trip.startDate, t.trip.endDate)}</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Users className="h-3 w-3" aria-hidden />
+                      {t.memberCount}
+                    </span>
+                    <span className="num font-semibold text-brand-lime">
+                      {formatMoney(t.totalMinor, t.trip.baseCurrency)}
+                    </span>
+                  </p>
+                </div>
+                <Link
+                  href={`/trips/${t.trip.id}`}
+                  className="shrink-0 rounded-lg bg-brand-forest px-3 py-1.5 text-xs font-semibold text-paper hover:opacity-90"
+                >
+                  Open trip →
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </Card>
   );
 }
